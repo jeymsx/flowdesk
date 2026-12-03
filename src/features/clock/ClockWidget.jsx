@@ -19,18 +19,18 @@ function AnalogClock({ hours, minutes, seconds }) {
   const secTail = handPoint(secDeg + 180, 18);
 
   return (
-    <svg viewBox="0 0 200 200" className="w-full h-full">
-      <circle cx={100} cy={100} r={92} fill="none" stroke="currentColor" strokeWidth={1.5} className="text-gray-100 dark:text-gray-800" />
+    <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden="true" focusable="false">
+      <circle cx={100} cy={100} r={92} fill="none" stroke="currentColor" strokeWidth={1.5} className="text-surface-subtle" />
       {Array.from({ length: 12 }, (_, i) => {
         const p1 = handPoint(i * 30, 86);
         const p2 = handPoint(i * 30, 76);
-        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" className="text-gray-400 dark:text-gray-500" />;
+        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" className="text-fg-subtle" />;
       })}
       {Array.from({ length: 60 }, (_, i) => {
         if (i % 5 === 0) return null;
         const p1 = handPoint(i * 6, 86);
         const p2 = handPoint(i * 6, 82);
-        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={1} strokeLinecap="round" className="text-gray-200 dark:text-gray-700" />;
+        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={1} strokeLinecap="round" className="text-surface-strong" />;
       })}
       <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-gray-800 dark:text-white" />
       <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-gray-700 dark:text-gray-200" />
@@ -48,7 +48,8 @@ export default function ClockWidget() {
   const [showAnalog, setShowAnalog] = useState(() => {
     try { return localStorage.getItem('clock-show-analog') !== 'false'; } catch { return true; }
   });
-  const { setWidgetHeight, layouts } = useWidgetStore((s) => ({ setWidgetHeight: s.setWidgetHeight, layouts: s.layouts }));
+  // Atomic selector: the clock must not re-render on every layout drag/resize tick.
+  const setWidgetHeight = useWidgetStore((s) => s.setWidgetHeight);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -63,7 +64,7 @@ export default function ClockWidget() {
       setWidgetHeight('clock-1', 3);
     } else {
       // Switching to analog: only grow if current height is too short to show the face
-      const currentH = layouts.lg?.find((item) => item.i === 'clock-1')?.h ?? 0;
+      const currentH = useWidgetStore.getState().layouts.lg?.find((item) => item.i === 'clock-1')?.h ?? 0;
       if (currentH < 5) setWidgetHeight('clock-1', 5);
     }
     setShowAnalog(next);
@@ -89,23 +90,26 @@ export default function ClockWidget() {
     <div className="h-full flex flex-col p-3 gap-2 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
-        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Clock
         </h3>
         <button
+          type="button"
           onClick={toggleAnalog}
           title={showAnalog ? 'Hide analog clock' : 'Show analog clock'}
-          className={`p-1 rounded-lg transition-colors ${
+          aria-label="Analog clock"
+          aria-pressed={showAnalog}
+          className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
             showAnalog
               ? 'bg-accent-500/15 text-accent-500'
-              : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white'
+              : 'hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover'
           }`}
         >
           {/* Circle/clock icon */}
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
           </svg>
@@ -127,11 +131,11 @@ export default function ClockWidget() {
 
       {/* Digital readout */}
       <div className={`text-center shrink-0 space-y-0.5 ${!showAnalog ? 'flex-1 flex flex-col items-center justify-center' : ''}`}>
-        <p className="text-xl font-bold tabular-nums tracking-tight text-gray-900 dark:text-white leading-none">
+        <p className="text-xl font-bold tabular-nums tracking-tight text-fg leading-none">
           {digitalTime}
         </p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{dateStr}</p>
-        <p className="text-[10px] text-gray-400 dark:text-gray-500">{tzCity} · {utcOffset}</p>
+        <p className="text-xs text-fg-muted mt-1">{dateStr}</p>
+        <p className="text-[10px] text-fg-subtle truncate max-w-full" title={timezone}>{tzCity} · {utcOffset}</p>
       </div>
     </div>
   );

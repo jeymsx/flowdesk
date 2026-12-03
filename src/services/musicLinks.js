@@ -8,7 +8,7 @@ export async function fetchMusicLinks(userId) {
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return data;
+  return data || [];
 }
 
 export async function createMusicLink(userId, label, media) {

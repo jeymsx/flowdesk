@@ -4,6 +4,7 @@ import {
   createMusicLink as createMusicLinkService,
   deleteMusicLink as deleteMusicLinkService,
 } from '../services/musicLinks';
+import { useUIStore } from './uiStore';
 
 const LS_KEY = 'fd_music_saved';
 const DEFAULT_PROVIDER = 'youtube';
@@ -18,8 +19,19 @@ function loadSaved() {
   }
 }
 
+// localStorage only ever holds guest (signed-out) links. A signed-in
+// account's links live in the DB and are never written here, so they can't
+// leak to the next person who uses this browser.
 function persistSaved(links) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(links)); } catch {}
+}
+
+function clearGuestLinks() {
+  try { localStorage.removeItem(LS_KEY); } catch {}
+}
+
+function pushError(message) {
+  useUIStore.getState().pushError(message);
 }
 
 function normalizeMedia(media) {
@@ -138,7 +150,9 @@ export const useMusicStore = create((set, get) => ({
       return;
     }
 
-    if (get()._userId === userId && get()._loaded) return;
+    // Also bail while a fetch for this user is in flight, so a second call
+    // (StrictMode, remount) can't run the seeding loop twice.
+    if (get()._userId === userId && (get()._loaded || get().loadingSavedLinks)) return;
 
     const localLinks = loadSaved();
     set({ loadingSavedLinks: true, _userId: userId });
@@ -154,6 +168,7 @@ export const useMusicStore = create((set, get) => ({
           seededRows.push(normalizeRemoteLink(created));
         }
         next = seededRows;
+        clearGuestLinks();
       } else if (localLinks.length > 0) {
         const merged = mergeLinks(next, localLinks);
         const missingLocal = merged.filter(
@@ -168,11 +183,12 @@ export const useMusicStore = create((set, get) => ({
           }
           next = mergeLinks(next, createdRows);
         }
+        clearGuestLinks();
       }
 
-      persistSaved(next);
       set({ savedLinks: next, loadingSavedLinks: false, _loaded: true });
     } catch {
+      pushError('Could not load saved links');
       set({ savedLinks: localLinks, loadingSavedLinks: false, _loaded: true });
     }
   },
@@ -200,11 +216,15 @@ export const useMusicStore = create((set, get) => ({
       try {
         const created = await createMusicLinkService(get()._userId, trimmedLabel, normalizedMedia);
         link = normalizeRemoteLink(created);
-      } catch {}
+      } catch {
+        // Keep it for this session so it still plays, but tell the user it
+        // didn't reach their account.
+        pushError('Could not save link to your account');
+      }
     }
 
     const next = [...get().savedLinks, link];
-    persistSaved(next);
+    if (!get()._userId) persistSaved(next);
     set({ savedLinks: next });
   },
 
@@ -212,11 +232,16 @@ export const useMusicStore = create((set, get) => ({
     if (get()._userId) {
       try {
         await deleteMusicLinkService(id, get()._userId);
-      } catch {}
+      } catch {
+        // The row still exists, so keep it in the list rather than have it
+        // reappear on the next load.
+        pushError('Could not remove link');
+        return;
+      }
     }
 
     const next = get().savedLinks.filter((link) => link.id !== id);
-    persistSaved(next);
+    if (!get()._userId) persistSaved(next);
     set({ savedLinks: next });
   },
 

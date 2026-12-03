@@ -4,21 +4,23 @@ import { fetchMilestones, createMilestone, updateMilestone, deleteMilestone } fr
 export const useMilestonesStore = create((set, get) => ({
   milestones: [],
   loading: false,
+  error: false,     // true when the last load() failed (widget shows a retry)
   _userId: null,
   _loaded: false,
 
-  reset: () => set({ milestones: [], loading: false, _userId: null, _loaded: false }),
+  reset: () => set({ milestones: [], loading: false, error: false, _userId: null, _loaded: false }),
 
   load: async (userId) => {
     if (!userId) return;
     // Skip re-fetch if already loaded for this user
     if (get()._userId === userId && get()._loaded) return;
-    set({ loading: true, _userId: userId });
+    set({ loading: true, error: false, _userId: userId });
     try {
       const data = await fetchMilestones(userId);
       set({ milestones: data, _loaded: true });
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // _loaded stays false so a retry refetches
+      set({ error: true });
     } finally {
       set({ loading: false });
     }

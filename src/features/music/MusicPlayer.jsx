@@ -2,14 +2,7 @@ import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMusicStore, musicIframeRef } from '../../store/musicStore';
 import { useUIStore } from '../../store/uiStore';
-
-const STATIONS = [
-  { id: '8nPOiusHRjc', title: 'Cozy Spring', emoji: '🌸' },
-  { id: 'h8UpC5JbMU0', title: 'Nostalgia', emoji: '📼' },
-  { id: 'JElyhCKzhWI', title: 'Vintage Jazz', emoji: '🎷' },
-  { id: 'SllpB3W5f6s', title: 'Dark Academia', emoji: '📖' },
-  { id: 'WPni755-Krg', title: 'Alpha Waves', emoji: '🧘' },
-];
+import { STATIONS } from './stations';
 
 function buildSrc(media, autoplay) {
   if (media.provider === 'spotify') {
@@ -66,29 +59,22 @@ const MINI_W = 288;
 const MINI_VH = 162;
 const MINI_BAR = 44;
 const MINI_H = MINI_VH + MINI_BAR;
-const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-const DUR = '0.38s';
+const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // ease-out
+const DUR = '0.25s';
+const MINI_SHADOW = '0 32px 64px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)';
 
+// The mini player chrome is always dark (it floats over any theme), so these
+// colors are intentionally theme-independent.
 function MiniBtn({ onClick, title, children }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       title={title}
-      style={{
-        background: 'none',
-        border: 'none',
-        cursor: 'pointer',
-        padding: 5,
-        color: 'rgba(255,255,255,0.45)',
-        borderRadius: 6,
-        display: 'flex',
-        alignItems: 'center',
-        transition: 'color 0.15s',
-      }}
-      onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.9)'; }}
-      onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.45)'; }}
+      aria-label={title}
+      className="flex items-center p-[5px] rounded-md text-white/45 hover:text-white/90 transition-[color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
     >
-      {children}
+      <span aria-hidden="true" className="contents">{children}</span>
     </button>
   );
 }
@@ -207,9 +193,7 @@ export default function MusicPlayer() {
         zIndex: isOverlay ? 10 : 9985,
         borderRadius: isOverlay ? '0.75rem' : '1rem',
         overflow: 'hidden',
-        boxShadow: isOverlay
-          ? 'none'
-          : '0 32px 64px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)',
+        boxShadow: isOverlay ? 'none' : MINI_SHADOW,
         transition: isOverlay
           ? 'border-radius 0.25s, box-shadow 0.3s'
           : [
@@ -224,10 +208,10 @@ export default function MusicPlayer() {
       }}
     >
       <div
+        className="bg-black"
         style={{
           width: '100%',
           height: videoH,
-          background: '#000',
           overflow: 'hidden',
           transition: isOverlay ? 'none' : `height ${DUR} ${EASE}`,
         }}
@@ -244,13 +228,12 @@ export default function MusicPlayer() {
       </div>
 
       <div
+        className="bg-gray-950/[0.97] border-t border-white/[0.06]"
         style={{
           height: barH,
           overflow: 'hidden',
           transition: isOverlay ? 'none' : `height ${DUR} ${EASE}`,
-          background: 'rgba(3, 7, 18, 0.97)',
           backdropFilter: 'blur(20px)',
-          borderTop: '1px solid rgba(255,255,255,0.06)',
           display: 'flex',
           alignItems: 'center',
           padding: '0 12px',
@@ -258,14 +241,8 @@ export default function MusicPlayer() {
         }}
       >
         <span
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            flexShrink: 0,
-            background: '#22c55e',
-            boxShadow: '0 0 8px rgba(34,197,94,0.5)',
-          }}
+          aria-hidden="true"
+          className="w-1.5 h-1.5 rounded-full shrink-0 bg-accent-500 shadow-[0_0_8px_rgb(var(--accent-500)/0.5)]"
         />
 
         <span

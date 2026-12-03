@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 
 export const BUILTIN_PRESETS = {
-  pomodoro: { work: 25 * 60, break: 5 * 60,  short: '25/5',  label: 'Sprint',    sub: '25 / 5 min'  },
-  long:     { work: 50 * 60, break: 10 * 60, short: '50/10', label: 'Deep Work', sub: '50 / 10 min' },
-  short:    { work: 15 * 60, break: 3 * 60,  short: '15/3',  label: 'Quick',     sub: '15 / 3 min'  },
+  pomodoro: { work: 25 * 60, break: 5 * 60,  label: 'Sprint',    sub: '25 / 5 min'  },
+  long:     { work: 50 * 60, break: 10 * 60, label: 'Deep Work', sub: '50 / 10 min' },
+  short:    { work: 15 * 60, break: 3 * 60,  label: 'Quick',     sub: '15 / 3 min'  },
 };
 
 function calcWork(preset, customWork) {
@@ -13,7 +13,7 @@ function calcBreak(preset, customBreak) {
   return preset === 'custom' ? customBreak * 60 : BUILTIN_PRESETS[preset].break;
 }
 
-export const useFocusStore = create((set, get) => ({
+const INITIAL_STATE = {
   preset: 'pomodoro',
   customWork: 25,
   customBreak: 5,
@@ -26,6 +26,10 @@ export const useFocusStore = create((set, get) => ({
   isPopped: false,
   _startedAt: null,       // wall-clock ms when current phase started
   _startedTimeLeft: 0,    // timeLeft when the phase was (re)started
+};
+
+export const useFocusStore = create((set, get) => ({
+  ...INITIAL_STATE,
 
   setPreset: (key) => {
     set({ preset: key, running: false, isBreak: false, timeLeft: calcWork(key, get().customWork), _startedAt: null });
@@ -46,6 +50,9 @@ export const useFocusStore = create((set, get) => ({
     const { preset, customWork } = get();
     set({ running: false, isBreak: false, timeLeft: calcWork(preset, customWork), _startedAt: null });
   },
+  // Full wipe back to the initial state (stops the timer, clears sessions,
+  // closes the pop-out). Intended for sign-out; reset() only restarts the phase.
+  resetAll: () => set({ ...INITIAL_STATE }),
   skip: () => {
     const { isBreak: ib, preset, customWork: cw, customBreak: cb } = get();
     if (!ib) set({ running: false, isBreak: true, timeLeft: calcBreak(preset, cb), _startedAt: null });

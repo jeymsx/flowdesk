@@ -1,17 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMusicStore } from '../../store/musicStore';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
-
-const STATIONS = [
-  { id: '8nPOiusHRjc', title: 'Cozy Spring', emoji: '🌸' },
-  { id: 'h8UpC5JbMU0', title: 'Nostalgia', emoji: '📼' },
-  { id: 'JElyhCKzhWI', title: 'Vintage Jazz', emoji: '🎷' },
-  { id: 'SllpB3W5f6s', title: 'Dark Academia', emoji: '📖' },
-  { id: 'WPni755-Krg', title: 'Alpha Waves', emoji: '🧘' },
-];
+import { STATIONS } from './stations';
+import AnchoredPopover from './AnchoredPopover';
 
 function parseYouTubeUrl(url) {
   try {
@@ -95,9 +88,11 @@ function getSavedIcon(media) {
   return '🔗';
 }
 
-function getSpotifyHelperText() {
-  return 'Spotify embeds may require an active Spotify web session and can still be preview-limited.';
-}
+const SPOTIFY_HELPER_TEXT =
+  'Spotify embeds may require an active Spotify web session and can still be preview-limited.';
+
+const MAX_LABEL_LENGTH = 60;
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 function buildSpotifyShareUrl({ spotifyType, spotifyId }) {
   if (!spotifyType || !spotifyId) return null;
@@ -148,11 +143,13 @@ export default function MusicWidget() {
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customUrl, setCustomUrl] = useState('');
   const [customLabel, setCustomLabel] = useState('');
-  const [customInputPos, setCustomInputPos] = useState({ left: 0, top: 0 });
   const [saving, setSaving] = useState(false);
 
   const slotRef = useRef(null);
   const linkBtnRef = useRef(null);
+  // Set when the popover closes, so an in-flight Save & Play stops instead of
+  // saving and starting playback after the user dismissed it.
+  const abortedRef = useRef(false);
 
   const isYouTube = provider === 'youtube';
   const savedLinksForProvider = savedLinks.filter((link) => link.media.provider === provider);
@@ -186,36 +183,21 @@ export default function MusicWidget() {
     setStationIdx(idx >= 0 ? idx : 0);
   }, [media, provider]);
 
-  const calcCustomPos = useCallback(() => {
-    const rect = linkBtnRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const hasSaved = savedLinksForProvider.length > 0;
-    const approxH = isYouTube
-      ? 220 + (hasSaved ? Math.min(savedLinksForProvider.length * 52 + 36, 180) : 0)
-      : 250 + (hasSaved ? Math.min(savedLinksForProvider.length * 52 + 36, 180) : 0);
-
-    setCustomInputPos({
-      left: Math.max(8, Math.min(rect.right - 288, window.innerWidth - 296)),
-      top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - approxH)),
-    });
-  }, [isYouTube, savedLinksForProvider.length]);
-
-  useEffect(() => {
-    if (!showCustomInput) return;
-    calcCustomPos();
-    window.addEventListener('scroll', calcCustomPos, true);
-    window.addEventListener('resize', calcCustomPos);
-    return () => {
-      window.removeEventListener('scroll', calcCustomPos, true);
-      window.removeEventListener('resize', calcCustomPos);
-    };
-  }, [showCustomInput, calcCustomPos]);
+  const hasSaved = savedLinksForProvider.length > 0;
+  const popoverHeight = (isYouTube ? 220 : 250) + (hasSaved ? Math.min(savedLinksForProvider.length * 52 + 36, 180) : 0);
 
   const closePopover = () => {
+    abortedRef.current = true;
     setShowCustomInput(false);
     setCustomUrl('');
     setCustomLabel('');
     setSaving(false);
+  };
+
+  const togglePopover = () => {
+    if (showCustomInput) { closePopover(); return; }
+    abortedRef.current = false;
+    setShowCustomInput(true);
   };
 
   const parsedInput = customUrl.trim()
@@ -279,45 +261,51 @@ export default function MusicWidget() {
       return;
     }
 
-    let label = customLabel.trim();
-    if (!label && isYouTube && nextMedia.videoId) {
-      setSaving(true);
-      try {
-        const res = await fetch(
-          `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${nextMedia.videoId}&format=json`
-        );
-        if (res.ok) {
-          const data = await res.json();
-          label = data.title.trim().split(/\s+/).slice(0, 3).join(' ');
-        }
-      } catch {}
-      setSaving(false);
-    }
-
-    if (!label && !isYouTube) {
-      const spotifyUrl = buildSpotifyShareUrl(nextMedia);
-      if (spotifyUrl) {
-        setSaving(true);
+    // Busy for the whole save (title lookup + DB insert) so the button can't
+    // be double-clicked into duplicate rows.
+    setSaving(true);
+    try {
+      let label = customLabel.trim();
+      if (!label && isYouTube && nextMedia.videoId) {
         try {
           const res = await fetch(
-            `https://open.spotify.com/oembed?url=${encodeURIComponent(spotifyUrl)}`
+            `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${nextMedia.videoId}&format=json`
           );
           if (res.ok) {
             const data = await res.json();
-            if (typeof data.title === 'string' && data.title.trim()) {
-              label = data.title.trim();
-            }
+            label = data.title.trim().split(/\s+/).slice(0, 3).join(' ');
           }
         } catch {}
-        setSaving(false);
+        if (abortedRef.current) return;
       }
-    }
 
-    const resolvedLabel = label || autoLabel(nextMedia);
-    await saveLink(resolvedLabel, { ...nextMedia, label: resolvedLabel });
-    setMedia({ ...nextMedia, label: resolvedLabel });
-    if (isYouTube) setStationIdx(-1);
-    closePopover();
+      if (!label && !isYouTube) {
+        const spotifyUrl = buildSpotifyShareUrl(nextMedia);
+        if (spotifyUrl) {
+          try {
+            const res = await fetch(
+              `https://open.spotify.com/oembed?url=${encodeURIComponent(spotifyUrl)}`
+            );
+            if (res.ok) {
+              const data = await res.json();
+              if (typeof data.title === 'string' && data.title.trim()) {
+                label = data.title.trim().slice(0, MAX_LABEL_LENGTH);
+              }
+            }
+          } catch {}
+          if (abortedRef.current) return;
+        }
+      }
+
+      const resolvedLabel = (label || autoLabel(nextMedia)).slice(0, MAX_LABEL_LENGTH);
+      await saveLink(resolvedLabel, { ...nextMedia, label: resolvedLabel });
+      if (abortedRef.current) return;
+      setMedia({ ...nextMedia, label: resolvedLabel });
+      if (isYouTube) setStationIdx(-1);
+      closePopover();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const playLink = (link) => {
@@ -353,29 +341,33 @@ export default function MusicWidget() {
   const isCustom = isYouTube && stationIdx === -1;
   const isIdle = isYouTube && stationIdx === null;
   const customEmoji = media?.provider === 'youtube' && media?.listId && !media?.videoId ? '📋' : '🔗';
+  const linkTitle = isYouTube ? 'Custom YouTube URL or playlist' : 'Paste a Spotify track, album, or playlist';
+  const atSaveLimit = savedLinksForProvider.length >= 5;
 
   return (
     <div className="h-full flex flex-col p-3 gap-3 overflow-hidden">
       <div className="flex items-center justify-between shrink-0 gap-2">
-        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
           </svg>
           Music
         </h3>
 
         <div className="flex items-center gap-1.5">
-          <div className="flex items-center rounded-xl bg-gray-100 dark:bg-gray-800 p-0.5">
+          <div className="flex items-center rounded-xl bg-surface-subtle p-0.5" role="group" aria-label="Music provider">
             {['youtube', 'spotify'].map((entry) => {
               const active = provider === entry;
               return (
                 <button
                   key={entry}
+                  type="button"
                   onClick={() => handleProviderChange(entry)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors ${
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
                     active
-                      ? 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                      ? 'bg-surface text-fg shadow-sm'
+                      : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   {entry === 'youtube' ? 'YouTube' : 'Spotify'}
@@ -388,20 +380,21 @@ export default function MusicWidget() {
             <select
               value={isIdle ? '' : stationIdx}
               onChange={(e) => goToStation(Number(e.target.value))}
-              className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-transparent border-none outline-none cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
+              aria-label="Station"
+              className="text-xs font-medium text-fg-muted bg-transparent border-none rounded cursor-pointer hover:text-fg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
             >
               {isIdle && (
-                <option value="" className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+                <option value="" className="bg-surface text-fg">
                   Select
                 </option>
               )}
               {isCustom && (
-                <option value={-1} className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+                <option value={-1} className="bg-surface text-fg">
                   {customEmoji} Custom
                 </option>
               )}
               {STATIONS.map((station, idx) => (
-                <option key={station.id} value={idx} className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+                <option key={station.id} value={idx} className="bg-surface text-fg">
                   {station.emoji} {station.title}
                 </option>
               ))}
@@ -410,158 +403,152 @@ export default function MusicWidget() {
 
           <button
             ref={linkBtnRef}
-            onClick={() => setShowCustomInput((value) => !value)}
-            title={isYouTube ? 'Custom YouTube URL or playlist' : 'Paste a Spotify track, album, or playlist'}
-            className={`p-1 rounded-lg transition-colors ${
+            type="button"
+            onClick={togglePopover}
+            title={linkTitle}
+            aria-label={linkTitle}
+            aria-haspopup="dialog"
+            aria-expanded={showCustomInput}
+            className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
               showCustomInput
                 ? 'bg-accent-500/15 text-accent-500'
-                : 'text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'
+                : 'text-fg-icon hover:text-fg-icon-hover hover:bg-surface-subtle'
             }`}
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
           </button>
         </div>
       </div>
 
-      {showCustomInput && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={closePopover}>
-          <div
-            className="absolute bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-72 overflow-hidden"
-            style={customInputPos}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  {isYouTube ? 'Custom YouTube URL' : 'Spotify Link'}
-                </h4>
-                <button
-                  onClick={closePopover}
-                  className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <div>
-                  <input
-                    autoFocus
-                    type="text"
-                    value={customUrl}
-                    onChange={(e) => setCustomUrl(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') closePopover();
-                      if (e.key === 'Enter') handlePlay();
-                    }}
-                    placeholder={isYouTube ? 'Paste a YouTube video or playlist URL…' : 'Paste a Spotify track, album, playlist, or episode link…'}
-                    className={`w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors ${
-                      inputHint?.type === 'error'
-                        ? 'border-red-400 focus:ring-red-400/20'
-                        : inputHint?.type === 'ok'
-                          ? 'border-accent-400 focus:ring-accent-500/20'
-                          : 'border-gray-200 dark:border-gray-700 focus:ring-accent-500/20'
-                    }`}
-                  />
-                  {inputHint && (
-                    <p className={`text-[10px] mt-1 font-medium ${inputHint.type === 'error' ? 'text-red-500' : 'text-accent-500'}`}>
-                      {inputHint.text}
-                    </p>
-                  )}
-                  {!isYouTube && (
-                    <p className="text-[10px] mt-1 text-gray-400 dark:text-gray-500">
-                      {getSpotifyHelperText()}
-                    </p>
-                  )}
-                </div>
-
-                {isValidInput && (
-                  <input
-                    type="text"
-                    value={customLabel}
-                    onChange={(e) => setCustomLabel(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Escape' && closePopover()}
-                    placeholder={`Label (optional) — e.g. "${autoLabel(parsedInput)}"`}
-                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500/20 transition-colors"
-                  />
-                )}
-
-                <div className="flex gap-2">
-                  <button
-                    onClick={handlePlay}
-                    disabled={!hasContent}
-                    className="flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white rounded-xl transition-colors"
-                  >
-                    Play
-                  </button>
-                  <button
-                    onClick={handleSaveAndPlay}
-                    disabled={!hasContent || saving || savedLinksForProvider.length >= 5}
-                    title={savedLinksForProvider.length >= 5 ? 'Max 5 saved links for this provider' : 'Save this link and play'}
-                    className="px-3 py-2 text-sm font-medium bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40 text-gray-700 dark:text-gray-300 rounded-xl transition-colors flex items-center gap-1.5"
-                  >
-                    {saving ? (
-                      <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth={3} />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                      </svg>
-                    ) : (
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                      </svg>
-                    )}
-                    {savedLinksForProvider.length >= 5 ? '5/5' : 'Save'}
-                  </button>
-                </div>
-              </div>
-
-              {savedLinksForProvider.length > 0 && (
-                <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-2">
-                    Saved {isYouTube ? 'YouTube' : 'Spotify'}
-                  </p>
-                  <div className="space-y-0.5 max-h-40 overflow-y-auto">
-                    {savedLinksForProvider.map((link) => (
-                      <div
-                        key={link.id}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 group transition-colors"
-                      >
-                        <span className="text-sm shrink-0">{getSavedIcon(link.media)}</span>
-                        <span className="flex-1 text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
-                          {link.label}
-                        </span>
-                        <button
-                          onClick={() => playLink(link)}
-                          title="Play"
-                          className="opacity-0 group-hover:opacity-100 p-1 rounded text-accent-500 hover:bg-accent-500/10 transition-all"
-                        >
-                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
-                        </button>
-                        <button
-                          onClick={() => removeLink(link.id)}
-                          title="Remove"
-                          className="opacity-0 group-hover:opacity-100 p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all"
-                        >
-                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+      {showCustomInput && (
+        <AnchoredPopover
+          anchorRef={linkBtnRef}
+          title={isYouTube ? 'Custom YouTube URL' : 'Spotify Link'}
+          onClose={closePopover}
+          estimatedHeight={popoverHeight}
+        >
+          <div className="space-y-2">
+            <div>
+              <input
+                autoFocus
+                type="text"
+                value={customUrl}
+                onChange={(e) => setCustomUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isValidInput) handlePlay();
+                }}
+                aria-label={isYouTube ? 'YouTube URL' : 'Spotify link'}
+                aria-invalid={inputHint?.type === 'error' || undefined}
+                placeholder={isYouTube ? 'Paste a YouTube video or playlist URL…' : 'Paste a Spotify track, album, playlist, or episode link…'}
+                className={`w-full px-3 py-2 bg-surface-muted border rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 transition-colors ${
+                  inputHint?.type === 'error'
+                    ? 'border-red-400 focus:ring-red-400/20'
+                    : inputHint?.type === 'ok'
+                      ? 'border-accent-400 focus:ring-accent-500/20'
+                      : 'border-line-strong focus:ring-accent-500/20'
+                }`}
+              />
+              {inputHint && (
+                <p aria-live="polite" className={`text-[10px] mt-1 font-medium ${inputHint.type === 'error' ? 'text-danger' : 'text-accent-500'}`}>
+                  {inputHint.text}
+                </p>
+              )}
+              {!isYouTube && (
+                <p className="text-[10px] mt-1 text-fg-subtle">
+                  {SPOTIFY_HELPER_TEXT}
+                </p>
               )}
             </div>
+
+            {isValidInput && (
+              <input
+                type="text"
+                value={customLabel}
+                onChange={(e) => setCustomLabel(e.target.value)}
+                aria-label="Label (optional)"
+                maxLength={MAX_LABEL_LENGTH}
+                placeholder={`Label (optional) — e.g. "${autoLabel(parsedInput)}"`}
+                className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500/20 transition-colors"
+              />
+            )}
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handlePlay}
+                disabled={!hasContent}
+                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
+              >
+                Play
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAndPlay}
+                disabled={!hasContent || saving || atSaveLimit}
+                aria-busy={saving || undefined}
+                title={atSaveLimit ? 'Max 5 saved links for this provider' : 'Save this link and play'}
+                className={`px-3 py-2 text-sm font-medium bg-surface-subtle hover:bg-surface-strong disabled:opacity-40 text-fg-secondary rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING} flex items-center gap-1.5`}
+              >
+                {saving ? (
+                  <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth={3} />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                )}
+                {atSaveLimit ? '5/5' : 'Save'}
+              </button>
+            </div>
           </div>
-        </div>,
-        document.body
+
+          {hasSaved && (
+            <div className="mt-4 pt-3 border-t border-line-subtle">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-fg-subtle mb-2">
+                Saved {isYouTube ? 'YouTube' : 'Spotify'}
+              </p>
+              <div className="space-y-0.5 max-h-40 overflow-y-auto">
+                {savedLinksForProvider.map((link) => (
+                  <div
+                    key={link.id}
+                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-surface-muted group transition-colors"
+                  >
+                    <span className="text-sm shrink-0" aria-hidden="true">{getSavedIcon(link.media)}</span>
+                    <span className="flex-1 text-xs font-medium text-fg-secondary truncate">
+                      {link.label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => playLink(link)}
+                      title="Play"
+                      aria-label={`Play ${link.label}`}
+                      className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-1 rounded text-accent-500 hover:bg-accent-500/10 transition-[opacity,background-color,color] ${FOCUS_RING}`}
+                    >
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeLink(link.id)}
+                      title="Remove"
+                      aria-label={`Remove ${link.label}`}
+                      className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-1 rounded text-fg-icon hover:text-danger hover:bg-danger-soft transition-[opacity,background-color,color] ${FOCUS_RING}`}
+                    >
+                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </AnchoredPopover>
       )}
 
       <div
@@ -570,7 +557,7 @@ export default function MusicWidget() {
       >
         {!media && (
           <div className="text-center px-4">
-            <svg className="w-8 h-8 text-gray-600 dark:text-gray-700 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg className="w-8 h-8 text-gray-600 dark:text-gray-700 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
             </svg>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-600">
@@ -578,7 +565,7 @@ export default function MusicWidget() {
             </p>
             {!isYouTube && (
               <p className="text-[10px] mt-1 text-gray-500 dark:text-gray-600">
-                {getSpotifyHelperText()}
+                {SPOTIFY_HELPER_TEXT}
               </p>
             )}
           </div>
@@ -588,11 +575,13 @@ export default function MusicWidget() {
       {isYouTube ? (
         <div className="flex items-center justify-between shrink-0">
           <button
+            type="button"
             onClick={() => (isPlaylist ? prevTrack() : changeStation(-1))}
-            className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-muted hover:text-fg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
             title={isPlaylist ? 'Previous in playlist' : 'Previous station'}
+            aria-label={isPlaylist ? 'Previous in playlist' : 'Previous station'}
           >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
             </svg>
           </button>
@@ -601,12 +590,15 @@ export default function MusicWidget() {
             {STATIONS.map((station, idx) => (
               <button
                 key={station.id}
+                type="button"
                 onClick={() => goToStation(idx)}
                 title={station.title}
-                className={`rounded-full transition-all duration-200 ${
+                aria-label={station.title}
+                aria-current={idx === stationIdx || undefined}
+                className={`rounded-full transition-[width,background-color] duration-200 ease-out ${FOCUS_RING} ${
                   idx === stationIdx
                     ? 'w-5 h-2 bg-accent-500'
-                    : 'w-2 h-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500'
+                    : 'w-2 h-2 bg-line-heavy hover:bg-gray-400 dark:hover:bg-gray-500'
                 }`}
               />
             ))}
@@ -616,19 +608,21 @@ export default function MusicWidget() {
           </div>
 
           <button
+            type="button"
             onClick={() => (isPlaylist ? nextTrack() : changeStation(1))}
-            className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-muted hover:text-fg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
             title={isPlaylist ? 'Next in playlist' : 'Next station'}
+            aria-label={isPlaylist ? 'Next in playlist' : 'Next station'}
           >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
             </svg>
           </button>
         </div>
       ) : (
-        <div className="shrink-0 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 px-3 py-2">
-          <p className="text-[11px] font-semibold text-gray-700 dark:text-gray-300">Spotify embed mode</p>
-          <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-1">
+        <div className="shrink-0 rounded-xl border border-line bg-gray-50 dark:bg-gray-900/60 px-3 py-2">
+          <p className="text-[11px] font-semibold text-fg-secondary">Spotify embed mode</p>
+          <p className="text-[10px] text-gray-500 mt-1">
             Sign in to Spotify on the web for the best chance of full playback, but some embeds may still stay preview-limited.
           </p>
         </div>

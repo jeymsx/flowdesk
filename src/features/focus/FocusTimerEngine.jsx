@@ -26,6 +26,9 @@ function playCompletionSound(toBreak) {
       osc.start(ctx.currentTime + t);
       osc.stop(ctx.currentTime + t + 0.5);
     });
+    // Release the context once the last note (0.36s + 0.5s) has finished, so
+    // contexts don't pile up over a long day of sessions.
+    setTimeout(() => { ctx.close().catch(() => {}); }, 1000);
   } catch {}
 }
 
