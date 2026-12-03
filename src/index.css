@@ -2,13 +2,128 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fill iOS safe-area insets (status bar + home indicator) with the app bg color.
-   These mirror the dark/light values used in App.jsx and AppLayout. */
-html {
-  background-color: #f9fafb;
+/* ── Design tokens ────────────────────────────────────────────────────────────
+   Space-separated RGB channels so Tailwind opacity modifiers keep working
+   (tailwind.config.js maps them to `rgb(var(--token) / <alpha-value>)`).
+   Every value equals the Tailwind palette color it replaces, per theme.
+   Tokens ending in -soft / -soft-hover / -line / surface-hover-soft carry a
+   fixed alpha in dark mode, so they are full colors (no opacity modifier). */
+:root {
+  /* Accent (mirrors the `accent` scale in tailwind.config.js, green) */
+  --accent-300: 134 239 172; /* #86efac */
+  --accent-400: 74 222 128;  /* #4ade80 */
+  --accent-500: 34 197 94;   /* #22c55e */
+  --accent-600: 22 163 74;   /* #16a34a */
+  --accent-700: 21 128 61;   /* #15803d */
+  --accent-800: 22 101 52;   /* #166534 */
+  --accent-900: 20 83 45;    /* #14532d */
+  --accent-fg: 22 163 74;    /* text-accent-600 */
+
+  /* Backgrounds */
+  --app-bg: 249 250 251;          /* gray-50  — app shell, safe areas, theme-color */
+  --canvas: 255 255 255;          /* white    — landing / loading full-page bg */
+  --surface: 255 255 255;         /* white    — cards, panels, modals, popovers */
+  --surface-muted: 249 250 251;   /* gray-50  — inputs, wells, hover on surface */
+  --surface-subtle: 243 244 246;  /* gray-100 — chips, icon tiles, skeletons, hover */
+  --surface-strong: 229 231 235;  /* gray-200 — tracks, strong hover */
+  --surface-hover-soft: 249 250 251 / 1; /* gray-50 | gray-800/50 */
+  --scrim: 0 0 0;                 /* black    — modal overlays (use /40, /50) */
+
+  /* Borders */
+  --line: 229 231 235;         /* gray-200 */
+  --line-subtle: 243 244 246;  /* gray-100 */
+  --line-strong: 229 231 235;  /* gray-200 (gray-700 in dark) — inputs, secondary buttons */
+  --line-heavy: 209 213 219;   /* gray-300 — dashed placeholders */
+
+  /* Text */
+  --fg: 17 24 39;              /* gray-900 */
+  --fg-soft: 31 41 55;         /* gray-800 */
+  --fg-secondary: 55 65 81;    /* gray-700 */
+  --fg-muted: 107 114 128;     /* gray-500 */
+  --fg-subtle: 156 163 175;    /* gray-400 */
+  --fg-dim: 156 163 175;       /* gray-400 (gray-600 in dark) */
+  --fg-faint: 209 213 219;     /* gray-300 */
+  --fg-placeholder: 156 163 175; /* gray-400 both themes */
+  --fg-icon: 156 163 175;        /* gray-400 both themes — idle icon buttons */
+  --fg-icon-hover: 55 65 81;     /* gray-700 (white in dark) */
+
+  /* Status */
+  --danger: 239 68 68;          /* red-500 */
+  --danger-hover: 220 38 38;    /* red-600 */
+  --danger-fg: 239 68 68;       /* red-500 */
+  --danger-soft: 254 242 242 / 1;       /* red-50 */
+  --danger-soft-hover: 254 226 226 / 1; /* red-100 */
+  --danger-line: 254 202 202 / 1;       /* red-200 */
+
+  --warning: 245 158 11;        /* amber-500 */
+  --warning-fg: 217 119 6;      /* amber-600 */
+  --warning-soft: 255 251 235 / 1;  /* amber-50 */
+  --warning-line: 253 230 138 / 1;  /* amber-200 */
+
+  --success: 16 185 129;        /* emerald-500 */
+  --success-hover: 5 150 105;   /* emerald-600 */
+  --success-fg: 16 185 129;     /* emerald-500 */
+  --success-soft: 240 253 244 / 1;  /* green-50 */
+  --success-line: 220 252 231 / 1;  /* green-100 */
+
+  --info: 59 130 246;           /* blue-500 */
+  --info-fg: 37 99 235;         /* blue-600 */
+  --info-soft: 239 246 255 / 1;     /* blue-50 */
+  --info-line: 219 234 254 / 1;     /* blue-100 */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
+
 html.dark {
-  background-color: #0f172a;
+  --accent-fg: 74 222 128;       /* text-accent-400 */
+
+  --app-bg: 3 7 18;              /* gray-950 */
+  --canvas: 3 7 18;              /* gray-950 */
+  --surface: 17 24 39;           /* gray-900 */
+  --surface-muted: 31 41 55;     /* gray-800 */
+  --surface-subtle: 31 41 55;    /* gray-800 */
+  --surface-strong: 55 65 81;    /* gray-700 */
+  --surface-hover-soft: 31 41 55 / 0.5; /* gray-800/50 */
+
+  --line: 31 41 55;              /* gray-800 */
+  --line-subtle: 31 41 55;       /* gray-800 */
+  --line-strong: 55 65 81;       /* gray-700 */
+  --line-heavy: 75 85 99;        /* gray-600 */
+
+  --fg: 255 255 255;             /* white */
+  --fg-soft: 229 231 235;        /* gray-200 */
+  --fg-secondary: 209 213 219;   /* gray-300 */
+  --fg-muted: 156 163 175;       /* gray-400 */
+  --fg-subtle: 107 114 128;      /* gray-500 */
+  --fg-dim: 75 85 99;            /* gray-600 */
+  --fg-faint: 75 85 99;          /* gray-600 */
+  --fg-icon-hover: 255 255 255;  /* white */
+
+  --danger-fg: 248 113 113;      /* red-400 */
+  --danger-soft: 239 68 68 / 0.1;        /* red-500/10 */
+  --danger-soft-hover: 239 68 68 / 0.2;  /* red-500/20 */
+  --danger-line: 239 68 68 / 0.2;        /* red-500/20 */
+
+  --warning-fg: 251 191 36;      /* amber-400 */
+  --warning-soft: 245 158 11 / 0.1;      /* amber-500/10 */
+  --warning-line: 245 158 11 / 0.2;      /* amber-500/20 */
+
+  --success-fg: 52 211 153;      /* emerald-400 */
+  --success-soft: 34 197 94 / 0.1;       /* green-500/10 */
+  --success-line: 34 197 94 / 0.2;       /* green-500/20 */
+
+  --info-fg: 96 165 250;         /* blue-400 */
+  --info-soft: 59 130 246 / 0.1;         /* blue-500/10 */
+  --info-line: 59 130 246 / 0.2;         /* blue-500/20 */
+}
+
+/* Fill iOS safe-area insets (status bar + home indicator) with the app bg.
+   Same value App.jsx applies at runtime (gray-50 light / gray-950 dark). */
+html {
+  background-color: rgb(var(--app-bg));
 }
 body {
   background-color: inherit;
@@ -35,8 +150,8 @@ body {
 }
 
 .react-grid-item.react-grid-placeholder {
-  background: rgba(34, 197, 94, 0.15) !important;
-  border: 2px dashed rgba(34, 197, 94, 0.3) !important;
+  background: rgb(var(--accent-500) / 0.15) !important;
+  border: 2px dashed rgb(var(--accent-500) / 0.3) !important;
   border-radius: 0.75rem;
   opacity: 1 !important;
 }
@@ -46,24 +161,40 @@ body {
 }
 
 .react-grid-item > .react-resizable-handle:hover::after {
-  border-color: rgba(34, 197, 94, 0.5) !important;
+  border-color: rgb(var(--accent-500) / 0.5) !important;
 }
 
+/* Bottom sheet enter. Drawer curve (strong ease-out), kept under 300ms. */
 @keyframes slideUp {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
 }
 
 .animate-slide-up {
-  animation: slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: slideUp 260ms var(--ease-drawer) forwards;
 }
 
-@keyframes barBounce {
-  from { transform: scaleY(0.4); }
-  to   { transform: scaleY(1); }
-}
-
-/* bg-accent-500/8 custom opacity since Tailwind doesn't generate it */
+/* bg-accent-500/8: Tailwind's opacity scale has no 8 step, so this one class
+   is defined by hand. Only the un-prefixed class exists (dark:/hover: variants
+   of it are NOT generated). For new code prefer bg-accent-500/[0.08]. */
 .bg-accent-500\/8 {
-  background-color: rgb(34 197 94 / 0.08);
+  background-color: rgb(var(--accent-500) / 0.08);
+}
+
+/* Reduced motion: collapse animations and transitions to near-instant.
+   Spinners keep turning (they communicate state) but slower. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
