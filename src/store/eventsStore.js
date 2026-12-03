@@ -6,10 +6,11 @@ import { useUIStore } from './uiStore';
 export const useEventsStore = create((set, get) => ({
   events: [],
   loading: false,
+  loadError: false, // last load() failed; widgets show a retry
   _userId: null,
   _loaded: false,
 
-  reset: () => set({ events: [], loading: false, _userId: null, _loaded: false }),
+  reset: () => set({ events: [], loading: false, loadError: false, _userId: null, _loaded: false }),
 
   load: async (userId) => {
     if (!userId) return;
@@ -17,11 +18,12 @@ export const useEventsStore = create((set, get) => ({
     if (get()._userId === userId && get()._loaded) return;
     // Widgets mount together; share one in-flight request (and one error toast).
     if (get()._userId === userId && get().loading) return;
-    set({ loading: true, _userId: userId });
+    set({ loading: true, loadError: false, _userId: userId });
     try {
       const data = await fetchAllEvents(userId);
       set({ events: data, _loaded: true });
     } catch {
+      set({ loadError: true });
       useUIStore.getState().pushError("Couldn't load your events");
     } finally {
       set({ loading: false });

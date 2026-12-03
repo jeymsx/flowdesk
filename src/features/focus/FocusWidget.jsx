@@ -328,9 +328,9 @@ export default function FocusWidget() {
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      const overhead = preset === 'custom' ? 310 : 250;
+      const overhead = preset === 'custom' ? 290 : 230;
       const availH = Math.max(height - overhead, 0);
-      const size = Math.min(Math.max(Math.min(width * 0.65, availH), 140), 240);
+      const size = Math.min(Math.max(Math.min(width * 0.65, availH), 100), 240);
       setRingSize(size);
     });
     ro.observe(el);

@@ -9,7 +9,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import TagSelector from '../../components/TagSelector';
 import ColorPickerButton from '../../components/ColorPickerButton';
 import HexPickerBtn from '../../components/HexPickerBtn';
-import { IconButton, Spinner, DEFAULT_ITEM_COLOR } from '../../components/ui';
+import { IconButton, Spinner, ErrorState, DEFAULT_ITEM_COLOR } from '../../components/ui';
 import {
   EVENT_COLORS,
   FOCUS_RING,
@@ -73,7 +73,7 @@ function applyFilter(events, filter, dateOverride) {
 
 export default function TasksWidget() {
   const userId = useAuthStore((s) => s.user?.id);
-  const { events, loading, load, addEvent, toggleComplete, updateEvent, deleteEvent } = useEventsStore();
+  const { events, loading, loadError, load, addEvent, toggleComplete, updateEvent, deleteEvent } = useEventsStore();
   const { tags, addTag, updateTagColor, renameTag, removeTag, load: loadTags } = useTagsStore();
   const tagsMap = useMemo(() => new Map(tags.map((t) => [t.name, t])), [tags]);
   const editHeadingId = useId();
@@ -730,6 +730,8 @@ export default function TasksWidget() {
           <div className="flex items-center justify-center h-16">
             <Spinner />
           </div>
+        ) : loadError && events.length === 0 ? (
+          <ErrorState message="Couldn't load tasks" onRetry={() => load(userId)} />
         ) : sorted.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-6">
             <svg className="w-8 h-8 text-fg-faint mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">

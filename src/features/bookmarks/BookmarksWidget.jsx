@@ -4,7 +4,7 @@ import { useBookmarksStore } from '../../store/bookmarksStore';
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
-import { IconButton, SectionLabel } from '../../components/ui';
+import { IconButton, SectionLabel, ErrorState } from '../../components/ui';
 
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 // Filled buttons: offset the ring so it doesn't sit on the fill.
@@ -198,7 +198,7 @@ function DateLabel({ label }) {
 
 export default function BookmarksWidget() {
   const user = useAuthStore((s) => s.user);
-  const { bookmarks, loading, load, addBookmark, updateBookmark, deleteBookmark, toggleFavorite } = useBookmarksStore();
+  const { bookmarks, loading, loadError, load, addBookmark, updateBookmark, deleteBookmark, toggleFavorite } = useBookmarksStore();
 
   const [view, setView] = useState('list');
   const [activeFolder, setActiveFolder] = useState('all');
@@ -555,6 +555,8 @@ export default function BookmarksWidget() {
           <div className="flex items-center justify-center h-20">
             <p className="text-xs text-fg-icon" role="status">Loading…</p>
           </div>
+        ) : loadError && bookmarks.length === 0 ? (
+          <ErrorState message="Couldn't load bookmarks" onRetry={() => load(user?.id)} />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-10 text-center px-4">
             <div className="w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center mb-3" aria-hidden="true">

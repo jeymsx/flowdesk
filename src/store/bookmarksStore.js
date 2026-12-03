@@ -10,22 +10,24 @@ import { useUIStore } from './uiStore';
 export const useBookmarksStore = create((set, get) => ({
   bookmarks: [],
   loading: false,
+  loadError: false, // last load() failed; widgets show a retry
   _userId: null,
   _loaded: false,
 
-  reset: () => set({ bookmarks: [], loading: false, _userId: null, _loaded: false }),
+  reset: () => set({ bookmarks: [], loading: false, loadError: false, _userId: null, _loaded: false }),
 
   load: async (userId) => {
     if (!userId) return;
     if (get()._userId === userId && get()._loaded) return;
     // Widgets mount together; share one in-flight request (and one error toast).
     if (get()._userId === userId && get().loading) return;
-    set({ loading: true, _userId: userId });
+    set({ loading: true, loadError: false, _userId: userId });
     try {
       const data = await fetchBookmarks(userId);
       set({ bookmarks: data, _loaded: true });
     } catch {
       // Leave _loaded false so the next load() retries.
+      set({ loadError: true });
       useUIStore.getState().pushError("Couldn't load bookmarks");
     } finally {
       set({ loading: false });
