@@ -1,12 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { HexColorPicker } from 'react-colorful';
-
-export const DEFAULT_COLORS = [
-  '#ef4444', '#f97316', '#f59e0b', '#eab308',
-  '#22c55e', '#14b8a6', '#3b82f6', '#6366f1',
-  '#8b5cf6', '#ec4899', '#64748b', '#000000',
-];
+import { PICKER_PRESETS, HEX_PLACEHOLDER } from './ui';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 /**
  * A compact color swatch that opens a popover with preset swatches + a custom hex picker.
@@ -17,7 +13,7 @@ export const DEFAULT_COLORS = [
  *   size      'sm'|'md' — swatch button size (default 'md')
  *   presets   string[]  — override default palette
  */
-export default function ColorPickerButton({ color, onChange, size = 'md', presets = DEFAULT_COLORS }) {
+export default function ColorPickerButton({ color, onChange, size = 'md', presets = PICKER_PRESETS }) {
   const [open, setOpen] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
   const [hex, setHex] = useState(color);
@@ -37,6 +33,14 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
+
+  // Escape closes only this popover, not a dialog it sits in.
+  useEscapeKey(open, (e) => {
+    e.stopPropagation();
+    setOpen(false);
+    setShowCustom(false);
+    btnRef.current?.focus();
+  }, { capture: true });
 
   const handlePickerChange = (val) => { setHex(val); onChange(val); };
 
@@ -85,10 +89,13 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
         type="button"
         onClick={() => setOpen((o) => !o)}
         title="Pick color"
-        className={`${btnSize} ${btnStyle} relative overflow-hidden`}
+        aria-label="Pick color"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={`${btnSize} ${btnStyle} relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500`}
         style={{ backgroundColor: color }}
       >
-        <span className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black/25 transition-opacity">
+        <span className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black/25 transition-opacity" aria-hidden="true">
           <svg className="w-2 h-2 text-white" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
           </svg>
@@ -98,7 +105,9 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
       {open && createPortal(
         <div
           ref={popRef}
-          className="fixed z-[10000] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-3 w-48"
+          role="dialog"
+          aria-label="Choose a color"
+          className="fixed z-[10000] bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
           style={pos}
         >
           {/* Preset palette grid */}
@@ -108,11 +117,13 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
                 key={c}
                 type="button"
                 onClick={() => selectPreset(c)}
-                className="w-6 h-6 rounded-full transition-transform hover:scale-110 shrink-0 relative"
+                aria-label={`Color ${c}`}
+                aria-pressed={color === c}
+                className="w-6 h-6 rounded-full transition-transform hover:scale-110 shrink-0 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                 style={{ backgroundColor: c }}
               >
                 {color === c && (
-                  <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <svg className="w-3 h-3 text-white drop-shadow" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
@@ -126,10 +137,11 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
           <button
             type="button"
             onClick={() => setShowCustom((s) => !s)}
-            className="w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-expanded={showCustom}
+            className="w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-medium text-fg-muted hover:bg-surface-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
           >
             <span>Custom</span>
-            <svg className={`w-3 h-3 transition-transform ${showCustom ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className={`w-3 h-3 transition-transform ${showCustom ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
@@ -138,14 +150,15 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
             <div className="mt-2">
               <HexColorPicker color={hex} onChange={handlePickerChange} style={{ width: '100%', height: 140 }} />
               <div className="flex items-center gap-1.5 mt-2">
-                <div className="w-5 h-5 rounded-md shrink-0 border border-gray-200 dark:border-gray-700" style={{ backgroundColor: hex }} />
+                <div className="w-5 h-5 rounded-md shrink-0 border border-line-strong" style={{ backgroundColor: hex }} aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label="Hex color"
                   value={hex}
                   onChange={handleHexInput}
                   maxLength={7}
-                  className="flex-1 px-2 py-1 text-[11px] font-mono bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
-                  placeholder="#000000"
+                  className="flex-1 min-w-0 px-2 py-1 text-[11px] font-mono bg-surface-muted border border-line-strong rounded-lg text-fg-secondary focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
+                  placeholder={HEX_PLACEHOLDER}
                 />
               </div>
             </div>

@@ -17,12 +17,12 @@ function Toast({ id, amount, reason }) {
 
   return (
     <div
-      className={`flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-3 py-2 rounded-xl shadow-xl text-sm font-semibold transition-all duration-300 ${
+      className={`flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-3 py-2 rounded-xl shadow-xl text-sm font-semibold transition-[opacity,transform] duration-200 ease-out ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
       }`}
     >
-      <span className="text-yellow-400 text-base leading-none">⚡</span>
-      <span>+{amount} XP</span>
+      <span className="text-yellow-400 text-base leading-none" aria-hidden="true">⚡</span>
+      <span className="tabular-nums">+{amount} XP</span>
       {reason && (
         <span className="text-xs font-normal opacity-70">{reason}</span>
       )}
@@ -33,10 +33,14 @@ function Toast({ id, amount, reason }) {
 export default function XPToastManager() {
   const toasts = useGamificationStore((s) => s.xpToasts);
 
-  if (toasts.length === 0) return null;
-
+  // The container (live region) is always mounted so screen readers pick up
+  // the first toast that is inserted into it.
   return createPortal(
-    <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-6 right-6 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))] z-[9999] flex flex-col gap-2 pointer-events-none"
+    >
       {toasts.map((t) => (
         <Toast key={t.id} {...t} />
       ))}

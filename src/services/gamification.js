@@ -1,11 +1,14 @@
 import { supabase } from './supabase';
 
 export async function getGamification(userId) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('profiles')
     .select('gamification')
     .eq('id', userId)
     .single();
+  // PGRST116 = no profile row yet (new user). Anything else is a real failure
+  // and must not be mistaken for "0 XP", or the next save would wipe the data.
+  if (error && error.code !== 'PGRST116') throw error;
   return data?.gamification || {};
 }
 

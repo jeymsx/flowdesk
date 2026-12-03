@@ -1,13 +1,15 @@
 import { Navigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../store/authStore';
+import { Spinner } from '../components/ui';
 
 export default function ProtectedRoute({ children }) {
-  const { user, loading } = useAuthStore();
+  const { user, loading } = useAuthStore(useShallow((s) => ({ user: s.user, loading: s.loading })));
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
-        <div className="w-8 h-8 border-2 border-accent-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-app">
+        <Spinner size="xl" />
       </div>
     );
   }

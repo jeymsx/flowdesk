@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { fetchLayout, saveLayout, persistSavedLayouts, persistTaskOrder } from '../services/layouts';
+import { useUIStore } from './uiStore';
 
-export const ALL_WIDGETS = [
+const ALL_WIDGETS = [
   { id: 'calendar-1', type: 'calendar', label: 'Calendar' },
   { id: 'notes-1', type: 'notes', label: 'Notes' },
   { id: 'focus-1', type: 'focus', label: 'Focus Timer' },
@@ -13,9 +14,9 @@ export const ALL_WIDGETS = [
   { id: 'bookmarks-1', type: 'bookmarks', label: 'Bookmarks' },
 ];
 
-export const DEFAULT_VISIBLE = ['calendar-1', 'notes-1', 'focus-1', 'music-1', 'tasks-1', 'clock-1', 'streak-1', 'milestones-1', 'bookmarks-1'];
+const DEFAULT_VISIBLE = ['calendar-1', 'notes-1', 'focus-1', 'music-1', 'tasks-1', 'clock-1', 'streak-1', 'milestones-1', 'bookmarks-1'];
 
-export const DEFAULT_LAYOUTS = {
+const DEFAULT_LAYOUTS = {
   lg: [
     { i: 'calendar-1', x: 0, y: 0, w: 6, h: 8, minW: 3, minH: 6 },
     { i: 'notes-1', x: 6, y: 0, w: 3, h: 5, minW: 3, minH: 3 },
@@ -87,6 +88,9 @@ function findAvailableSpot(items, w, h, cols) {
 }
 
 let saveTimeout = null;
+// Explicit saved-layout actions (save / rename / delete) report failures.
+// Background autosaves stay quiet; the offline banner covers the common case.
+const notifySaveFailed = () => useUIStore.getState().pushError('Could not save layout');
 let _saveInFlight = false;
 let _saveQueued = false;
 let taskOrderTimeout = null;
@@ -99,7 +103,7 @@ async function executeSave(get) {
     return;
   }
   const userId = get()._userId;
-  if (!userId) return;
+  if (!userId || get()._loadFailed) return;
   _saveInFlight = true;
   _saveQueued = false;
   try {
@@ -115,9 +119,11 @@ async function executeSave(get) {
   }
 }
 
+// While the saved layout failed to load, the store holds defaults. Never
+// persist them, or the user's real layout would be overwritten.
 function persistLayout(get) {
   const userId = get()._userId;
-  if (!userId) return;
+  if (!userId || get()._loadFailed) return;
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(() => executeSave(get), 800);
 }
@@ -131,6 +137,7 @@ export const useWidgetStore = create((set, get) => ({
   taskOrder: [],
   initialized: false,
   _userId: null,
+  _loadFailed: false,
 
   loadLayout: async (userId) => {
     // Skip if already initialized for this user (prevents reload on token refresh)
@@ -147,12 +154,14 @@ export const useWidgetStore = create((set, get) => ({
           activeSavedLayoutId: saved.active_layout_id || null,
           taskOrder: Array.isArray(saved.task_order) ? saved.task_order : [],
           initialized: true,
+          _loadFailed: false,
         });
       } else {
-        set({ initialized: true });
+        set({ initialized: true, _loadFailed: false });
       }
     } catch {
-      set({ initialized: true });
+      set({ initialized: true, _loadFailed: true });
+      useUIStore.getState().pushError('Could not load your layout');
     }
   },
 
@@ -169,6 +178,7 @@ export const useWidgetStore = create((set, get) => ({
       taskOrder: [],
       initialized: false,
       _userId: null,
+      _loadFailed: false,
     });
   },
 
@@ -191,8 +201,6 @@ export const useWidgetStore = create((set, get) => ({
   onDragResizeStop: () => {
     persistLayout(get);
   },
-
-  setUserId: (userId) => set({ _userId: userId }),
 
   toggleWidget: (id) => {
     const { visibleWidgetIds, layouts } = get();
@@ -252,7 +260,7 @@ export const useWidgetStore = create((set, get) => ({
   },
 
   saveCurrentLayout: (name) => {
-    const { layouts, visibleWidgetIds, savedLayouts, _userId } = get();
+    const { layouts, visibleWidgetIds, savedLayouts, _userId, _loadFailed } = get();
     const entry = {
       id: crypto.randomUUID(),
       name,
@@ -262,7 +270,7 @@ export const useWidgetStore = create((set, get) => ({
     };
     const next = [...savedLayouts, entry];
     set({ savedLayouts: next });
-    if (_userId) persistSavedLayouts(_userId, next).catch(() => {});
+    if (_userId && !_loadFailed) persistSavedLayouts(_userId, next).catch(notifySaveFailed);
   },
 
   applySavedLayout: (id) => {
@@ -274,39 +282,34 @@ export const useWidgetStore = create((set, get) => ({
   },
 
   renameSavedLayout: (id, name) => {
-    const { savedLayouts, _userId } = get();
+    const { savedLayouts, _userId, _loadFailed } = get();
     const next = savedLayouts.map((s) => (s.id === id ? { ...s, name } : s));
     set({ savedLayouts: next });
-    if (_userId) persistSavedLayouts(_userId, next).catch(() => {});
+    if (_userId && !_loadFailed) persistSavedLayouts(_userId, next).catch(notifySaveFailed);
   },
 
   deleteSavedLayout: (id) => {
-    const { savedLayouts, _userId } = get();
+    const { savedLayouts, _userId, _loadFailed } = get();
     const next = savedLayouts.filter((s) => s.id !== id);
     set({ savedLayouts: next });
-    if (_userId) persistSavedLayouts(_userId, next).catch(() => {});
+    if (_userId && !_loadFailed) persistSavedLayouts(_userId, next).catch(notifySaveFailed);
   },
 
   setTaskOrder: (order) => {
     set({ taskOrder: order });
     const userId = get()._userId;
-    if (!userId) return;
+    if (!userId || get()._loadFailed) return;
     clearTimeout(taskOrderTimeout);
     taskOrderTimeout = setTimeout(() => persistTaskOrder(userId, order).catch(() => {}), 600);
   },
 
   flushLayout: () => {
     const userId = get()._userId;
-    if (!userId) return Promise.resolve();
+    if (!userId || get()._loadFailed) return Promise.resolve();
     clearTimeout(saveTimeout);
     _saveInFlight = false;
     _saveQueued = false;
     const { layouts, visibleWidgetIds, activeSavedLayoutId } = get();
     return saveLayout(userId, layouts, visibleWidgetIds, activeSavedLayoutId).catch(() => {});
-  },
-
-  getVisibleWidgets: () => {
-    const { allWidgets, visibleWidgetIds } = get();
-    return allWidgets.filter((w) => visibleWidgetIds.includes(w.id));
   },
 }));

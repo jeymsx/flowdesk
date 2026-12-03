@@ -1,16 +1,19 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
+import { useUIStore } from '../store/uiStore';
 import { checkIsAdmin, getAdminUserStats, getAdminFeedbackStats } from '../services/admin';
 import { deleteFeedback } from '../services/feedback';
-import { getLevelTitle as computeLevelTitle } from '../store/gamificationStore';
+import { getLevelTitle, computeLevel } from '../store/gamificationStore';
+import { Spinner, ErrorState, CHART } from './ui';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
 } from 'recharts';
 
-const getLevelTitle = computeLevelTitle;
+const EASE_OUT = [0.23, 1, 0.32, 1];
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 // Tier color for level badge
 function getLevelTier(level) {
@@ -32,33 +35,31 @@ function timeAgo(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-const ACCENT = '#22c55e';
-
 function StatCard({ label, value, sub, icon, bar, index }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.06 }}
-      className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5"
+      transition={{ duration: 0.2, ease: EASE_OUT, delay: index * 0.03 }}
+      className="bg-surface rounded-2xl border border-line p-5"
     >
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">{label}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{label}</p>
         {icon && (
-          <div className="w-7 h-7 rounded-lg bg-accent-500/10 flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-accent-500/10 flex items-center justify-center shrink-0" aria-hidden="true">
             {icon}
           </div>
         )}
       </div>
-      <p className="text-2xl font-bold text-gray-900 dark:text-white tabular-nums">{value}</p>
-      {sub && <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{sub}</p>}
+      <p className="text-2xl font-bold text-fg tabular-nums">{value}</p>
+      {sub && <p className="text-xs text-fg-subtle mt-1">{sub}</p>}
       {bar != null && (
-        <div className="mt-3 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+        <div className="mt-3 h-1 rounded-full bg-surface-subtle overflow-hidden" aria-hidden="true">
           <motion.div
             className="h-full rounded-full bg-accent-500"
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(bar * 100, 100)}%` }}
-            transition={{ duration: 0.8, ease: 'easeOut', delay: index * 0.06 + 0.2 }}
+            transition={{ duration: 0.25, ease: EASE_OUT, delay: index * 0.03 }}
           />
         </div>
       )}
@@ -69,23 +70,18 @@ function StatCard({ label, value, sub, icon, bar, index }) {
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-3 shadow-lg text-xs">
-      <p className="text-gray-400 mb-1.5">{label}</p>
+    <div className="bg-surface border border-line rounded-xl p-3 shadow-lg text-xs">
+      <p className="text-fg-icon mb-1.5">{label}</p>
       {payload.map((p) => (
         <div key={p.dataKey} className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.color }} />
-          <span className="text-gray-900 dark:text-white font-medium">{p.name}: {p.value}</span>
+          <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.color }} aria-hidden="true" />
+          <span className="text-fg font-medium">{p.name}: {p.value}</span>
         </div>
       ))}
     </div>
   );
 }
 
-const RANK_STYLES = [
-  'text-amber-500 font-bold',     // 1st
-  'text-gray-400 font-semibold',  // 2nd
-  'text-orange-400 font-semibold',// 3rd
-];
 const RANK_LABELS = ['🥇', '🥈', '🥉'];
 
 export default function AdminPage() {
@@ -95,6 +91,7 @@ export default function AdminPage() {
   const [userStats, setUserStats] = useState(null);
   const [feedbackStats, setFeedbackStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [feedbackFilter, setFeedbackFilter] = useState('all');
   const [deletingId, setDeletingId] = useState(null);
@@ -106,6 +103,7 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const [uResult, fResult] = await Promise.all([
         getAdminUserStats(),
@@ -113,8 +111,8 @@ export default function AdminPage() {
       ]);
       setUserStats(uResult);
       setFeedbackStats(fResult);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -134,8 +132,8 @@ export default function AdminPage() {
         bugCount: prev.entries.filter((e) => e.id !== id && e.type === 'bug').length,
         suggestionCount: prev.entries.filter((e) => e.id !== id && e.type === 'suggestion').length,
       }));
-    } catch (err) {
-      console.error(err);
+    } catch {
+      useUIStore.getState().pushError('Could not delete feedback');
     } finally {
       setDeletingId(null);
     }
@@ -153,20 +151,29 @@ export default function AdminPage() {
       : feedbackStats.entries.filter((e) => e.type === feedbackFilter)
     : [], [feedbackStats, feedbackFilter]);
 
+  if (isAdmin === null) {
+    return (
+      <div className="min-h-screen bg-app flex items-center justify-center">
+        <Spinner size="xl" />
+      </div>
+    );
+  }
+
   if (isAdmin === false) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-app flex items-center justify-center p-6">
         <div className="text-center max-w-xs">
-          <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
-            <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="w-12 h-12 rounded-2xl bg-surface-subtle flex items-center justify-center mx-auto mb-4" aria-hidden="true">
+            <svg className="w-5 h-5 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h1 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Restricted access</h1>
-          <p className="text-sm text-gray-400 dark:text-gray-500 mb-6">This area is for administrators only.</p>
+          <h1 className="text-base font-semibold text-fg mb-1">Restricted access</h1>
+          <p className="text-sm text-fg-subtle mb-6">This area is for administrators only.</p>
           <button
+            type="button"
             onClick={() => navigate('/app')}
-            className="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-medium rounded-xl hover:opacity-80 transition-opacity"
+            className={`px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-medium rounded-xl hover:opacity-80 transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-app`}
           >
             Back to app
           </button>
@@ -178,16 +185,17 @@ export default function AdminPage() {
   const TABS = ['overview', 'users', 'feedback'];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 transition-colors">
+    <div className="min-h-screen bg-app text-fg-soft transition-colors">
       <div className="max-w-5xl mx-auto px-6 py-12">
 
         {/* Header */}
         <div className="mb-10">
           <button
+            type="button"
             onClick={() => navigate('/app')}
-            className="inline-flex items-center gap-2 text-sm text-accent-500 hover:text-accent-400 mb-8 transition-colors"
+            className={`inline-flex items-center gap-2 text-sm text-accent-500 hover:text-accent-400 mb-8 rounded transition-colors ${FOCUS}`}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             Back to app
@@ -195,21 +203,23 @@ export default function AdminPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin</h1>
+                <h1 className="text-3xl font-bold text-fg">Admin</h1>
                 <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-500/10 border border-accent-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-500 animate-pulse" />
-                  <span className="text-[10px] font-semibold text-accent-600 dark:text-accent-400">Live</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-500 motion-safe:animate-pulse" aria-hidden="true" />
+                  <span className="text-[10px] font-semibold text-accent-fg">Live</span>
                 </span>
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">FlowDesk dashboard overview</p>
+              <p className="text-sm text-fg-muted">FlowDesk dashboard overview</p>
             </div>
             <button
+              type="button"
               onClick={load}
               disabled={loading}
-              className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors disabled:opacity-40"
+              className={`p-2 rounded-xl hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover transition-[background-color,color,opacity,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-40 ${FOCUS}`}
               title="Refresh"
+              aria-label="Refresh"
             >
-              <svg className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
@@ -217,15 +227,18 @@ export default function AdminPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit mb-8">
+        <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit mb-8" role="tablist" aria-label="Admin sections">
           {TABS.map((tab) => (
             <button
               key={tab}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2 rounded-lg text-sm font-medium capitalize transition-all ${
+              className={`px-5 py-2 rounded-lg text-sm font-medium capitalize transition-[background-color,color,box-shadow] duration-150 ease-out ${FOCUS} ${
                 activeTab === tab
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                  ? 'bg-white dark:bg-gray-700 text-fg shadow-sm'
+                  : 'text-fg-muted hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
               {tab}
@@ -234,17 +247,21 @@ export default function AdminPage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 motion-safe:animate-pulse" aria-busy="true" aria-label="Loading stats">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800" />
+              <div key={i} className="h-28 rounded-2xl bg-surface border border-line" />
             ))}
+          </div>
+        ) : loadError ? (
+          <div className="py-12 bg-surface rounded-2xl border border-line">
+            <ErrorState message="Could not load admin stats" onRetry={load} />
           </div>
         ) : (
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
           >
 
             {/* ── Overview ── */}
@@ -266,7 +283,7 @@ export default function AdminPage() {
                   />
                   <StatCard
                     index={2} label="Total XP" value={userStats.totalXP.toLocaleString()}
-                    sub={`avg ${userStats.avgXP} per user`}
+                    sub={`avg ${Number(userStats.avgXP || 0).toLocaleString()} per user`}
                     icon={<svg className="w-3.5 h-3.5 text-accent-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>}
                   />
                   <StatCard
@@ -278,8 +295,8 @@ export default function AdminPage() {
 
                 {/* Streak milestones */}
                 {userStats.milestones && (
-                  <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5">
-                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-4">Streak milestones claimed</p>
+                  <div className="bg-surface rounded-2xl border border-line p-5">
+                    <p className="text-xs font-semibold text-fg-muted mb-4">Streak milestones claimed</p>
                     <div className="grid grid-cols-3 gap-4">
                       {[
                         { days: 7,   label: '7-day streak',   color: 'text-green-500',  bg: 'bg-green-50 dark:bg-green-500/10',  border: 'border-green-100 dark:border-green-500/20'  },
@@ -287,12 +304,12 @@ export default function AdminPage() {
                         { days: 100, label: '100-day streak', color: 'text-amber-500',  bg: 'bg-amber-50 dark:bg-amber-500/10',  border: 'border-amber-100 dark:border-amber-500/20'  },
                       ].map(({ days, label, color, bg, border }) => (
                         <div key={days} className={`flex items-center gap-3 p-3.5 rounded-xl ${bg} border ${border}`}>
-                          <svg className={`w-4 h-4 shrink-0 ${color}`} fill="currentColor" viewBox="0 0 24 24">
+                          <svg className={`w-4 h-4 shrink-0 ${color}`} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                           </svg>
                           <div>
                             <p className={`text-base font-bold tabular-nums ${color}`}>{(userStats.milestones[days] || 0).toLocaleString()}</p>
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500">{label}</p>
+                            <p className="text-[10px] text-fg-subtle">{label}</p>
                           </div>
                         </div>
                       ))}
@@ -302,24 +319,24 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* Level distribution */}
-                  <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
-                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-5">User level distribution</p>
+                  <div className="lg:col-span-2 bg-surface rounded-2xl border border-line p-6">
+                    <p className="text-xs font-semibold text-fg-muted mb-5">User level distribution</p>
                     <div className="h-56">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={levelChartData} barSize={24} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-gray-100 dark:text-gray-800" vertical={false} />
-                          <XAxis dataKey="level" tick={{ fontSize: 10, fontWeight: 600, fill: '#9ca3af' }} axisLine={false} tickLine={false} dy={8} />
-                          <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(34,197,94,0.04)' }} />
-                          <Bar dataKey="count" name="Users" fill={ACCENT} radius={[6, 6, 0, 0]} />
+                          <XAxis dataKey="level" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
+                          <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} />
+                          <Tooltip content={<CustomTooltip />} cursor={{ fill: CHART.cursor }} />
+                          <Bar dataKey="count" name="Users" fill={CHART.accent} radius={[6, 6, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
                   {/* Feedback breakdown */}
-                  <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 flex flex-col">
-                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-5">Feedback breakdown</p>
+                  <div className="bg-surface rounded-2xl border border-line p-6 flex flex-col">
+                    <p className="text-xs font-semibold text-fg-muted mb-5">Feedback breakdown</p>
                     <div className="flex-1 flex items-center justify-center">
                       <div className="h-40 w-full">
                         <ResponsiveContainer width="100%" height="100%">
@@ -331,8 +348,8 @@ export default function AdminPage() {
                               ]}
                               cx="50%" cy="50%" innerRadius={45} outerRadius={65} paddingAngle={6} dataKey="value"
                             >
-                              <Cell fill="#ef4444" />
-                              <Cell fill={ACCENT} />
+                              <Cell fill={CHART.danger} />
+                              <Cell fill={CHART.accent} />
                             </Pie>
                             <Tooltip content={<CustomTooltip />} />
                           </PieChart>
@@ -341,34 +358,34 @@ export default function AdminPage() {
                     </div>
                     <div className="flex justify-center gap-5 mt-2">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Bugs</span>
+                        <div className="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true" />
+                        <span className="text-xs text-fg-muted">Bugs</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <div className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Ideas</span>
+                        <div className="w-2 h-2 rounded-full bg-accent-500 shrink-0" aria-hidden="true" />
+                        <span className="text-xs text-fg-muted">Ideas</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Activity over 7 days */}
-                <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-5">Feedback activity (7 days)</p>
+                <div className="bg-surface rounded-2xl border border-line p-6">
+                  <p className="text-xs font-semibold text-fg-muted mb-5">Feedback activity (7 days)</p>
                   <div className="h-44">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={feedbackStats.dailyCounts}>
                         <defs>
                           <linearGradient id="feedGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={ACCENT} stopOpacity={0.15} />
-                            <stop offset="95%" stopColor={ACCENT} stopOpacity={0} />
+                            <stop offset="5%" stopColor={CHART.accent} stopOpacity={0.15} />
+                            <stop offset="95%" stopColor={CHART.accent} stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-gray-100 dark:text-gray-800" vertical={false} />
-                        <XAxis dataKey="label" tick={{ fontSize: 10, fontWeight: 600, fill: '#9ca3af' }} axisLine={false} tickLine={false} dy={8} />
-                        <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={24} />
+                        <XAxis dataKey="label" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
+                        <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} width={24} />
                         <Tooltip content={<CustomTooltip />} />
-                        <Area type="monotone" dataKey="count" name="Activity" stroke={ACCENT} strokeWidth={2} fill="url(#feedGrad)" dot={{ fill: ACCENT, r: 4, strokeWidth: 0 }} />
+                        <Area type="monotone" dataKey="count" name="Activity" stroke={CHART.accent} strokeWidth={2} fill="url(#feedGrad)" dot={{ fill: CHART.accent, r: 4, strokeWidth: 0 }} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -380,21 +397,21 @@ export default function AdminPage() {
             {activeTab === 'users' && userStats && (
               <div className="space-y-6">
                 {/* Top users leaderboard */}
-                <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-2">
-                    <svg className="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+                <div className="bg-surface rounded-2xl border border-line overflow-hidden">
+                  <div className="px-6 py-4 border-b border-line-subtle flex items-center gap-2">
+                    <svg className="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Leaderboard — Top 10</p>
+                    <p className="text-sm font-semibold text-fg">Leaderboard — Top 10</p>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-gray-100 dark:border-gray-800">
-                          <th className="text-left py-3 px-6 text-xs font-semibold text-gray-400 dark:text-gray-500">Rank</th>
-                          <th className="text-left py-3 px-6 text-xs font-semibold text-gray-400 dark:text-gray-500">User</th>
-                          <th className="text-left py-3 px-6 text-xs font-semibold text-gray-400 dark:text-gray-500">Title</th>
-                          <th className="text-right py-3 px-6 text-xs font-semibold text-gray-400 dark:text-gray-500">XP</th>
+                        <tr className="border-b border-line-subtle">
+                          <th scope="col" className="text-left py-3 px-6 text-xs font-semibold text-fg-subtle">Rank</th>
+                          <th scope="col" className="text-left py-3 px-6 text-xs font-semibold text-fg-subtle">User</th>
+                          <th scope="col" className="text-left py-3 px-6 text-xs font-semibold text-fg-subtle">Title</th>
+                          <th scope="col" className="text-right py-3 px-6 text-xs font-semibold text-fg-subtle">XP</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
@@ -402,14 +419,17 @@ export default function AdminPage() {
                           <tr key={u.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition-colors">
                             <td className="py-3.5 px-6">
                               {i < 3 ? (
-                                <span className="text-base">{RANK_LABELS[i]}</span>
+                                <>
+                                  <span className="text-base" aria-hidden="true">{RANK_LABELS[i]}</span>
+                                  <span className="sr-only">{i + 1}</span>
+                                </>
                               ) : (
-                                <span className="text-sm font-medium text-gray-400 dark:text-gray-500 tabular-nums">{i + 1}</span>
+                                <span className="text-sm font-medium text-fg-subtle tabular-nums">{i + 1}</span>
                               )}
                             </td>
                             <td className="py-3.5 px-6">
-                              <div className="flex items-center gap-2.5">
-                                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div aria-hidden="true" className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
                                   i === 0 ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400'
                                   : i === 1 ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300'
                                   : i === 2 ? 'bg-orange-100 dark:bg-orange-500/15 text-orange-500 dark:text-orange-400'
@@ -417,7 +437,7 @@ export default function AdminPage() {
                                 }`}>
                                   {u.username.charAt(0).toUpperCase()}
                                 </div>
-                                <span className="text-sm font-medium text-gray-900 dark:text-white">{u.username}</span>
+                                <span className="text-sm font-medium text-fg truncate max-w-[12rem]" title={u.username}>{u.username}</span>
                               </div>
                             </td>
                             <td className="py-3.5 px-6">
@@ -426,7 +446,7 @@ export default function AdminPage() {
                               </span>
                             </td>
                             <td className="py-3.5 px-6 text-right">
-                              <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white">{u.xp.toLocaleString()}</span>
+                              <span className="text-sm font-semibold tabular-nums text-fg">{u.xp.toLocaleString()}</span>
                             </td>
                           </tr>
                         ))}
@@ -436,28 +456,28 @@ export default function AdminPage() {
                 </div>
 
                 {/* Recent activity */}
-                <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Recent activity</p>
+                <div className="bg-surface rounded-2xl border border-line overflow-hidden">
+                  <div className="px-6 py-4 border-b border-line-subtle">
+                    <p className="text-sm font-semibold text-fg">Recent activity</p>
                   </div>
                   <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {userStats.recentUsers.map((u) => {
-                      const level = Math.floor(u.xp / 100) + 1;
-                      const xpInLevel = u.xp % 100;
+                      // Same curve as the rest of the app (gamificationStore).
+                      const { level, xpInLevel, xpToNext } = computeLevel(u.xp);
                       return (
-                        <div key={u.id} className="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <div key={u.id} className="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-line-subtle">
                           <div className="flex items-center justify-between mb-3">
-                            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">@{u.username || 'guest'}</p>
-                            <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0 ml-2">{timeAgo(u.updated_at)}</span>
+                            <p className="text-sm font-medium text-fg truncate min-w-0" title={u.username || undefined}>@{u.username || 'guest'}</p>
+                            <span className="text-xs text-fg-subtle shrink-0 ml-2">{timeAgo(u.updated_at)}</span>
                           </div>
                           <div className="flex items-center justify-between mb-1.5">
                             <span className="text-[10px] font-semibold text-accent-500">Lv {level}</span>
-                            <span className="text-[10px] text-gray-400 dark:text-gray-500">{u.xp} XP</span>
+                            <span className="text-[10px] text-fg-subtle tabular-nums">{u.xp.toLocaleString()} XP</span>
                           </div>
-                          <div className="h-1 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                          <div className="h-1 rounded-full bg-surface-strong overflow-hidden" aria-hidden="true">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-accent-400 to-accent-500"
-                              style={{ width: `${xpInLevel}%` }}
+                              style={{ width: `${Math.min((xpInLevel / xpToNext) * 100, 100)}%` }}
                             />
                           </div>
                         </div>
@@ -472,7 +492,7 @@ export default function AdminPage() {
             {activeTab === 'feedback' && feedbackStats && (
               <div className="space-y-5">
                 {/* Filter tabs */}
-                <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit">
+                <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit" role="group" aria-label="Filter feedback">
                   {[
                     { key: 'all',        label: `All`,        count: feedbackStats.entries.length },
                     { key: 'bug',        label: `Bugs`,       count: feedbackStats.bugCount },
@@ -480,18 +500,20 @@ export default function AdminPage() {
                   ].map(({ key, label, count }) => (
                     <button
                       key={key}
+                      type="button"
+                      aria-pressed={feedbackFilter === key}
                       onClick={() => setFeedbackFilter(key)}
-                      className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                      className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-[background-color,color,box-shadow] duration-150 ease-out ${FOCUS} ${
                         feedbackFilter === key
-                          ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                          ? 'bg-white dark:bg-gray-700 text-fg shadow-sm'
+                          : 'text-fg-muted hover:text-gray-700 dark:hover:text-gray-200'
                       }`}
                     >
                       {label}
                       <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
                         feedbackFilter === key
-                          ? 'bg-accent-500/10 text-accent-600 dark:text-accent-400'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+                          ? 'bg-accent-500/10 text-accent-fg'
+                          : 'bg-surface-strong text-fg-subtle'
                       }`}>
                         {count}
                       </span>
@@ -500,8 +522,8 @@ export default function AdminPage() {
                 </div>
 
                 {filteredFeedback.length === 0 ? (
-                  <div className="text-center py-16 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
-                    <p className="text-sm text-gray-400 dark:text-gray-500">No feedback yet</p>
+                  <div className="text-center py-16 bg-surface rounded-2xl border border-line">
+                    <p className="text-sm text-fg-subtle">No feedback yet</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -510,36 +532,38 @@ export default function AdminPage() {
                         key={entry.id}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.04 }}
-                        className="group bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5"
+                        transition={{ duration: 0.2, ease: EASE_OUT, delay: Math.min(idx, 8) * 0.03 }}
+                        className="group bg-surface rounded-2xl border border-line p-5"
                       >
                         <div className="flex items-start justify-between gap-4 mb-3">
-                          <div className="flex items-center gap-3 flex-wrap">
+                          <div className="flex items-center gap-3 flex-wrap min-w-0">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                               entry.type === 'bug'
-                                ? 'bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400'
-                                : 'bg-accent-500/10 text-accent-600 dark:text-accent-400'
+                                ? 'bg-danger-soft text-red-600 dark:text-red-400'
+                                : 'bg-accent-500/10 text-accent-fg'
                             }`}>
                               {entry.type === 'bug'
-                                ? <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                : <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                                ? <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                                : <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
                               }
                               {entry.type === 'bug' ? 'Bug' : 'Idea'}
                             </span>
-                            <span className="text-sm font-medium text-gray-900 dark:text-white">@{entry.profiles?.username || 'anonymous'}</span>
-                            <span className="text-xs text-gray-400 dark:text-gray-500">{timeAgo(entry.created_at)}</span>
+                            <span className="text-sm font-medium text-fg truncate max-w-[12rem]" title={entry.profiles?.username || undefined}>@{entry.profiles?.username || 'anonymous'}</span>
+                            <span className="text-xs text-fg-subtle">{timeAgo(entry.created_at)}</span>
                           </div>
                           <button
+                            type="button"
                             onClick={() => handleDelete(entry.id)}
                             disabled={deletingId === entry.id}
-                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-300 dark:text-gray-600 hover:text-red-500 transition-all disabled:opacity-40 shrink-0"
+                            aria-label="Delete feedback"
+                            className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 p-1.5 rounded-lg hover:bg-danger-soft text-fg-faint hover:text-danger transition-[opacity,background-color,color] duration-150 ease-out disabled:opacity-40 shrink-0 ${FOCUS}`}
                           >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
                           </button>
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">"{entry.message}"</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed break-words [overflow-wrap:anywhere]">"{entry.message}"</p>
                       </motion.div>
                     ))}
                   </div>
@@ -551,17 +575,17 @@ export default function AdminPage() {
         )}
 
         {/* Footer */}
-        <footer className="mt-20 pt-8 border-t border-gray-200 dark:border-gray-800 text-center">
-          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-            <Link to="/" className="hover:text-accent-500 transition-colors">Home</Link>
-            <span>•</span>
-            <Link to="/faq" className="hover:text-accent-500 transition-colors">FAQ</Link>
-            <span>•</span>
-            <Link to="/changelog" className="hover:text-accent-500 transition-colors">Changelog</Link>
-            <span>•</span>
-            <Link to="/terms" className="hover:text-accent-500 transition-colors">Terms</Link>
-            <span>•</span>
-            <Link to="/privacy" className="hover:text-accent-500 transition-colors">Privacy</Link>
+        <footer className="mt-20 pt-8 border-t border-line text-center">
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-widest text-fg-subtle">
+            <Link to="/" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Home</Link>
+            <span aria-hidden="true">•</span>
+            <Link to="/faq" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>FAQ</Link>
+            <span aria-hidden="true">•</span>
+            <Link to="/changelog" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Changelog</Link>
+            <span aria-hidden="true">•</span>
+            <Link to="/terms" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Terms</Link>
+            <span aria-hidden="true">•</span>
+            <Link to="/privacy" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Privacy</Link>
           </nav>
           <p className="mt-6 text-[10px] font-medium text-gray-300 dark:text-gray-700 uppercase tracking-[0.2em]">
             © 2026 FlowDesk · Built for focus

@@ -21,7 +21,14 @@ export const useAuthStore = create((set, get) => ({
   initialize: async () => {
     if (get()._authSubscription || get()._initializing) return;
     set({ _initializing: true });
-    const { data: { session } } = await supabase.auth.getSession();
+    let session = null;
+    try {
+      ({ data: { session } } = await supabase.auth.getSession());
+    } catch {
+      // Without this, loading stays true and ProtectedRoute spins forever.
+      set({ session: null, user: null, loading: false, _initializing: false });
+      return;
+    }
     const user = session?.user ?? null;
     set({ session, user, loading: false });
 

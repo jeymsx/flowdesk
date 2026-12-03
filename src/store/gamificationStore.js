@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getGamification, saveGamification, awardXPRemote } from '../services/gamification';
+import { useUIStore } from './uiStore';
 
 // ── Level system ───────────────────────────────────────────────────────────────
 // Incremental: XP to advance level N → N+1 = 50 × (N + 1)
@@ -75,10 +76,24 @@ function todayStr() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function buildDaily(date) {
+  return { date, challenges: getDailyChallengesForDate(date).map((c) => ({ id: c.id, done: false })) };
+}
+
+// Display labels for RPC reasons shown in the XP toast. The RPC reason itself
+// is sent unchanged.
+const REASON_LABELS = { focus_session: 'Focus session' };
+
+// Saving is only safe once the stored data was actually read: after a failed
+// load the store holds xp: 0, and saving that would wipe the user's XP.
+const canSave = (get) => get().loaded && !get()._loadFailed;
+
 let saveTimeout = null;
 function debouncedSave(userId, get) {
+  if (!canSave(get)) return;
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(() => {
+    if (!canSave(get)) return;
     const { xp, daily, streakMilestonesClaimed } = get();
     saveGamification(userId, { xp, daily, streakMilestonesClaimed }).catch(() => {});
   }, 1000);
@@ -92,6 +107,7 @@ export const useGamificationStore = create((set, get) => ({
   focusSessionsToday: 0,     // in-memory only
   xpToasts: [],              // [{id, amount, reason}]
   _userId: null,
+  _loadFailed: false,
   loaded: false,
 
   load: async (userId) => {
@@ -101,33 +117,38 @@ export const useGamificationStore = create((set, get) => ({
       const data = await getGamification(userId);
       const today = todayStr();
       let daily = data.daily;
-      if (!daily || daily.date !== today) {
-        const challenges = getDailyChallengesForDate(today).map((c) => ({ id: c.id, done: false }));
-        daily = { date: today, challenges };
-      }
+      if (!daily || daily.date !== today) daily = buildDaily(today);
       set({
         xp: data.xp || 0,
         daily,
         streakMilestonesClaimed: data.streakMilestonesClaimed || [],
         loaded: true,
+        _loadFailed: false,
       });
     } catch {
-      const today = todayStr();
-      const challenges = getDailyChallengesForDate(today).map((c) => ({ id: c.id, done: false }));
-      set({ loaded: true, daily: { date: today, challenges } });
+      set({ loaded: true, _loadFailed: true, daily: buildDaily(todayStr()) });
+      useUIStore.getState().pushError("Couldn't load your progress");
     }
   },
 
   reset: () => {
     clearTimeout(saveTimeout);
-    set({ xp: 0, daily: null, streakMilestonesClaimed: [], focusSessionsToday: 0, xpToasts: [], _userId: null, loaded: false });
+    set({ xp: 0, daily: null, streakMilestonesClaimed: [], focusSessionsToday: 0, xpToasts: [], _userId: null, _loadFailed: false, loaded: false });
+  },
+
+  // Roll the daily challenges over when the app stays open past midnight.
+  ensureToday: () => {
+    const { daily, loaded } = get();
+    const today = todayStr();
+    if (!loaded || !daily || daily.date === today) return;
+    set({ daily: buildDaily(today), focusSessionsToday: 0 });
   },
 
   // Flush any pending debounced save immediately (called before sign-out so
   // challenge completions earned in the last ~1000ms aren't silently discarded).
   flushGamification: () => {
     const userId = get()._userId;
-    if (!userId) return Promise.resolve();
+    if (!userId || !canSave(get)) return Promise.resolve();
     clearTimeout(saveTimeout);
     const { xp, daily, streakMilestonesClaimed } = get();
     return saveGamification(userId, { xp, daily, streakMilestonesClaimed }).catch(() => {});
@@ -140,7 +161,7 @@ export const useGamificationStore = create((set, get) => ({
       const amount = await awardXPRemote(reason);
       set((s) => ({
         xp: s.xp + amount,
-        xpToasts: [...s.xpToasts, { id: crypto.randomUUID(), amount, reason }],
+        xpToasts: [...s.xpToasts, { id: crypto.randomUUID(), amount, reason: REASON_LABELS[reason] ?? reason }],
       }));
     } catch {
       // Server rejected the XP award — no local update
@@ -152,6 +173,7 @@ export const useGamificationStore = create((set, get) => ({
   },
 
   completeChallenge: async (challengeId) => {
+    get().ensureToday();
     const { _userId, daily } = get();
     if (!daily) return;
     const existing = daily.challenges.find((c) => c.id === challengeId);

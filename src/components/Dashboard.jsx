@@ -36,12 +36,48 @@ const WIDGET_COMPONENTS = {
   bookmarks: BookmarksWidget,
 };
 
-function DashboardSkeleton() {
+const ROW_HEIGHT = 56;
+
+// Placeholder shaped like the default layout (same row height and gaps as the
+// grid below), so widgets don't jump when the saved layout arrives.
+function DashboardSkeleton({ items, isMobile }) {
+  if (!items.length) {
+    return (
+      <div className="p-4 grid grid-cols-12 gap-4" aria-busy="true" aria-label="Loading dashboard">
+        <SkeletonBlock className="col-span-6 h-96 rounded-xl" />
+        <SkeletonBlock className="col-span-3 h-64 rounded-xl" />
+        <SkeletonBlock className="col-span-3 h-64 rounded-xl" />
+      </div>
+    );
+  }
+  if (isMobile) {
+    return (
+      <div className="p-2" aria-busy="true" aria-label="Loading dashboard">
+        <div className="px-2 py-4 space-y-4">
+          {[...items].sort((a, b) => a.y - b.y || a.x - b.x).map((it) => (
+            <div key={it.i} style={{ height: it.h * ROW_HEIGHT + (it.h - 1) * 16 }}>
+              <SkeletonBlock className="h-full rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="p-4 grid grid-cols-12 gap-4">
-      <SkeletonBlock className="col-span-6 h-96 rounded-xl" />
-      <SkeletonBlock className="col-span-3 h-64 rounded-xl" />
-      <SkeletonBlock className="col-span-3 h-64 rounded-xl" />
+    <div className="p-2" aria-busy="true" aria-label="Loading dashboard">
+      <div className="grid grid-cols-12 gap-3 p-3" style={{ gridAutoRows: `${ROW_HEIGHT}px` }}>
+        {items.map((it) => (
+          <div
+            key={it.i}
+            style={{
+              gridColumn: `${it.x + 1} / span ${it.w}`,
+              gridRow: `${it.y + 1} / span ${it.h}`,
+            }}
+          >
+            <SkeletonBlock className="h-full rounded-xl" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -76,19 +112,24 @@ export default function Dashboard() {
     return result;
   }, [visibleWidgets, layouts]);
 
-  if (!initialized) return <DashboardSkeleton />;
+  if (!initialized) {
+    const items = filteredLayouts.lg || [];
+    return <DashboardSkeleton items={items} isMobile={isMobile} />;
+  }
 
   if (visibleWidgets.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center px-4">
-        <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-3">
-          <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <div className="w-12 h-12 rounded-full bg-surface-subtle flex items-center justify-center mb-3" aria-hidden="true">
+          <svg className="w-6 h-6 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </div>
-        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">No widgets visible</p>
-        <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">Toggle widgets on from the sidebar</p>
+        <p className="text-fg-muted text-sm font-medium">No widgets visible</p>
+        <p className="text-fg-subtle text-xs mt-1">
+          {isMobile ? 'Turn widgets on from the Widgets tab' : 'Toggle widgets on from the sidebar'}
+        </p>
       </div>
     );
   }
@@ -100,7 +141,7 @@ export default function Dashboard() {
           layouts={filteredLayouts}
           breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 0 }}
           cols={{ lg: 12, md: 10, sm: 6, xs: 4 }}
-          rowHeight={56}
+          rowHeight={ROW_HEIGHT}
           onLayoutChange={onLayoutChange}
           onDragStop={onDragResizeStop}
           onResizeStop={onDragResizeStop}
@@ -122,17 +163,18 @@ export default function Dashboard() {
                   </ErrorBoundary>
                 </WidgetCard>
                 {locked && (
-                  <div
-                    className="absolute inset-0 z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 bg-gray-950/40 dark:bg-gray-950/60 backdrop-blur-[1px]"
+                  <button
+                    type="button"
+                    className="absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 bg-gray-950/40 dark:bg-gray-950/60 backdrop-blur-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                     onClick={() => setShowDemoPrompt(true)}
                   >
-                    <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center" aria-hidden="true">
                       <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                     </div>
                     <span className="text-[11px] font-medium text-white/80">Sign up to unlock</span>
-                  </div>
+                  </button>
                 )}
               </div>
             );

@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useUIStore } from '../store/uiStore';
 
 function HomeIcon({ active }) {
@@ -68,7 +69,14 @@ const TABS = [
 ];
 
 export default function MobileNav() {
-  const { mobileTab, setMobileTab, setShowMobileWidgets, setShowMobileProfile } = useUIStore();
+  const { mobileTab, setMobileTab, setShowMobileWidgets, setShowMobileProfile } = useUIStore(
+    useShallow((s) => ({
+      mobileTab: s.mobileTab,
+      setMobileTab: s.setMobileTab,
+      setShowMobileWidgets: s.setShowMobileWidgets,
+      setShowMobileProfile: s.setShowMobileProfile,
+    }))
+  );
 
   const handleTab = (id) => {
     if (id === 'widgets') {
@@ -81,26 +89,30 @@ export default function MobileNav() {
   };
 
   return (
-    <div
+    <nav
+      aria-label="Main"
       className="fixed left-0 right-0 z-[9800] flex justify-center"
       style={{ bottom: 'calc(10px + env(safe-area-inset-bottom))' }}
     >
-      <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-full shadow-xl border border-gray-200/70 dark:border-gray-700/50 px-1 py-1.5">
+      <div className="bg-surface/95 backdrop-blur-xl rounded-full shadow-xl border border-gray-200/70 dark:border-gray-700/50 px-1 py-1.5">
         <div className="flex items-center">
           {TABS.map(({ id, label, Icon }) => {
             const isActive = id !== 'widgets' && id !== 'profile' && mobileTab === id;
             return (
               <button
                 key={id}
+                type="button"
                 onClick={() => handleTab(id)}
-                className={`flex flex-col items-center gap-[3px] px-5 py-1 rounded-full transition-all duration-200 ${
+                aria-current={isActive ? 'page' : undefined}
+                aria-haspopup={id === 'widgets' || id === 'profile' ? 'dialog' : undefined}
+                className={`flex flex-col items-center gap-[3px] px-5 py-1 rounded-full transition-[background-color,transform] duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
                   isActive ? 'bg-accent-500/10' : 'active:bg-gray-100 dark:active:bg-gray-800/60'
                 }`}
               >
-                <span className={isActive ? 'text-accent-500' : 'text-gray-400 dark:text-gray-500'}>
+                <span className={isActive ? 'text-accent-500' : 'text-fg-subtle'} aria-hidden="true">
                   <Icon active={isActive} />
                 </span>
-                <span className={`text-[9px] font-semibold leading-none ${isActive ? 'text-accent-500' : 'text-gray-400 dark:text-gray-500'}`}>
+                <span className={`text-[9px] font-semibold leading-none ${isActive ? 'text-accent-500' : 'text-fg-subtle'}`}>
                   {label}
                 </span>
               </button>
@@ -108,6 +120,6 @@ export default function MobileNav() {
           })}
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

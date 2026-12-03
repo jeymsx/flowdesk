@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { HexColorPicker } from 'react-colorful';
+import { EMPTY_SWATCH_BORDER, HEX_PLACEHOLDER } from './ui';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 /**
  * A small swatch button that opens ONLY a hex color picker (no preset grid).
@@ -30,6 +32,13 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
+
+  // Escape closes only this popover, not a dialog it sits in.
+  useEscapeKey(open, (e) => {
+    e.stopPropagation();
+    setOpen(false);
+    btnRef.current?.focus();
+  }, { capture: true });
 
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const calcPos = useCallback(() => {
@@ -70,13 +79,17 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
         type="button"
         onClick={() => setOpen((o) => !o)}
         title="Custom color"
-        className={`${btnSize} rounded-full flex items-center justify-center transition-transform hover:scale-110 shrink-0`}
+        aria-label="Custom color"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-pressed={isCustom}
+        className={`${btnSize} rounded-full flex items-center justify-center transition-transform hover:scale-110 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500`}
         style={isCustom
           ? { backgroundColor: color, outline: `2px solid ${color}`, outlineOffset: 2 }
-          : { border: '2px dashed #9ca3af' }}
+          : { border: `2px dashed ${EMPTY_SWATCH_BORDER}` }}
       >
         {!isCustom && (
-          <svg className="w-3 h-3 text-gray-400" viewBox="0 0 24 24" fill="currentColor">
+          <svg className="w-3 h-3 text-fg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.17-.61-1.59-.37-.41-.59-.96-.59-1.41 0-1.1.9-2 2-2h2c3.03 0 5.5-2.47 5.5-5.5C22.5 6.21 17.74 2 12 2zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 8 6.5 8 8 8.67 8 9.5 7.33 11 6.5 11zm3-4C8.67 7 8 6.33 8 5.5S8.67 4 9.5 4s1.5.67 1.5 1.5S10.33 7 9.5 7zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4 14.5 4s1.5.67 1.5 1.5S15.33 7 14.5 7zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 8 17.5 8s1.5.67 1.5 1.5S18.33 11 17.5 11z" />
           </svg>
         )}
@@ -85,20 +98,23 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
       {open && createPortal(
         <div
           ref={popRef}
+          role="dialog"
+          aria-label="Custom color"
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-[10000] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-3 w-48"
+          className="fixed z-[10000] bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
           style={pos}
         >
           <HexColorPicker color={hex} onChange={handleChange} style={{ width: '100%', height: 140 }} />
           <div className="flex items-center gap-1.5 mt-2">
-            <div className="w-5 h-5 rounded-md shrink-0 border border-gray-200 dark:border-gray-700" style={{ backgroundColor: hex }} />
+            <div className="w-5 h-5 rounded-md shrink-0 border border-line-strong" style={{ backgroundColor: hex }} aria-hidden="true" />
             <input
               type="text"
+              aria-label="Hex color"
               value={hex}
               onChange={handleHexInput}
               maxLength={7}
-              className="flex-1 px-2 py-1 text-[11px] font-mono bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
-              placeholder="#000000"
+              className="flex-1 min-w-0 px-2 py-1 text-[11px] font-mono bg-surface-muted border border-line-strong rounded-lg text-fg-secondary focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
+              placeholder={HEX_PLACEHOLDER}
             />
           </div>
         </div>,
@@ -109,6 +125,8 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
 }
 
 /** Returns true if the hex color is light (needs dark text on top). */
+// Kept here because Calendar files import it from this module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function isLightColor(hex) {
   const h = hex.replace('#', '');
   if (h.length !== 6) return false;
