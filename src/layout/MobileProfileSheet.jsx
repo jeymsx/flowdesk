@@ -123,7 +123,7 @@ export default function MobileProfileSheet() {
           <div className="pt-1 pb-1 border-t border-line-subtle mx-2" />
 
           {/* Progress / Gamification */}
-          {!gamLoaded && (
+          {user && !gamLoaded && (
             // Same height as the block's heading + XP row, so nothing below jumps when it loads.
             <div className="px-1" aria-busy="true">
               <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Progress</p>
