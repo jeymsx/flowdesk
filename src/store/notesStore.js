@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import { fetchNotes, createNote, updateNote, deleteNote } from '../services/notes';
+import { useUIStore } from './uiStore';
 
 let saveTimer = null;
 let savedTimer = null;
+// True while saves keep failing, so a run of failed autosaves toasts once.
+let saveFailing = false;
 
 function clearTimers() {
   if (saveTimer) {
@@ -24,12 +27,14 @@ function notesEqual(note, draftTitle, draftContent, draftTags) {
   );
 }
 
-async function performSave(set, get) {
+// Returns true when the note is saved (or there was nothing to save), false
+// when the save failed. A failure sets saveError so the editor can show it.
+async function performSave(set, get, errorMessage = "Couldn't save note") {
   const { activeNoteId, draftTitle, draftContent, draftTags, _userId, notes } = get();
-  if (!activeNoteId || !_userId) return;
+  if (!activeNoteId || !_userId) return true;
 
   const note = notes.find((entry) => entry.id === activeNoteId);
-  if (!note || notesEqual(note, draftTitle, draftContent, draftTags)) return;
+  if (!note || notesEqual(note, draftTitle, draftContent, draftTags)) return true;
 
   set({ isSaving: true });
   try {
@@ -42,14 +47,22 @@ async function performSave(set, get) {
       notes: state.notes.map((entry) => (entry.id === updated.id ? updated : entry)),
       isSaving: false,
       savedRecently: true,
+      saveError: false,
     }));
     if (savedTimer) clearTimeout(savedTimer);
     savedTimer = setTimeout(() => set({ savedRecently: false }), 2000);
-  } catch (err) {
-    console.error('Note save failed:', err);
-    set({ isSaving: false });
+    saveFailing = false;
+    return true;
+  } catch {
+    set({ isSaving: false, saveError: true });
+    if (!saveFailing) useUIStore.getState().pushError(errorMessage);
+    saveFailing = true;
+    return false;
   }
 }
+
+// Shared by createAndOpenNote so a double-click can't insert two notes.
+let createInFlight = null;
 
 function scheduleSave(set, get) {
   if (saveTimer) clearTimeout(saveTimer);
@@ -61,27 +74,34 @@ function scheduleSave(set, get) {
 export const useNotesStore = create((set, get) => ({
   notes: [],
   loading: false,
+  loadError: false,
   activeNoteId: null,
   draftTitle: '',
   draftContent: '',
   draftTags: [],
   isSaving: false,
   savedRecently: false,
+  saveError: false,
+  creating: false,
   isNotesPopped: false,
   _userId: null,
   _loaded: false,
 
   reset: () => {
     clearTimers();
+    saveFailing = false;
     set({
       notes: [],
       loading: false,
+      loadError: false,
       activeNoteId: null,
       draftTitle: '',
       draftContent: '',
       draftTags: [],
       isSaving: false,
       savedRecently: false,
+      saveError: false,
+      creating: false,
       isNotesPopped: false,
       _userId: null,
       _loaded: false,
@@ -91,12 +111,16 @@ export const useNotesStore = create((set, get) => ({
   loadNotes: async (userId) => {
     if (!userId) return;
     if (get()._loaded && get()._userId === userId) return;
-    set({ loading: true, _userId: userId });
+    // Widgets mount together; share one in-flight request (and one error toast).
+    if (get()._userId === userId && get().loading) return;
+    set({ loading: true, loadError: false, _userId: userId });
     try {
       const data = await fetchNotes(userId);
       set({ notes: data, loading: false, _loaded: true });
     } catch {
-      set({ loading: false, _loaded: true });
+      // Leave _loaded false so the next loadNotes() retries.
+      set({ loading: false, loadError: true });
+      useUIStore.getState().pushError("Couldn't load notes");
     }
   },
 
@@ -110,6 +134,7 @@ export const useNotesStore = create((set, get) => ({
       draftTags: note.tags || [],
       isSaving: false,
       savedRecently: false,
+      saveError: false,
     });
   },
 
@@ -123,19 +148,31 @@ export const useNotesStore = create((set, get) => ({
       return blank;
     }
 
-    try {
-      const note = await createNote(_userId, '', '', []);
-      set((state) => ({ notes: [note, ...state.notes] }));
-      get().openNote(note);
-      return note;
-    } catch (err) {
-      console.error('Create note failed:', err);
-      return null;
-    }
+    if (createInFlight) return createInFlight;
+    set({ creating: true });
+    createInFlight = (async () => {
+      try {
+        const note = await createNote(_userId, '', '', []);
+        set((state) => ({ notes: [note, ...state.notes] }));
+        get().openNote(note);
+        return note;
+      } catch {
+        useUIStore.getState().pushError("Couldn't create note");
+        return null;
+      } finally {
+        createInFlight = null;
+        set({ creating: false });
+      }
+    })();
+    return createInFlight;
   },
 
   closeActiveNote: async () => {
-    await get().saveActiveNote();
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    saveFailing = false; // always tell the user why closing didn't happen
+    const saved = await performSave(set, get, "Couldn't save note — check your connection");
+    if (!saved) return false; // keep the drafts so unsaved text isn't thrown away
     clearTimers();
     set({
       activeNoteId: null,
@@ -144,7 +181,9 @@ export const useNotesStore = create((set, get) => ({
       draftTags: [],
       isSaving: false,
       savedRecently: false,
+      saveError: false,
     });
+    return true;
   },
 
   updateDraft: (updates) => {
@@ -153,6 +192,7 @@ export const useNotesStore = create((set, get) => ({
       draftContent: updates.content ?? state.draftContent,
       draftTags: updates.tags ?? state.draftTags,
       savedRecently: false,
+      saveError: false,
     }));
     if (get().activeNoteId) scheduleSave(set, get);
   },
@@ -160,7 +200,7 @@ export const useNotesStore = create((set, get) => ({
   saveActiveNote: async () => {
     clearTimeout(saveTimer);
     saveTimer = null;
-    await performSave(set, get);
+    return performSave(set, get);
   },
 
   deleteNote: async (id) => {
@@ -179,11 +219,15 @@ export const useNotesStore = create((set, get) => ({
               draftTags: [],
               isSaving: false,
               savedRecently: false,
+              saveError: false,
               isNotesPopped: false,
             }
           : {}),
       }));
-    } catch {}
+    } catch (err) {
+      useUIStore.getState().pushError("Couldn't delete note");
+      throw err;
+    }
   },
 
   setNotesPopped: (value) => set({ isNotesPopped: value }),

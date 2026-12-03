@@ -1,13 +1,26 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
 import { useWidgetStore } from '../../store/widgetStore';
 import { useTagsStore } from '../../store/tagsStore';
+import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
 import TagSelector from '../../components/TagSelector';
 import ColorPickerButton from '../../components/ColorPickerButton';
 import HexPickerBtn from '../../components/HexPickerBtn';
+import { IconButton, Spinner, DEFAULT_ITEM_COLOR } from '../../components/ui';
+import {
+  EVENT_COLORS,
+  FOCUS_RING,
+  FOCUS_RING_OFFSET,
+  PRESS,
+  SWATCH_MOTION,
+  toDateStr,
+  truncateTitle,
+} from '../calendar/calendarUtils';
+
+const pushError = (message) => useUIStore.getState().pushError(message);
 
 const FILTERS = [
   { key: 'today', label: 'Today' },
@@ -18,15 +31,6 @@ const FILTERS = [
 
 const PAGE_SIZE = 10;
 const PAGINATED_FILTERS = new Set(['past', 'all']);
-
-const EVENT_COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
-
-function toDateStr(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
 
 function formatDateRange(evt) {
   const opts = { month: 'short', day: 'numeric' };
@@ -72,6 +76,12 @@ export default function TasksWidget() {
   const { events, loading, load, addEvent, toggleComplete, updateEvent, deleteEvent } = useEventsStore();
   const { tags, addTag, updateTagColor, renameTag, removeTag, load: loadTags } = useTagsStore();
   const tagsMap = useMemo(() => new Map(tags.map((t) => [t.name, t])), [tags]);
+  const editHeadingId = useId();
+  const addHeadingId = useId();
+  const editStartId = useId();
+  const editEndId = useId();
+  const addStartId = useId();
+  const addEndId = useId();
   const taskOrder = useWidgetStore((s) => s.taskOrder);
   const setTaskOrder = useWidgetStore((s) => s.setTaskOrder);
 
@@ -129,10 +139,45 @@ export default function TasksWidget() {
     try {
       await addEvent(userId, addTitle.trim(), start, addEndDate || start, addColor, addDesc.trim(), addTags);
       closeAdd();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      pushError("Couldn't add task.");
     } finally {
       setAddLoading(false);
+    }
+  };
+
+  // ── Tag actions (failures are surfaced, never left as unhandled rejections) ──
+  const createTag = (name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."));
+
+  const handleTagColor = async (id, color) => {
+    try {
+      await updateTagColor(id, color);
+    } catch {
+      pushError("Couldn't update tag color.");
+    }
+  };
+
+  const handleRemoveTag = async (id) => {
+    try {
+      await removeTag(id);
+    } catch {
+      pushError("Couldn't delete tag.");
+    }
+  };
+
+  // Enter and the blur that follows unmounting the input must rename only once.
+  const renamingRef = useRef(false);
+  const commitRename = async (tag, name) => {
+    if (renamingRef.current) return;
+    renamingRef.current = true;
+    setEditingTag(null);
+    try {
+      const ok = await renameTag(tag.id, tag.name, name);
+      if (ok === false) pushError('A tag with that name already exists');
+    } catch {
+      pushError("Couldn't rename tag.");
+    } finally {
+      renamingRef.current = false;
     }
   };
 
@@ -166,7 +211,7 @@ export default function TasksWidget() {
   const calcAddPos = useCallback(() => {
     const r = addBtnRef.current?.getBoundingClientRect();
     if (!r) return;
-    setAddPopPos({ left: Math.min(r.right - 288, window.innerWidth - 296), top: Math.min(r.bottom + 8, window.innerHeight - 420) });
+    setAddPopPos({ left: Math.max(8, Math.min(r.right - 288, window.innerWidth - 296)), top: Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 420)) });
   }, []);
   useEffect(() => {
     if (!showAdd) return;
@@ -179,7 +224,7 @@ export default function TasksWidget() {
   const calcEditPos = useCallback(() => {
     if (!editBtnEl) return;
     const r = editBtnEl.getBoundingClientRect();
-    setEditPopPos({ left: Math.min(r.right - 320, window.innerWidth - 332), top: Math.min(r.bottom + 8, window.innerHeight - 500) });
+    setEditPopPos({ left: Math.max(8, Math.min(r.right - 320, window.innerWidth - 332)), top: Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 500)) });
   }, [editBtnEl]);
   useEffect(() => {
     if (!editingId || !editBtnEl) return;
@@ -214,8 +259,8 @@ export default function TasksWidget() {
         tags: editTags,
       });
       setEditingId(null);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      pushError("Couldn't save task.");
     } finally {
       setEditSaving(false);
     }
@@ -229,8 +274,8 @@ export default function TasksWidget() {
     try {
       await deleteEvent(id);
       if (editingId === id) setEditingId(null);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      pushError("Couldn't delete task.");
     } finally {
       setDeletingId(null);
     }
@@ -319,7 +364,7 @@ export default function TasksWidget() {
       {confirmId && (
         <ConfirmModal
           title="Delete task?"
-          message={`"${confirmEvt?.title || 'This task'}" will be permanently deleted from your calendar.`}
+          message={`"${truncateTitle(confirmEvt?.title) || 'This task'}" will be permanently deleted from your calendar.`}
           confirmLabel="Delete"
           onConfirm={confirmDelete}
           onCancel={() => setConfirmId(null)}
@@ -330,36 +375,36 @@ export default function TasksWidget() {
       {editingId && editEvt && createPortal(
         <div className="fixed inset-0 z-[9990]" onClick={() => setEditingId(null)}>
           <div
-            className="absolute bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-80 overflow-hidden"
+            role="dialog"
+            aria-labelledby={editHeadingId}
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={{
               left: editPopPos.left,
               top: editPopPos.top,
             }}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === 'Escape') setEditingId(null); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-5">
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Edit Task</h4>
+                <h4 id={editHeadingId} className="text-sm font-bold text-fg">Edit Task</h4>
                 <div className="flex items-center gap-1">
-                  <button
+                  <IconButton
+                    variant="danger"
+                    label="Delete task"
                     onClick={() => { setEditingId(null); setConfirmId(editingId); }}
-                    className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-400 hover:text-red-500 transition-colors"
-                    title="Delete task"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
-                  </button>
-                  <button
-                    onClick={() => setEditingId(null)}
-                    className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-                  >
+                  </IconButton>
+                  <IconButton label="Close" title={false} onClick={() => setEditingId(null)}>
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                  </button>
+                  </IconButton>
                 </div>
               </div>
 
@@ -370,9 +415,9 @@ export default function TasksWidget() {
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
                   placeholder="Task title"
-                  className="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-shadow"
+                  aria-label="Task title"
+                  className="w-full px-3 py-2.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-shadow"
                 />
 
                 {/* Description */}
@@ -380,8 +425,9 @@ export default function TasksWidget() {
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   placeholder="Add a description…"
+                  aria-label="Description"
                   rows={2}
-                  className="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent resize-none transition-shadow"
+                  className="w-full px-3 py-2.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent resize-none transition-shadow"
                 />
 
                 {/* Tags */}
@@ -389,31 +435,33 @@ export default function TasksWidget() {
                   selected={editTags}
                   onChange={setEditTags}
                   tags={tags}
-                  onCreateTag={(name) => addTag(userId, name)}
+                  onCreateTag={createTag}
                 />
 
                 {/* Dates */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Start date</label>
+                    <label htmlFor={editStartId} className="block text-xs font-medium text-fg-muted mb-1.5">Start date</label>
                     <input
+                      id={editStartId}
                       type="date"
                       value={editStartDate}
                       onChange={(e) => {
                         setEditStartDate(e.target.value);
                         if (editEndDate && editEndDate < e.target.value) setEditEndDate('');
                       }}
-                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent dark:[color-scheme:dark] transition-shadow"
+                      className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-xs text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent dark:[color-scheme:dark] transition-shadow"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">End date</label>
+                    <label htmlFor={editEndId} className="block text-xs font-medium text-fg-muted mb-1.5">End date</label>
                     <input
+                      id={editEndId}
                       type="date"
                       value={editEndDate}
                       min={editStartDate || editEvt.start_date}
                       onChange={(e) => setEditEndDate(e.target.value)}
-                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent dark:[color-scheme:dark] transition-shadow"
+                      className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-xs text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent dark:[color-scheme:dark] transition-shadow"
                     />
                   </div>
                 </div>
@@ -425,7 +473,9 @@ export default function TasksWidget() {
                       key={c}
                       type="button"
                       onClick={() => setEditColor(c)}
-                      className="w-6 h-6 rounded-full transition-transform hover:scale-110 shrink-0"
+                      aria-label={`Color ${c}`}
+                      aria-pressed={editColor === c}
+                      className={`w-6 h-6 rounded-full shrink-0 ${SWATCH_MOTION} ${FOCUS_RING_OFFSET}`}
                       style={{ backgroundColor: c, outline: editColor === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
                     />
                   ))}
@@ -435,15 +485,17 @@ export default function TasksWidget() {
                 {/* Actions */}
                 <div className="flex gap-2 pt-1">
                   <button
+                    type="button"
                     onClick={() => saveEdit(editEvt)}
                     disabled={editSaving || !editTitle.trim()}
-                    className="flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition-colors"
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {editSaving ? 'Saving…' : 'Save'}
                   </button>
                   <button
+                    type="button"
                     onClick={() => setEditingId(null)}
-                    className="px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                    className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
                   >
                     Cancel
                   </button>
@@ -457,28 +509,29 @@ export default function TasksWidget() {
 
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           Tasks
         </h3>
         <div className="flex items-center gap-2">
           {filtered.length > 0 && (
-            <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500">
+            <span className="text-[10px] font-semibold text-fg-subtle">
               {doneCount}/{filtered.length} done
             </span>
           )}
-          <button
+          <IconButton
             ref={addBtnRef}
+            size="sm"
+            label="Add task"
+            aria-expanded={showAdd}
             onClick={() => setShowAdd(true)}
-            className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-            title="Add task"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -486,19 +539,22 @@ export default function TasksWidget() {
       {showAdd && createPortal(
         <div className="fixed inset-0 z-[9990]" onClick={closeAdd}>
           <div
-            className="absolute bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-72 overflow-hidden"
+            role="dialog"
+            aria-labelledby={addHeadingId}
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-72 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={{ left: addPopPos.left, top: addPopPos.top }}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === 'Escape') closeAdd(); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white">New Task</h4>
-                <button onClick={closeAdd} className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors">
+                <h4 id={addHeadingId} className="text-sm font-semibold text-fg">New Task</h4>
+                <IconButton size="sm" label="Close" title={false} onClick={closeAdd}>
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </IconButton>
               </div>
               <form onSubmit={handleAdd} className="space-y-3">
                 <input
@@ -506,44 +562,47 @@ export default function TasksWidget() {
                   type="text"
                   value={addTitle}
                   onChange={(e) => setAddTitle(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && closeAdd()}
                   placeholder="Task title…"
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
+                  aria-label="Task title"
+                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
                 />
                 <textarea
                   value={addDesc}
                   onChange={(e) => setAddDesc(e.target.value)}
                   placeholder="Description (optional)…"
+                  aria-label="Description"
                   rows={2}
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
+                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
                 />
                 <TagSelector
                   selected={addTags}
                   onChange={setAddTags}
                   tags={tags}
-                  onCreateTag={(name) => addTag(userId, name)}
+                  onCreateTag={createTag}
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-gray-400 mb-1 font-medium">Start date (optional)</label>
+                    <label htmlFor={addStartId} className="block text-[10px] text-fg-icon mb-1 font-medium">Start date (optional)</label>
                     <input
+                      id={addStartId}
                       type="date"
                       value={addStartDate}
                       onChange={(e) => {
                         setAddStartDate(e.target.value);
                         if (addEndDate && e.target.value > addEndDate) setAddEndDate(e.target.value);
                       }}
-                      className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
+                      className="w-full px-3 py-1.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-gray-400 mb-1 font-medium">End date (optional)</label>
+                    <label htmlFor={addEndId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
                     <input
+                      id={addEndId}
                       type="date"
                       value={addEndDate}
                       min={addStartDate || toDateStr(new Date())}
                       onChange={(e) => setAddEndDate(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
+                      className="w-full px-3 py-1.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -553,7 +612,9 @@ export default function TasksWidget() {
                       key={c}
                       type="button"
                       onClick={() => setAddColor(c)}
-                      className="w-5 h-5 rounded-full transition-transform hover:scale-110 shrink-0"
+                      aria-label={`Color ${c}`}
+                      aria-pressed={addColor === c}
+                      className={`w-5 h-5 rounded-full shrink-0 ${SWATCH_MOTION} ${FOCUS_RING_OFFSET}`}
                       style={{ backgroundColor: c, outline: addColor === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
                     />
                   ))}
@@ -563,14 +624,14 @@ export default function TasksWidget() {
                   <button
                     type="submit"
                     disabled={addLoading || !addTitle.trim()}
-                    className="flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition-colors"
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {addLoading ? '…' : '+ Add'}
                   </button>
                   <button
                     type="button"
                     onClick={closeAdd}
-                    className="px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                    className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
                   >
                     Cancel
                   </button>
@@ -586,12 +647,14 @@ export default function TasksWidget() {
       <div className="flex items-center gap-1.5 px-3 pb-2 shrink-0">
         {!dateOverride && FILTERS.map(({ key, label }) => (
           <button
+            type="button"
             key={key}
             onClick={() => setFilter(key)}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors whitespace-nowrap ${
+            aria-pressed={filter === key}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${PRESS} ${FOCUS_RING} ${
               filter === key
                 ? 'bg-accent-500 text-white'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                : 'bg-surface-subtle text-fg-muted hover:bg-surface-strong'
             }`}
           >
             {label}
@@ -608,18 +671,19 @@ export default function TasksWidget() {
         {/* Date picker */}
         <div className="relative">
           <label
-            className={`flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer transition-colors ${
+            className={`flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-500 ${
               dateOverride
                 ? 'bg-accent-500/15 text-accent-500'
-                : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white'
+                : 'hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover'
             }`}
             title="Filter by specific date"
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <input
               type="date"
+              aria-label="Filter by date"
               value={dateOverride}
               onChange={(e) => setDateOverride(e.target.value)}
               className="absolute inset-0 opacity-0 cursor-pointer w-full"
@@ -628,11 +692,13 @@ export default function TasksWidget() {
         </div>
         {dateOverride && (
           <button
+            type="button"
             onClick={() => setDateOverride('')}
-            className="flex items-center justify-center w-6 h-6 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
+            className={`flex items-center justify-center w-6 h-6 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS_RING}`}
             title="Clear date filter"
+            aria-label="Clear date filter"
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -642,10 +708,17 @@ export default function TasksWidget() {
       {/* Progress bar */}
       {filtered.length > 0 && (
         <div className="px-3 pb-2 shrink-0">
-          <div className="h-1 w-full bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+          <div
+            className="h-1 w-full bg-surface-subtle rounded-full overflow-hidden"
+            role="progressbar"
+            aria-label="Tasks done"
+            aria-valuemin={0}
+            aria-valuemax={filtered.length}
+            aria-valuenow={doneCount}
+          >
             <div
-              className="h-full bg-accent-500 rounded-full transition-all duration-500"
-              style={{ width: `${(doneCount / filtered.length) * 100}%` }}
+              className="h-full w-full bg-accent-500 rounded-full origin-left transition-transform duration-300 ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${doneCount / filtered.length})` }}
             />
           </div>
         </div>
@@ -655,14 +728,14 @@ export default function TasksWidget() {
       <div className="flex-1 overflow-y-auto px-2 pb-2 min-h-0 space-y-1">
         {loading ? (
           <div className="flex items-center justify-center h-16">
-            <div className="w-5 h-5 border-2 border-accent-500 border-t-transparent rounded-full animate-spin" />
+            <Spinner />
           </div>
         ) : sorted.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-6">
-            <svg className="w-8 h-8 text-gray-300 dark:text-gray-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg className="w-8 h-8 text-fg-faint mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-fg-subtle">
               {dateOverride
                 ? `No tasks on ${activeLabel}`
                 : filter === 'all'
@@ -686,7 +759,7 @@ export default function TasksWidget() {
                 onDragOver={isDraggable ? handleDragOver : undefined}
                 onDrop={isDraggable ? (e) => handleDrop(e, evt.id) : undefined}
                 onDragEnd={isDraggable ? handleDragEnd : undefined}
-                className={`px-2.5 py-2 rounded-xl border transition-all ${
+                className={`px-2.5 py-2 rounded-xl border transition-[background-color,border-color,box-shadow,opacity,transform] duration-150 ease-out ${
                   isBeingDragged
                     ? 'opacity-40 scale-[0.98]'
                     : isDropTarget
@@ -695,13 +768,13 @@ export default function TasksWidget() {
                         ? 'border-gray-100 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-800/20'
                         : isOverdue(evt)
                           ? 'border-red-200 dark:border-red-500/30 bg-red-50/50 dark:bg-red-500/5'
-                          : 'border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700'
+                          : 'border-line-subtle hover:border-line-strong'
                 }`}
               >
                 <div className="flex items-start gap-2">
                   {/* Drag handle — only for incomplete tasks */}
                   {!evt.completed ? (
-                    <div className="mt-1 shrink-0 cursor-grab active:cursor-grabbing text-gray-300 dark:text-gray-600 hover:text-gray-400 dark:hover:text-gray-500 transition-colors">
+                    <div className="mt-1 shrink-0 cursor-grab active:cursor-grabbing text-fg-faint hover:text-fg-subtle transition-colors" aria-hidden="true">
                       <svg className="w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
                         <circle cx="4" cy="2.5" r="1" />
                         <circle cx="8" cy="2.5" r="1" />
@@ -717,15 +790,19 @@ export default function TasksWidget() {
 
                   {/* Checkbox */}
                   <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={!!evt.completed}
+                    aria-label={`Mark "${truncateTitle(evt.title)}" ${evt.completed ? 'incomplete' : 'complete'}`}
                     onClick={() => toggleComplete(evt.id, evt.completed)}
-                    className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-all ${
+                    className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${FOCUS_RING_OFFSET} ${
                       evt.completed
                         ? 'border-accent-500 bg-accent-500'
-                        : 'border-gray-300 dark:border-gray-600 hover:border-accent-400'
+                        : 'border-line-heavy hover:border-accent-400'
                     }`}
                   >
                     {evt.completed && (
-                      <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
                     )}
@@ -734,27 +811,28 @@ export default function TasksWidget() {
                   {/* Color dot */}
                   <div
                     className="w-2 h-2 rounded-full shrink-0 mt-1.5"
-                    style={{ backgroundColor: evt.color || '#22c55e', opacity: evt.completed ? 0.4 : 1 }}
+                    style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR, opacity: evt.completed ? 0.4 : 1 }}
+                    aria-hidden="true"
                   />
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium leading-tight ${
+                    <p className={`text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${
                       evt.completed
-                        ? 'line-through text-gray-400 dark:text-gray-600'
-                        : 'text-gray-900 dark:text-white'
+                        ? 'line-through text-fg-dim'
+                        : 'text-fg'
                     }`}>
                       {evt.title}
                     </p>
                     {evt.description && !evt.completed && (
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate">{evt.description}</p>
+                      <p className="text-xs text-fg-subtle mt-0.5 truncate">{evt.description}</p>
                     )}
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <p className={`text-[10px] ${evt.completed ? 'text-gray-400 dark:text-gray-600' : 'text-gray-400 dark:text-gray-500'}`}>
+                      <p className={`text-[10px] ${evt.completed ? 'text-fg-dim' : 'text-fg-subtle'}`}>
                         {formatDateRange(evt)}
                       </p>
                       {isOverdue(evt) && (
-                        <span className="text-[9px] font-semibold uppercase tracking-wide text-red-500 dark:text-red-400 bg-red-100 dark:bg-red-500/15 px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="text-[9px] font-semibold uppercase tracking-wide text-danger-fg bg-red-100 dark:bg-red-500/15 px-1.5 py-0.5 rounded-full leading-none">
                           Overdue
                         </span>
                       )}
@@ -762,16 +840,15 @@ export default function TasksWidget() {
                     {evt.tags?.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {evt.tags.map((tagName) => {
-                          const c = tagsMap.get(tagName)?.color || '#22c55e';
+                          const c = tagsMap.get(tagName)?.color || DEFAULT_ITEM_COLOR;
                           return (
                             <span
                               key={tagName}
-                              className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none"
-                              style={
-                                evt.completed
-                                  ? { backgroundColor: '#f3f4f6', color: '#9ca3af' }
-                                  : { backgroundColor: c + '22', color: c }
-                              }
+                              title={tagName}
+                              className={`max-w-[8rem] truncate text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none ${
+                                evt.completed ? 'bg-surface-subtle text-fg-subtle' : ''
+                              }`}
+                              style={evt.completed ? undefined : { backgroundColor: c + '22', color: c }}
                             >
                               {tagName}
                             </span>
@@ -783,25 +860,28 @@ export default function TasksWidget() {
 
                   {/* Actions */}
                   <div className="flex gap-0.5 shrink-0">
-                    <button
-                      onClick={(e) => startEdit(evt, e.currentTarget)}
-                      className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
+                    <IconButton
+                      size="sm"
+                      label="Edit task"
                       title="Edit"
+                      onClick={(e) => startEdit(evt, e.currentTarget)}
                     >
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                       </svg>
-                    </button>
-                    <button
+                    </IconButton>
+                    <IconButton
+                      size="sm"
+                      variant="danger"
+                      label="Delete task"
+                      title="Delete"
                       onClick={() => setConfirmId(evt.id)}
                       disabled={deletingId === evt.id}
-                      className="p-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-40"
-                      title="Delete"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
-                    </button>
+                    </IconButton>
                   </div>
                 </div>
               </div>
@@ -811,8 +891,9 @@ export default function TasksWidget() {
 
         {hasMore && (
           <button
+            type="button"
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-            className="w-full mt-1 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-accent-500 dark:hover:text-accent-400 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl transition-colors"
+            className={`w-full mt-1 py-2 text-xs font-semibold text-fg-muted hover:text-accent-500 dark:hover:text-accent-400 hover:bg-surface-hover-soft rounded-xl ${PRESS} ${FOCUS_RING}`}
           >
             Load more · {sorted.length - visibleCount} remaining
           </button>
@@ -820,23 +901,26 @@ export default function TasksWidget() {
       </div>
 
       {/* Tag Management Panel */}
-      <div className="shrink-0 border-t border-gray-100 dark:border-gray-800">
+      <div className="shrink-0 border-t border-line-subtle">
         <button
+          type="button"
           onClick={() => setShowTagPanel(!showTagPanel)}
-          className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+          aria-expanded={showTagPanel}
+          className={`w-full flex items-center justify-between px-3 py-1.5 hover:bg-surface-muted transition-colors ${FOCUS_RING} focus-visible:ring-inset`}
         >
           <div className="flex items-center gap-1.5">
-            <svg className="w-3 h-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3 h-3 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
             </svg>
-            <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500">Tags</span>
+            <span className="text-[11px] font-semibold text-fg-subtle">Tags</span>
             {tags.length > 0 && (
-              <span className="text-[10px] text-gray-400 dark:text-gray-600">({tags.length})</span>
+              <span className="text-[10px] text-fg-dim">({tags.length})</span>
             )}
           </div>
           <svg
-            className={`w-3 h-3 text-gray-400 transition-transform duration-200 ${showTagPanel ? 'rotate-180' : ''}`}
+            className={`w-3 h-3 text-fg-icon transition-transform duration-200 ease-out motion-reduce:transition-none ${showTagPanel ? 'rotate-180' : ''}`}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+            aria-hidden="true"
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
@@ -846,15 +930,15 @@ export default function TasksWidget() {
           <div className="px-3 pb-3">
             <div className="flex flex-wrap gap-1.5">
             {tags.map((tag) => {
-              const c = tag.color || '#22c55e';
+              const c = tag.color || DEFAULT_ITEM_COLOR;
               return (
                 <div
                   key={tag.id}
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 group"
+                  className="flex items-center gap-1.5 px-2 py-1 rounded-full border border-line-strong bg-white dark:bg-gray-800/80 group"
                 >
                   <ColorPickerButton
                     color={c}
-                    onChange={(newColor) => updateTagColor(tag.id, newColor)}
+                    onChange={(newColor) => handleTagColor(tag.id, newColor)}
                     size="tiny"
                   />
                   {editingTag?.id === tag.id ? (
@@ -862,36 +946,39 @@ export default function TasksWidget() {
                       autoFocus
                       type="text"
                       value={editingTag.name}
+                      aria-label={`Rename tag ${tag.name}`}
                       onChange={(e) => setEditingTag({ ...editingTag, name: e.target.value })}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
-                          renameTag(tag.id, tag.name, editingTag.name);
-                          setEditingTag(null);
+                          commitRename(tag, editingTag.name);
                         } else if (e.key === 'Escape') {
+                          renamingRef.current = true; // skip the rename on the blur that follows
                           setEditingTag(null);
+                          setTimeout(() => { renamingRef.current = false; }, 0);
                         }
                       }}
-                      onBlur={() => {
-                        renameTag(tag.id, tag.name, editingTag.name);
-                        setEditingTag(null);
-                      }}
+                      onBlur={() => commitRename(tag, editingTag.name)}
                       className="text-[11px] font-medium bg-transparent border-b border-accent-400 text-gray-700 dark:text-gray-200 focus:outline-none w-16 leading-none"
                     />
                   ) : (
-                    <span
-                      className="text-[11px] font-medium text-gray-700 dark:text-gray-200 max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 transition-colors"
+                    <button
+                      type="button"
+                      className={`text-[11px] font-medium text-left text-gray-700 dark:text-gray-200 max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 rounded transition-colors ${FOCUS_RING}`}
                       onClick={() => setEditingTag({ id: tag.id, name: tag.name })}
                       title="Click to rename"
+                      aria-label={`Rename tag ${tag.name}`}
                     >
                       {tag.name}
-                    </span>
+                    </button>
                   )}
                   <button
-                    onClick={() => removeTag(tag.id)}
-                    className="opacity-0 group-hover:opacity-100 ml-0.5 text-gray-400 hover:text-red-500 transition-all shrink-0"
+                    type="button"
+                    onClick={() => handleRemoveTag(tag.id)}
+                    className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ml-0.5 text-fg-icon hover:text-danger rounded-full transition-[opacity,color] duration-150 ease-out shrink-0 ${FOCUS_RING}`}
                     title="Remove tag"
+                    aria-label={`Remove tag ${tag.name}`}
                   >
-                    <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
@@ -910,21 +997,23 @@ export default function TasksWidget() {
                   if (e.key === 'Enter' || e.key === ',') {
                     e.preventDefault();
                     const name = newTagInput.trim().replace(/,$/, '');
-                    if (name) { addTag(userId, name); setNewTagInput(''); setShowNewTag(false); }
+                    if (name) { createTag(name); setNewTagInput(''); setShowNewTag(false); }
                   } else if (e.key === 'Escape') {
                     setNewTagInput(''); setShowNewTag(false);
                   }
                 }}
                 onBlur={() => { setNewTagInput(''); setShowNewTag(false); }}
                 placeholder="Tag name…"
-                className="px-2.5 py-0.5 rounded-full text-[11px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
+                aria-label="New tag name"
+                className="px-2.5 py-0.5 rounded-full text-[11px] bg-surface-subtle border border-line-strong text-fg-secondary placeholder-fg-placeholder focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
               />
             ) : (
               <button
+                type="button"
                 onClick={() => setShowNewTag(true)}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-gray-400 hover:text-accent-500 border border-dashed border-gray-300 dark:border-gray-600 hover:border-accent-400 transition-colors"
+                className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 ${PRESS} ${FOCUS_RING}`}
               >
-                <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 New

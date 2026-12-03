@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { DEFAULT_ITEM_COLOR } from '../components/ui/colors';
 
 export async function fetchTags(userId) {
   const { data, error } = await supabase
@@ -10,7 +11,7 @@ export async function fetchTags(userId) {
   return data ?? [];
 }
 
-export async function createTag(userId, name, color = '#22c55e') {
+export async function createTag(userId, name, color = DEFAULT_ITEM_COLOR) {
   const { data, error } = await supabase
     .from('user_tags')
     .insert({ user_id: userId, name, color })

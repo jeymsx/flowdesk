@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { fetchAllEvents, createEvent, updateEvent, deleteEvent, renameTagInEvents as renameTagRpc } from '../services/events';
 import { useGamificationStore } from './gamificationStore';
+import { useUIStore } from './uiStore';
 
 export const useEventsStore = create((set, get) => ({
   events: [],
@@ -14,12 +15,14 @@ export const useEventsStore = create((set, get) => ({
     if (!userId) return;
     // Skip re-fetch if already loaded for this user
     if (get()._userId === userId && get()._loaded) return;
+    // Widgets mount together; share one in-flight request (and one error toast).
+    if (get()._userId === userId && get().loading) return;
     set({ loading: true, _userId: userId });
     try {
       const data = await fetchAllEvents(userId);
       set({ events: data, _loaded: true });
-    } catch (err) {
-      console.error('Failed to load events:', err);
+    } catch {
+      useUIStore.getState().pushError("Couldn't load your events");
     } finally {
       set({ loading: false });
     }
@@ -64,8 +67,8 @@ export const useEventsStore = create((set, get) => ({
     try {
       // Single server-side UPDATE instead of N parallel calls
       await renameTagRpc(userId, oldName, newName);
-    } catch (err) {
-      console.error('Failed to rename tag in events; rolling back', err);
+    } catch {
+      useUIStore.getState().pushError("Couldn't rename tag on events");
       set({ events: originalEvents });
     }
   },
@@ -81,16 +84,12 @@ export const useEventsStore = create((set, get) => ({
         e.id === id ? { ...e, completed: next, ...(shouldAwardXP ? { xp_awarded: true } : {}) } : e
       ),
     }));
-    if (shouldAwardXP) {
-      const { awardXP, loaded } = useGamificationStore.getState();
-      if (loaded) await awardXP('task_complete');
-    }
     try {
       const updates = { completed: next };
       if (shouldAwardXP) updates.xp_awarded = true;
       await updateEvent(id, updates, get()._userId);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      useUIStore.getState().pushError("Couldn't update task");
       // Roll back both completed state and xp_awarded flag
       set((s) => ({
         events: s.events.map((e) =>
@@ -99,6 +98,13 @@ export const useEventsStore = create((set, get) => ({
             : e
         ),
       }));
+      return;
+    }
+    // Award XP only once the server has confirmed the completion, so a failed
+    // update can't hand out XP twice.
+    if (shouldAwardXP) {
+      const { awardXP, loaded } = useGamificationStore.getState();
+      if (loaded) await awardXP('task_complete');
     }
   },
 }));

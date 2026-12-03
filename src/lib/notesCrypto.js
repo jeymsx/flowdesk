@@ -51,7 +51,12 @@ async function encryptField(key, text) {
   const combined = new Uint8Array(12 + cipher.byteLength);
   combined.set(iv);
   combined.set(new Uint8Array(cipher), 12);
-  return 'enc:' + btoa(String.fromCharCode(...combined));
+  // Encode in chunks: spreading a large array as arguments overflows the stack.
+  let binary = '';
+  for (let i = 0; i < combined.length; i += 0x8000) {
+    binary += String.fromCharCode.apply(null, combined.subarray(i, i + 0x8000));
+  }
+  return 'enc:' + btoa(binary);
 }
 
 async function decryptField(key, value) {

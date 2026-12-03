@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { DEFAULT_ITEM_COLOR } from '../components/ui/colors';
 
 export async function fetchAllEvents(userId) {
   const { data, error } = await supabase
@@ -11,26 +12,7 @@ export async function fetchAllEvents(userId) {
   return data ?? [];
 }
 
-export async function fetchEventsForMonth(userId, year, month) {
-  const startDate = new Date(year, month, 1).toISOString().split('T')[0];
-  const endDate = new Date(year, month + 1, 0).toISOString().split('T')[0];
-
-  const { data, error } = await supabase
-    .from('events')
-    .select('*')
-    .eq('user_id', userId)
-    .lte('start_date', endDate)
-    .order('start_date', { ascending: true });
-
-  if (error) throw error;
-
-  return (data ?? []).filter((evt) => {
-    const endOrStart = evt.end_date || evt.start_date;
-    return endOrStart >= startDate;
-  });
-}
-
-export async function createEvent(userId, title, startDate, endDate = null, color = '#22c55e', description = '', tags = []) {
+export async function createEvent(userId, title, startDate, endDate = null, color = DEFAULT_ITEM_COLOR, description = '', tags = []) {
   const { data, error } = await supabase
     .from('events')
     .insert({

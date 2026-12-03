@@ -2,7 +2,14 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useBookmarksStore } from '../../store/bookmarksStore';
 import { useAuthStore } from '../../store/authStore';
+import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
+import { IconButton, SectionLabel } from '../../components/ui';
+
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
+// Filled buttons: offset the ring so it doesn't sit on the fill.
+const FOCUS_RING_OFFSET = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`;
+const PRESS = 'transition-[color,background-color,border-color,transform] duration-150 ease-out enabled:active:scale-[0.97] motion-reduce:transform-none';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -11,6 +18,17 @@ function normalizeUrl(url) {
   if (/^javascript:/i.test(url)) return 'https://';
   if (!/^https?:\/\//i.test(url)) return 'https://' + url;
   return url;
+}
+
+// Rejects javascript: input and anything that can't parse as an http(s) URL.
+function isValidUrl(value) {
+  if (!value || /^javascript:/i.test(value)) return false;
+  try {
+    const u = new URL(normalizeUrl(value));
+    return (u.protocol === 'http:' || u.protocol === 'https:') && !!u.hostname;
+  } catch {
+    return false;
+  }
 }
 
 function getDomain(url) {
@@ -53,11 +71,11 @@ function groupByDate(items) {
 
 function StarIcon({ filled, size = 'w-3.5 h-3.5' }) {
   return filled ? (
-    <svg className={`${size} text-yellow-400`} viewBox="0 0 24 24" fill="currentColor">
+    <svg className={`${size} text-yellow-400`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </svg>
   ) : (
-    <svg className={`${size}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <svg className={`${size}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
     </svg>
   );
@@ -70,7 +88,7 @@ function Favicon({ url, size = 16 }) {
   const src = getFaviconUrl(url);
   if (!src || err) {
     return (
-      <span className="shrink-0 flex items-center justify-center text-gray-400" style={{ width: size, height: size }}>
+      <span className="shrink-0 flex items-center justify-center text-fg-icon" style={{ width: size, height: size }} aria-hidden="true">
         <svg className="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
         </svg>
@@ -84,85 +102,82 @@ function Favicon({ url, size = 16 }) {
 
 function BookmarkRow({ b, isEditing, onStartEdit, onDelete, onToggleFavorite }) {
   return (
-    <div className={`group flex items-start gap-2.5 px-2.5 py-2 rounded-lg transition-colors ${isEditing ? 'bg-accent-500/5' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}`}>
+    <div className={`group flex items-start gap-2.5 px-2.5 py-2 rounded-lg transition-colors ${isEditing ? 'bg-accent-500/5' : 'hover:bg-surface-hover-soft'}`}>
       <div className="mt-0.5 shrink-0"><Favicon url={b.url} size={15} /></div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className="text-xs font-medium text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 truncate transition-colors">
+            className={`text-xs font-medium text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 truncate rounded transition-colors ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
           {b.favorite && <StarIcon filled size="w-3 h-3" />}
         </div>
-        <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">{getDomain(b.url)}</p>
+        <p className="text-[10px] text-fg-subtle truncate">{getDomain(b.url)}</p>
         {b.annotation && (
-          <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate mt-0.5 italic">{b.annotation}</p>
+          <p className="text-[10px] text-fg-muted truncate mt-0.5 italic">{b.annotation}</p>
         )}
         {b.folder && (
-          <span className="inline-block text-[9px] px-1.5 py-0.5 mt-1 rounded-full bg-accent-500/10 text-accent-600 dark:text-accent-400 font-medium">
+          <span className="inline-block max-w-full truncate align-bottom text-[9px] px-1.5 py-0.5 mt-1 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>
             {b.folder}
           </span>
         )}
       </div>
-      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button onClick={() => onToggleFavorite(b.id, b.favorite)}
-          className={`p-1 rounded transition-colors ${b.favorite ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600 hover:text-yellow-400'}`}
-          title={b.favorite ? 'Unstar' : 'Star'}>
-          <StarIcon filled={b.favorite} />
-        </button>
-        <button onClick={(e) => onStartEdit(b, e.currentTarget)} className="p-1 text-gray-400 hover:text-accent-500 rounded transition-colors" title="Edit">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-        </button>
-        <button onClick={() => onDelete(b.id)} className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors" title="Delete">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        </button>
+      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+        <RowActions b={b} onStartEdit={onStartEdit} onDelete={onDelete} onToggleFavorite={onToggleFavorite} />
       </div>
     </div>
   );
 }
 
+// Star / edit / delete buttons shared by rows and cards.
+function RowActions({ b, onStartEdit, onDelete, onToggleFavorite }) {
+  return (
+    <>
+        <button type="button" onClick={() => onToggleFavorite(b.id, b.favorite)}
+          className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${b.favorite ? 'text-yellow-400' : 'text-fg-faint hover:text-yellow-400'}`}
+          title={b.favorite ? 'Unstar' : 'Star'}
+          aria-label={b.favorite ? 'Unstar bookmark' : 'Star bookmark'}
+          aria-pressed={!!b.favorite}>
+          <StarIcon filled={b.favorite} />
+        </button>
+        <button type="button" onClick={(e) => onStartEdit(b, e.currentTarget)} className={`p-1 text-fg-icon hover:text-accent-500 rounded ${PRESS} ${FOCUS_RING}`} title="Edit" aria-label="Edit bookmark">
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </button>
+        <button type="button" onClick={() => onDelete(b.id)} className={`p-1 text-fg-icon hover:text-danger rounded ${PRESS} ${FOCUS_RING}`} title="Delete" aria-label="Delete bookmark">
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+    </>
+  );
+}
+
 function BookmarkCard({ b, isEditing, onStartEdit, onDelete, onToggleFavorite }) {
   return (
-    <div className={`group flex flex-col gap-2 p-3 rounded-xl border transition-all ${isEditing ? 'border-accent-500/40 bg-accent-500/5' : 'bg-white dark:bg-gray-800/60 border-gray-100 dark:border-gray-700/60 hover:border-accent-500/40 hover:shadow-sm'}`}>
+    <div className={`group flex flex-col gap-2 p-3 rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out ${isEditing ? 'border-accent-500/40 bg-accent-500/5' : 'bg-white dark:bg-gray-800/60 border-gray-100 dark:border-gray-700/60 hover:border-accent-500/40 hover:shadow-sm'}`}>
       <div className="flex items-start gap-2 min-w-0">
         <Favicon url={b.url} size={18} />
         <div className="flex-1 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className="text-xs font-semibold text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 line-clamp-2 leading-snug transition-colors block">
+            className={`text-xs font-semibold text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
-          <p className="text-[10px] text-gray-400 truncate mt-0.5">{getDomain(b.url)}</p>
+          <p className="text-[10px] text-fg-icon truncate mt-0.5">{getDomain(b.url)}</p>
         </div>
       </div>
       {b.annotation && (
-        <p className="text-[10px] text-gray-500 dark:text-gray-400 line-clamp-2 italic leading-relaxed">{b.annotation}</p>
+        <p className="text-[10px] text-fg-muted line-clamp-2 italic leading-relaxed break-words [overflow-wrap:anywhere]">{b.annotation}</p>
       )}
       <div className="flex items-center justify-between pt-0.5">
-        <div>
+        <div className="min-w-0">
           {b.folder
-            ? <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-600 dark:text-accent-400 font-medium">{b.folder}</span>
+            ? <span className="inline-block max-w-full truncate align-bottom text-[9px] px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>{b.folder}</span>
             : <span />}
         </div>
-        <div className="flex items-center gap-0.5">
-          <button onClick={() => onToggleFavorite(b.id, b.favorite)}
-            className={`p-1 rounded transition-colors ${b.favorite ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600 hover:text-yellow-400'}`}
-            title={b.favorite ? 'Unstar' : 'Star'}>
-            <StarIcon filled={b.favorite} />
-          </button>
-          <button onClick={(e) => onStartEdit(b, e.currentTarget)} className="p-1 text-gray-400 hover:text-accent-500 rounded transition-colors" title="Edit">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-          </button>
-          <button onClick={() => onDelete(b.id)} className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors" title="Delete">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
+        <div className="flex items-center gap-0.5 shrink-0">
+          <RowActions b={b} onStartEdit={onStartEdit} onDelete={onDelete} onToggleFavorite={onToggleFavorite} />
         </div>
       </div>
     </div>
@@ -173,9 +188,9 @@ function BookmarkCard({ b, isEditing, onStartEdit, onDelete, onToggleFavorite })
 
 function DateLabel({ label }) {
   return (
-    <p className="px-2.5 pt-2 pb-1 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+    <SectionLabel as="p" className="px-2.5 pt-2 pb-1">
       {label}
-    </p>
+    </SectionLabel>
   );
 }
 
@@ -241,10 +256,12 @@ export default function BookmarksWidget() {
 
   // Derived
   const folders = [...new Set(bookmarks.map((b) => b.folder).filter(Boolean))].sort();
+  // Fall back to "All" when the selected folder no longer has any bookmarks.
+  const currentFolder = activeFolder !== 'all' && !folders.includes(activeFolder) ? 'all' : activeFolder;
 
-  const filtered = activeFolder === 'all'
+  const filtered = currentFolder === 'all'
     ? bookmarks
-    : bookmarks.filter((b) => b.folder === activeFolder);
+    : bookmarks.filter((b) => b.folder === currentFolder);
 
   const favorites = filtered.filter((b) => b.favorite);
   const others = filtered.filter((b) => !b.favorite);
@@ -260,6 +277,10 @@ export default function BookmarksWidget() {
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!addUrl.trim()) return;
+    if (!isValidUrl(addUrl.trim())) {
+      setAddError('Enter a valid URL');
+      return;
+    }
     setAddSaving(true);
     setAddError('');
     try {
@@ -279,7 +300,7 @@ export default function BookmarksWidget() {
 
   const startEdit = (b, anchorEl) => {
     setEditId(b.id);
-    setEditForm({ url: b.url, title: b.title, annotation: b.annotation || '', folder: b.folder || '' });
+    setEditForm({ url: b.url || '', title: b.title || '', annotation: b.annotation || '', folder: b.folder || '' });
     setEditAnchorEl(anchorEl || null);
     setShowAdd(false);
   };
@@ -290,6 +311,10 @@ export default function BookmarksWidget() {
 
   const handleSaveEdit = async (e) => {
     e.preventDefault();
+    if (!isValidUrl(editForm.url.trim())) {
+      setEditError('Enter a valid URL');
+      return;
+    }
     setEditSaving(true);
     setEditError('');
     try {
@@ -313,8 +338,8 @@ export default function BookmarksWidget() {
     try {
       await deleteBookmark(id);
       if (editId === id) setEditId(null);
-    } catch (err) {
-      console.error('Failed to delete bookmark:', err);
+    } catch {
+      useUIStore.getState().pushError("Couldn't delete bookmark.");
     }
   };
 
@@ -328,7 +353,7 @@ export default function BookmarksWidget() {
     onToggleFavorite: toggleFavorite,
   });
 
-  const INPUT_CLS = 'w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500';
+  const INPUT_CLS = 'w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500';
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -345,37 +370,39 @@ export default function BookmarksWidget() {
 
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
           Bookmarks
         </h3>
         <div className="flex items-center gap-1">
-          <button onClick={() => setView('list')}
-            className={`p-1 rounded transition-colors ${view === 'list' ? 'text-accent-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
-            title="List view">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <button type="button" onClick={() => setView('list')}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-500' : 'text-fg-icon hover:text-gray-600 dark:hover:text-gray-300'}`}
+            title="List view" aria-label="List view" aria-pressed={view === 'list'}>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
           </button>
-          <button onClick={() => setView('card')}
-            className={`p-1 rounded transition-colors ${view === 'card' ? 'text-accent-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
-            title="Card view">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <button type="button" onClick={() => setView('card')}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'card' ? 'text-accent-500' : 'text-fg-icon hover:text-gray-600 dark:hover:text-gray-300'}`}
+            title="Card view" aria-label="Card view" aria-pressed={view === 'card'}>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
           </button>
-          <button
+          <IconButton
             ref={addBtnRef}
+            size="sm"
+            label="Add bookmark"
+            aria-expanded={showAdd}
             onClick={() => setShowAdd((v) => !v)}
-            className="ml-1 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-            title="Add bookmark"
+            className="ml-1"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -383,27 +410,30 @@ export default function BookmarksWidget() {
       {showAdd && createPortal(
         <div className="fixed inset-0 z-[9990]" onClick={closeAdd}>
           <div
-            className="absolute bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-80 overflow-hidden"
+            role="dialog"
+            aria-labelledby="bm-add-title"
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={addPopPos}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === 'Escape') closeAdd(); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white">New Bookmark</h4>
-                <button onClick={closeAdd} className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors">
+                <h4 id="bm-add-title" className="text-sm font-semibold text-fg">New Bookmark</h4>
+                <IconButton size="sm" label="Close" title={false} onClick={closeAdd}>
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </IconButton>
               </div>
               <form onSubmit={handleAdd} className="space-y-2.5">
                 <input
                   autoFocus
                   value={addUrl}
-                  onChange={(e) => setAddUrl(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && closeAdd()}
+                  onChange={(e) => { setAddUrl(e.target.value); if (addError) setAddError(''); }}
                   placeholder="https://example.com"
+                  aria-label="URL"
                   required
                   maxLength={2000}
                   className={INPUT_CLS}
@@ -411,16 +441,16 @@ export default function BookmarksWidget() {
                 <input
                   value={addTitle}
                   onChange={(e) => setAddTitle(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && closeAdd()}
                   placeholder="Title (optional — defaults to domain)"
+                  aria-label="Title"
                   maxLength={200}
                   className={INPUT_CLS}
                 />
                 <textarea
                   value={addAnnotation}
                   onChange={(e) => setAddAnnotation(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && closeAdd()}
                   placeholder="Annotation (optional)"
+                  aria-label="Annotation"
                   rows={2}
                   className={`${INPUT_CLS} resize-none`}
                 />
@@ -428,9 +458,9 @@ export default function BookmarksWidget() {
                   <input
                     value={addFolder}
                     onChange={(e) => setAddFolder(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Escape' && closeAdd()}
                     list="bm-folders-add"
                     placeholder="Folder (optional)"
+                    aria-label="Folder"
                     className={INPUT_CLS}
                   />
                   <datalist id="bm-folders-add">
@@ -438,12 +468,12 @@ export default function BookmarksWidget() {
                   </datalist>
                 </div>
                 {addError && (
-                  <p className="text-xs text-red-500 text-center">{addError}</p>
+                  <p role="alert" className="text-xs text-danger text-center">{addError}</p>
                 )}
                 <button
                   type="submit"
                   disabled={addSaving || !addUrl.trim()}
-                  className="w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl transition-colors"
+                  className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                 >
                   {addSaving ? 'Saving…' : 'Add Bookmark'}
                 </button>
@@ -458,34 +488,37 @@ export default function BookmarksWidget() {
       {editId && createPortal(
         <div className="fixed inset-0 z-[9990]" onClick={() => setEditId(null)}>
           <div
-            className="absolute bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-80 overflow-hidden"
+            role="dialog"
+            aria-labelledby="bm-edit-title"
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={editPopPos}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key === 'Escape') setEditId(null); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Edit Bookmark</h4>
-                <button onClick={() => setEditId(null)} className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors">
+                <h4 id="bm-edit-title" className="text-sm font-semibold text-fg">Edit Bookmark</h4>
+                <IconButton size="sm" label="Close" title={false} onClick={() => setEditId(null)}>
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </IconButton>
               </div>
               <form onSubmit={handleSaveEdit} className="space-y-2.5">
-                <input autoFocus value={editForm.url} onChange={(e) => handleEditChange('url', e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setEditId(null)} placeholder="https://example.com" className={INPUT_CLS} />
-                <input value={editForm.title} onChange={(e) => handleEditChange('title', e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setEditId(null)} placeholder="Title (optional — defaults to domain)" className={INPUT_CLS} />
-                <textarea value={editForm.annotation} onChange={(e) => handleEditChange('annotation', e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setEditId(null)} placeholder="Annotation (optional)" rows={2} className={`${INPUT_CLS} resize-none`} />
+                <input autoFocus required value={editForm.url} onChange={(e) => { handleEditChange('url', e.target.value); if (editError) setEditError(''); }} placeholder="https://example.com" aria-label="URL" maxLength={2000} className={INPUT_CLS} />
+                <input value={editForm.title} onChange={(e) => handleEditChange('title', e.target.value)} placeholder="Title (optional — defaults to domain)" aria-label="Title" maxLength={200} className={INPUT_CLS} />
+                <textarea value={editForm.annotation} onChange={(e) => handleEditChange('annotation', e.target.value)} placeholder="Annotation (optional)" aria-label="Annotation" rows={2} className={`${INPUT_CLS} resize-none`} />
                 <div>
-                  <input value={editForm.folder} onChange={(e) => handleEditChange('folder', e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setEditId(null)} list="bm-folders-edit" placeholder="Folder (optional)" className={INPUT_CLS} />
+                  <input value={editForm.folder} onChange={(e) => handleEditChange('folder', e.target.value)} list="bm-folders-edit" placeholder="Folder (optional)" aria-label="Folder" className={INPUT_CLS} />
                   <datalist id="bm-folders-edit">
                     {folders.map((f) => <option key={f} value={f} />)}
                   </datalist>
                 </div>
                 {editError && (
-                  <p className="text-xs text-red-500 text-center">{editError}</p>
+                  <p role="alert" className="text-xs text-danger text-center">{editError}</p>
                 )}
-                <button type="submit" disabled={editSaving} className="w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl transition-colors">
+                <button type="submit" disabled={editSaving || !editForm.url.trim()} className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}>
                   {editSaving ? 'Saving…' : 'Save Changes'}
                 </button>
               </form>
@@ -499,11 +532,13 @@ export default function BookmarksWidget() {
       {folders.length > 0 && (
         <div className="flex items-center gap-1.5 px-3 pb-2 overflow-x-auto shrink-0 scrollbar-none">
           {['all', ...folders].map((f) => (
-            <button key={f} onClick={() => setActiveFolder(f)}
-              className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-medium transition-colors ${
-                activeFolder === f
+            <button type="button" key={f} onClick={() => setActiveFolder(f)}
+              aria-pressed={currentFolder === f}
+              title={f === 'all' ? undefined : f}
+              className={`shrink-0 max-w-[10rem] truncate px-2.5 py-0.5 rounded-full text-[10px] font-medium ${PRESS} ${FOCUS_RING} ${
+                currentFolder === f
                   ? 'bg-accent-500 text-white'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  : 'bg-surface-subtle text-fg-muted hover:bg-surface-strong'
               }`}>
               {f === 'all' ? 'All' : f}
             </button>
@@ -512,26 +547,26 @@ export default function BookmarksWidget() {
       )}
 
       {/* Divider */}
-      <div className="h-px bg-gray-100 dark:bg-gray-800 shrink-0" />
+      <div className="h-px bg-line-subtle shrink-0" />
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-20">
-            <p className="text-xs text-gray-400">Loading…</p>
+            <p className="text-xs text-fg-icon" role="status">Loading…</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-10 text-center px-4">
-            <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-3">
-              <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center mb-3" aria-hidden="true">
+              <svg className="w-5 h-5 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
             </div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-              {activeFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
+            <p className="text-xs font-medium text-fg-muted">
+              {currentFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
             </p>
-            {activeFolder === 'all' && (
-              <p className="text-[10px] text-gray-400 dark:text-gray-600 mt-0.5">Click + to save your first link</p>
+            {currentFolder === 'all' && (
+              <p className="text-[10px] text-fg-dim mt-0.5">Click + to save your first link</p>
             )}
           </div>
         ) : view === 'list' ? (
@@ -543,7 +578,7 @@ export default function BookmarksWidget() {
                   <StarIcon filled size="w-3 h-3" /> Starred
                 </p>
                 {favorites.map((b) => <BookmarkRow key={b.id} {...rowProps(b)} />)}
-                {others.length > 0 && <div className="mx-3 my-1 h-px bg-gray-100 dark:bg-gray-800" />}
+                {others.length > 0 && <div className="mx-3 my-1 h-px bg-line-subtle" />}
               </>
             )}
             {/* Date-grouped sections */}
@@ -565,7 +600,7 @@ export default function BookmarksWidget() {
                 <div className="grid grid-cols-2 gap-2">
                   {favorites.map((b) => <BookmarkCard key={b.id} {...rowProps(b)} />)}
                 </div>
-                {others.length > 0 && <div className="h-px bg-gray-100 dark:bg-gray-800 mt-2" />}
+                {others.length > 0 && <div className="h-px bg-line-subtle mt-2" />}
               </div>
             )}
             {dateGroups.map(([label, items]) => (

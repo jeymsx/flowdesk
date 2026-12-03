@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useNotesStore } from '../../store/notesStore';
 import { useUIStore } from '../../store/uiStore';
+import { SURFACE_BG } from '../../components/ui/colors';
 import NotesPanel from './NotesPanel';
 
 const PIP_W = 360;
@@ -23,7 +24,7 @@ function copyStyles(targetWin) {
 
 function applyDark(targetWin, isDark) {
   targetWin.document.documentElement.classList.toggle('dark', isDark);
-  targetWin.document.body.style.backgroundColor = isDark ? '#111827' : '#ffffff';
+  targetWin.document.body.style.backgroundColor = isDark ? SURFACE_BG.dark : SURFACE_BG.light;
 }
 
 export default function FloatingNote() {
@@ -89,10 +90,6 @@ export default function FloatingNote() {
         });
 
         pipWin.document.documentElement.style.height = '100%';
-        pipWin.document.body.style.height = '100%';
-        pipWin.document.body.style.margin = '0';
-        pipWin.document.body.style.display = 'flex';
-        pipWin.document.body.style.flexDirection = 'column';
 
         if (cancelled) {
           pipWin.close();
@@ -101,7 +98,6 @@ export default function FloatingNote() {
 
         pipWinRef.current = pipWin;
         copyStyles(pipWin);
-        applyDark(pipWin, darkMode);
         pipWin.document.body.style.cssText = `
           margin:0;
           padding:0;
@@ -110,6 +106,8 @@ export default function FloatingNote() {
           flex-direction:column;
           height:100%;
         `;
+        // After cssText, which would otherwise wipe the background color.
+        applyDark(pipWin, darkMode);
 
         const container = pipWin.document.createElement('div');
         container.style.cssText = `
@@ -143,9 +141,11 @@ export default function FloatingNote() {
           setNotesPopped(false);
         };
         pipWin.addEventListener('pagehide', onPageHide, { once: true });
-      } catch (err) {
-        console.warn('Notes Document PiP unavailable:', err);
-        if (!cancelled) setNotesPopped(false);
+      } catch {
+        if (!cancelled) {
+          setNotesPopped(false);
+          useUIStore.getState().pushError("Couldn't open pop-out window");
+        }
       }
     })();
 

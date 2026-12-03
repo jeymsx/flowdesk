@@ -1,56 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
 import { useTagsStore } from '../../store/tagsStore';
+import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
 import BottomSheet from '../../layout/BottomSheet';
 import TagSelector from '../../components/TagSelector';
 import HexPickerBtn, { isLightColor } from '../../components/HexPickerBtn';
+import { Spinner, DEFAULT_ITEM_COLOR, ON_COLOR } from '../../components/ui';
+import {
+  DAY_LABELS,
+  EVENT_COLORS,
+  FOCUS_RING,
+  FOCUS_RING_OFFSET,
+  PRESS,
+  toDateStr,
+  isToday,
+  getMonthGrid,
+  getEventsForDay,
+  truncateTitle,
+  dayCellLabel,
+} from './calendarUtils';
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const EVENT_COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
-
-function toDateStr(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function isToday(d) {
-  const t = new Date();
-  return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
-}
-
-function getMonthGrid(year, month) {
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const daysInPrev = new Date(year, month, 0).getDate();
-
-  const cells = [];
-  for (let i = firstDay - 1; i >= 0; i--) {
-    cells.push({ date: new Date(year, month - 1, daysInPrev - i), current: false });
-  }
-  for (let d = 1; d <= daysInMonth; d++) {
-    cells.push({ date: new Date(year, month, d), current: true });
-  }
-  let nextDay = 1;
-  while (cells.length % 7 !== 0) {
-    cells.push({ date: new Date(year, month + 1, nextDay++), current: false });
-  }
-  const weeks = [];
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-  return weeks;
-}
-
-function getEventsForDay(date, events) {
-  const d = toDateStr(date);
-  return events.filter((evt) => {
-    const s = evt.start_date;
-    const e = evt.end_date || evt.start_date;
-    return d >= s && d <= e;
-  });
-}
+const pushError = (message) => useUIStore.getState().pushError(message);
+// Touch-first swatches: press feedback only (no sticky hover scale).
+const SWATCH_PRESS = 'transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transform-none';
 
 // ── Day Detail Sheet ──────────────────────────────────────────────────────────
 
@@ -71,7 +45,11 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
   const [editSaving, setEditSaving] = useState(false);
   const [confirmEvt, setConfirmEvt] = useState(null);
   const userId = useAuthStore((s) => s.user?.id);
-  const { tags, addTag } = useTagsStore();
+  const tags = useTagsStore((s) => s.tags);
+  const addTag = useTagsStore((s) => s.addTag);
+  const endDateId = useId();
+  const editStartId = useId();
+  const editEndId = useId();
 
   const dateStr = selectedDate ? toDateStr(selectedDate) : '';
   const dayEvents = selectedDate ? getEventsForDay(selectedDate, events) : [];
@@ -87,8 +65,8 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
       setEndDate('');
       setColor(EVENT_COLORS[0]);
       setAddTags([]);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      pushError("Couldn't save event.");
     } finally {
       setSaving(false);
     }
@@ -107,8 +85,8 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
         tags: editTags,
       });
       setEditingId(null);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      pushError("Couldn't save event.");
     } finally {
       setEditSaving(false);
     }
@@ -133,7 +111,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
       {confirmEvt && (
         <ConfirmModal
           title="Delete event?"
-          message={`"${confirmEvt.title}" will be permanently deleted.`}
+          message={`"${truncateTitle(confirmEvt.title)}" will be permanently deleted.`}
           confirmLabel="Delete"
           onConfirm={() => { onDelete(confirmEvt.id); setConfirmEvt(null); }}
           onCancel={() => setConfirmEvt(null)}
@@ -143,40 +121,43 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
         <div className="px-5 pt-2 pb-4">
           {/* Date header */}
           <div className="mb-4">
-            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-widest font-semibold">Selected</p>
-            <p className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{dateLabel}</p>
+            <p className="text-[10px] text-fg-subtle uppercase tracking-widest font-semibold">Selected</p>
+            <p className="text-lg font-bold text-fg leading-tight">{dateLabel}</p>
           </div>
 
           {/* Add form */}
-          <form onSubmit={handleAdd} className="space-y-3 mb-5 pb-5 border-b border-gray-100 dark:border-gray-800">
+          <form onSubmit={handleAdd} className="space-y-3 mb-5 pb-5 border-b border-line-subtle">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Add a new event…"
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
+              aria-label="Event title"
+              className="w-full px-4 py-3 bg-surface-muted border border-line-strong rounded-2xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
             />
             <textarea
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder="Description (optional)…"
+              aria-label="Description"
               rows={2}
-              className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
+              className="w-full px-4 py-2 bg-surface-muted border border-line-strong rounded-2xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
             />
             <TagSelector
               selected={addTags}
               onChange={setAddTags}
               tags={tags}
-              onCreateTag={(name) => addTag(userId, name)}
+              onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label className="block text-[10px] text-gray-400 mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={endDateId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
               <input
+                id={endDateId}
                 type="date"
                 value={endDate}
                 min={dateStr}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
+                className="w-full px-4 py-2.5 bg-surface-muted border border-line-strong rounded-2xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
               />
             </div>
             <div className="flex gap-2 items-center">
@@ -185,7 +166,9 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className="w-6 h-6 rounded-full transition-transform active:scale-90"
+                  aria-label={`Color ${c}`}
+                  aria-pressed={color === c}
+                  className={`w-6 h-6 rounded-full ${SWATCH_PRESS} ${FOCUS_RING_OFFSET}`}
                   style={{ backgroundColor: c, outline: color === c ? `2.5px solid ${c}` : 'none', outlineOffset: 2 }}
                 />
               ))}
@@ -195,14 +178,14 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className="flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition-colors"
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {saving ? '…' : '+ Add'}
               </button>
               <button
                 type="button"
                 onClick={() => { setTitle(''); setDesc(''); setEndDate(''); setColor(EVENT_COLORS[0]); setAddTags([]); }}
-                className="px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
               >
                 Cancel
               </button>
@@ -211,11 +194,11 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
 
           {/* Events list */}
           {dayEvents.length === 0 ? (
-            <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-4">No events on this day</p>
+            <p className="text-sm text-fg-subtle text-center py-4">No events on this day</p>
           ) : (
             <div className="space-y-3">
               {dayEvents.map((evt) => (
-                <div key={evt.id} className="py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
+                <div key={evt.id} className="py-2 border-b border-line-subtle last:border-0">
                   {editingId === evt.id ? (
                     <div className="space-y-2">
                       <input
@@ -223,42 +206,46 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500"
+                        aria-label="Event title"
+                        className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
                       <textarea
                         value={editDesc}
                         onChange={(e) => setEditDesc(e.target.value)}
                         placeholder="Description…"
+                        aria-label="Description"
                         rows={2}
-                        className="w-full px-3 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
+                        className="w-full px-3 py-1.5 bg-surface-muted border border-line-strong rounded-xl text-xs text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
                       />
                       <TagSelector
                         selected={editTags}
                         onChange={setEditTags}
                         tags={tags}
-                        onCreateTag={(name) => addTag(userId, name)}
+                        onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] text-gray-400 mb-0.5 font-medium uppercase tracking-wide">Start date</label>
+                          <label htmlFor={editStartId} className="block text-[10px] text-fg-icon mb-0.5 font-medium uppercase tracking-wide">Start date</label>
                           <input
+                            id={editStartId}
                             type="date"
                             value={editStartDate}
                             onChange={(e) => {
                               setEditStartDate(e.target.value);
                               if (editEndDate && editEndDate < e.target.value) setEditEndDate('');
                             }}
-                            className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
+                            className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-xs text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-gray-400 mb-0.5 font-medium uppercase tracking-wide">End date</label>
+                          <label htmlFor={editEndId} className="block text-[10px] text-fg-icon mb-0.5 font-medium uppercase tracking-wide">End date</label>
                           <input
+                            id={editEndId}
                             type="date"
                             value={editEndDate}
                             min={editStartDate || evt.start_date}
                             onChange={(e) => setEditEndDate(e.target.value)}
-                            className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
+                            className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-xs text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
                           />
                         </div>
                       </div>
@@ -268,7 +255,9 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                             key={c}
                             type="button"
                             onClick={() => setEditColor(c)}
-                            className="w-5 h-5 rounded-full"
+                            aria-label={`Color ${c}`}
+                            aria-pressed={editColor === c}
+                            className={`w-5 h-5 rounded-full ${SWATCH_PRESS} ${FOCUS_RING_OFFSET}`}
                             style={{ backgroundColor: c, outline: editColor === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
                           />
                         ))}
@@ -276,15 +265,17 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                       </div>
                       <div className="flex gap-2">
                         <button
+                          type="button"
                           onClick={() => handleSaveEdit(evt)}
                           disabled={editSaving || !editTitle.trim()}
-                          className="flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-bold rounded-xl transition-colors"
+                          className={`flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-bold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                         >
                           {editSaving ? 'Saving…' : 'Save'}
                         </button>
                         <button
+                          type="button"
                           onClick={() => setEditingId(null)}
-                          className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-sm font-medium transition-colors"
+                          className={`px-4 py-2 rounded-xl border border-line-strong text-gray-600 dark:text-gray-400 text-sm font-medium ${PRESS} ${FOCUS_RING}`}
                         >
                           Cancel
                         </button>
@@ -292,32 +283,36 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                     </div>
                   ) : (
                     <div className="flex items-start gap-3">
-                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: evt.color || '#22c55e' }} />
+                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR }} aria-hidden="true" />
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-medium ${evt.completed ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>
+                        <p className={`text-sm font-medium break-words [overflow-wrap:anywhere] ${evt.completed ? 'line-through text-fg-subtle' : 'text-fg'}`}>
                           {evt.title}
                         </p>
                         {evt.description && (
-                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{evt.description}</p>
+                          <p className="text-xs text-fg-subtle mt-0.5 break-words [overflow-wrap:anywhere]">{evt.description}</p>
                         )}
                         {evt.end_date && evt.end_date !== evt.start_date && (
-                          <p className="text-[10px] text-gray-400 mt-0.5">Until {evt.end_date}</p>
+                          <p className="text-[10px] text-fg-icon mt-0.5">Until {evt.end_date}</p>
                         )}
                       </div>
                       <div className="flex gap-1 shrink-0">
                         <button
+                          type="button"
                           onClick={() => startEdit(evt)}
-                          className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
+                          aria-label="Edit event"
+                          className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS_RING}`}
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                           </svg>
                         </button>
                         <button
+                          type="button"
                           onClick={() => setConfirmEvt(evt)}
-                          className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-400 hover:text-red-500 transition-colors"
+                          aria-label="Delete event"
+                          className={`p-1.5 rounded-lg hover:bg-danger-soft text-fg-icon hover:text-danger ${PRESS} ${FOCUS_RING}`}
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
@@ -338,8 +333,13 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
 
 export default function MobileCalendarView() {
   const userId = useAuthStore((s) => s.user?.id);
-  const { events: allEvents, loading, load, addEvent, updateEvent, deleteEvent } = useEventsStore();
-  const { load: loadTags } = useTagsStore();
+  const allEvents = useEventsStore((s) => s.events);
+  const loading = useEventsStore((s) => s.loading);
+  const load = useEventsStore((s) => s.load);
+  const addEvent = useEventsStore((s) => s.addEvent);
+  const updateEvent = useEventsStore((s) => s.updateEvent);
+  const deleteEvent = useEventsStore((s) => s.deleteEvent);
+  const loadTags = useTagsStore((s) => s.load);
 
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
@@ -370,35 +370,36 @@ export default function MobileCalendarView() {
   const handleUpdate = (id, updates) => updateEvent(id, updates);
 
   const handleDelete = async (id) => {
-    try { await deleteEvent(id); } catch {}
+    try { await deleteEvent(id); } catch { pushError("Couldn't delete event."); }
   };
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-gray-900 overflow-hidden">
+    <div className="h-full flex flex-col bg-surface overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-gray-100 dark:border-gray-800">
+      <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-line-subtle">
         <div className="flex items-center gap-2">
-          <svg className="w-5 h-5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-5 h-5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <span className="text-lg font-bold text-gray-900 dark:text-white">{monthLabel}</span>
+          <span className="text-lg font-bold text-fg">{monthLabel}</span>
         </div>
         <div className="flex items-center gap-1">
           {!isCurrentMonth && (
             <button
+              type="button"
               onClick={goToday}
-              className="px-2 py-1 text-xs font-medium rounded-lg bg-accent-500/15 text-accent-600 dark:text-accent-400 hover:bg-accent-500/25 transition-colors mr-1"
+              className={`px-2 py-1 text-xs font-medium rounded-lg bg-accent-500/15 text-accent-fg hover:bg-accent-500/25 mr-1 ${PRESS} ${FOCUS_RING}`}
             >
               Today
             </button>
           )}
-          <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <button type="button" onClick={prevMonth} aria-label="Previous month" className={`p-2 rounded-xl hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <button type="button" onClick={nextMonth} aria-label="Next month" className={`p-2 rounded-xl hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
@@ -406,9 +407,9 @@ export default function MobileCalendarView() {
       </div>
 
       {/* Day labels */}
-      <div className="grid grid-cols-7 px-2 py-2 shrink-0 border-b border-gray-100 dark:border-gray-800">
+      <div className="grid grid-cols-7 px-2 py-2 shrink-0 border-b border-line-subtle" aria-hidden="true">
         {DAY_LABELS.map((d) => (
-          <div key={d} className="text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+          <div key={d} className="text-center text-xs font-bold text-fg-subtle uppercase tracking-wide">
             {d}
           </div>
         ))}
@@ -417,7 +418,7 @@ export default function MobileCalendarView() {
       {/* Grid */}
       {loading ? (
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-accent-500 border-t-transparent rounded-full animate-spin" />
+          <Spinner size="lg" />
         </div>
       ) : (
         <div
@@ -433,15 +434,19 @@ export default function MobileCalendarView() {
 
                 return (
                   <button
+                    type="button"
                     key={i}
                     disabled={!current}
+                    tabIndex={current ? undefined : -1}
+                    aria-label={dayCellLabel(date, dayEvts.length)}
+                    aria-current={tod ? 'date' : undefined}
                     onClick={() => { if (current) setSelectedDate(date); }}
-                    className={`flex flex-col p-0.5 rounded-xl transition-colors overflow-hidden min-h-0 ${
+                    className={`flex flex-col p-0.5 rounded-xl transition-colors overflow-hidden min-h-0 ${FOCUS_RING} ${
                       !current
                         ? 'opacity-20 pointer-events-none'
                         : sel
                           ? 'bg-accent-500/10'
-                          : 'active:bg-gray-100 dark:active:bg-gray-800'
+                          : 'active:bg-surface-subtle'
                     }`}
                   >
                     {/* Day number */}
@@ -449,25 +454,25 @@ export default function MobileCalendarView() {
                       tod
                         ? 'bg-accent-500 text-white font-bold'
                         : sel
-                          ? 'text-accent-600 dark:text-accent-400 font-bold'
-                          : 'text-gray-800 dark:text-gray-200'
+                          ? 'text-accent-fg font-bold'
+                          : 'text-fg-soft'
                     }`}>
                       {date.getDate()}
                     </span>
                     {/* Event chips */}
                     {dayEvts.length > 0 && (
-                      <div className="mt-0.5 flex flex-col gap-px w-full overflow-hidden">
+                      <div className="mt-0.5 flex flex-col gap-px w-full overflow-hidden" aria-hidden="true">
                         {dayEvts.slice(0, 2).map((evt) => (
                           <div
                             key={evt.id}
                             className="text-[8px] font-bold px-1 py-px rounded-sm truncate leading-tight w-full"
-                            style={{ backgroundColor: evt.color || '#22c55e', color: isLightColor(evt.color || '#22c55e') ? '#111827' : '#ffffff' }}
+                            style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR, color: isLightColor(evt.color || DEFAULT_ITEM_COLOR) ? ON_COLOR.dark : ON_COLOR.light }}
                           >
                             {evt.title}
                           </div>
                         ))}
                         {dayEvts.length > 2 && (
-                          <span className="text-[8px] text-gray-400 dark:text-gray-500 pl-0.5 leading-tight">
+                          <span className="text-[8px] text-fg-subtle pl-0.5 leading-tight">
                             +{dayEvts.length - 2}
                           </span>
                         )}
