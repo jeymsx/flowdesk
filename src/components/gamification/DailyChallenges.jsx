@@ -53,7 +53,7 @@ export default function DailyChallenges() {
     <div className="mt-2 border-t border-line-subtle pt-3 pb-1 px-2">
       <div className="flex items-center justify-between mb-2 px-1">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle flex items-center gap-1">
-          <svg className="w-3 h-3 text-yellow-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg className="w-3 h-3 text-xp" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
           Daily Challenges
@@ -89,7 +89,7 @@ export default function DailyChallenges() {
                 )}
               </div>
               <span className={`flex-1 min-w-0 text-[11px] font-medium leading-tight ${
-                done ? 'text-fg-subtle line-through' : 'text-gray-600 dark:text-gray-300'
+                done ? 'text-fg-subtle line-through' : 'text-fg-control'
               }`}>
                 {poolDef?.label ?? c.id}
                 {done && <span className="sr-only"> (completed)</span>}

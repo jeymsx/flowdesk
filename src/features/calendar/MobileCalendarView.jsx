@@ -185,7 +185,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               <button
                 type="button"
                 onClick={() => { setTitle(''); setDesc(''); setEndDate(''); setColor(EVENT_COLORS[0]); setAddTags([]); }}
-                className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
+                className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
               >
                 Cancel
               </button>
@@ -275,7 +275,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className={`px-4 py-2 rounded-xl border border-line-strong text-gray-600 dark:text-gray-400 text-sm font-medium ${PRESS} ${FOCUS_RING}`}
+                          className={`px-4 py-2 rounded-xl border border-line-strong text-fg-body text-sm font-medium ${PRESS} ${FOCUS_RING}`}
                         >
                           Cancel
                         </button>
@@ -393,12 +393,12 @@ export default function MobileCalendarView() {
               Today
             </button>
           )}
-          <button type="button" onClick={prevMonth} aria-label="Previous month" className={`p-2 rounded-xl hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+          <button type="button" onClick={prevMonth} aria-label="Previous month" className={`p-2 rounded-xl hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button type="button" onClick={nextMonth} aria-label="Next month" className={`p-2 rounded-xl hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+          <button type="button" onClick={nextMonth} aria-label="Next month" className={`p-2 rounded-xl hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>

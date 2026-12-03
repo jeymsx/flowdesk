@@ -199,7 +199,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
               <button
                 type="button"
                 onClick={() => onChange([])}
-                className="text-[10px] text-red-400 hover:text-danger rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="text-[10px] text-danger-subtle hover:text-danger rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 Clear all
               </button>

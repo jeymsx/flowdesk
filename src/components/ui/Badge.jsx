@@ -3,7 +3,7 @@ const TONES = {
   accent: 'bg-accent-500/10 text-accent-fg border border-accent-500/20',
   // bg-accent-500 text-white
   solid: 'bg-accent-500 text-white',
-  // bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400
+  // gray-100|gray-800 chip, gray-500|gray-400 text
   neutral: 'bg-surface-subtle text-fg-muted',
   danger: 'bg-danger-soft text-danger-fg',
   warning: 'bg-warning-soft text-warning-fg',

@@ -1,8 +1,8 @@
 /**
  * Inline error with a retry link, reproducing ErrorBoundary's inline fallback:
  *   wrapper: h-full flex flex-col items-center justify-center gap-2 p-4 text-center
- *   icon:    w-5 h-5 text-gray-300 dark:text-gray-600 (warning triangle)
- *   message: text-xs text-gray-400 dark:text-gray-500
+ *   icon:    w-5 h-5 text-fg-faint (warning triangle)
+ *   message: text-xs text-fg-subtle
  *   retry:   text-xs text-accent-500 hover:text-accent-400 font-medium
  *
  * Announced to screen readers (role="alert"). Omit onRetry to hide the button.

@@ -66,7 +66,7 @@ const ACCORDION_EASE = [0.23, 1, 0.32, 1];
 function AccordionItem({ question, answer, isOpen, onToggle }) {
   const panelId = useId();
   return (
-    <div className="border-b border-gray-200/60 dark:border-gray-800/60 last:border-0">
+    <div className="border-b border-line/60 last:border-0">
       <button
         type="button"
         onClick={onToggle}
@@ -100,7 +100,7 @@ function AccordionItem({ question, answer, isOpen, onToggle }) {
             transition={{ duration: 0.2, ease: ACCORDION_EASE }}
             className="overflow-hidden"
           >
-            <div className="pb-6 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+            <div className="pb-6 text-sm leading-relaxed text-fg-body">
               {answer}
             </div>
           </motion.div>

@@ -204,7 +204,7 @@ export default function StreakWidget() {
                   title={hint}
                   className={`w-5 h-5 rounded-full flex items-center justify-center ${
                     reached
-                      ? 'bg-yellow-400 shadow-sm shadow-yellow-400/40'
+                      ? 'bg-streak-milestone shadow-sm shadow-streak-milestone/40'
                       : 'bg-surface border-2 border-dashed border-line-heavy'
                   }`}
                 >
@@ -213,7 +213,7 @@ export default function StreakWidget() {
                   </span>
                   <span className="sr-only">{`-day milestone: ${hint}`}</span>
                 </div>
-                <span aria-hidden="true" className={`text-[8px] ${reached ? 'text-yellow-500' : 'text-fg-dim'}`}>
+                <span aria-hidden="true" className={`text-[8px] ${reached ? 'text-streak-milestone-fg' : 'text-fg-dim'}`}>
                   {reached ? '🏅' : 'd'}
                 </span>
               </div>
@@ -235,7 +235,7 @@ export default function StreakWidget() {
         </div>
         {(() => {
           const next = STREAK_MILESTONES.find((m) => m.days > streak);
-          if (!next) return <p className="text-[10px] text-yellow-500 font-semibold text-center mt-1.5">All milestones unlocked! <span aria-hidden="true">🏆</span></p>;
+          if (!next) return <p className="text-[10px] text-streak-milestone-fg font-semibold text-center mt-1.5">All milestones unlocked! <span aria-hidden="true">🏆</span></p>;
           return (
             <p className="text-[10px] text-accent-fg font-semibold text-center mt-1.5">
               {next.days - streak} more day{next.days - streak !== 1 ? 's' : ''} to {next.days}-day badge <span aria-hidden="true">🏅</span>
@@ -246,11 +246,11 @@ export default function StreakWidget() {
 
       {/* At-risk warning */}
       {streak > 0 && todayCompleted === 0 && (
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-500/10 shrink-0">
-          <svg className="w-3.5 h-3.5 text-orange-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-streak-risk-soft dark:bg-streak-risk-soft/10 shrink-0">
+          <svg className="w-3.5 h-3.5 text-streak-risk shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
-          <span className="text-[10px] font-semibold text-orange-600 dark:text-orange-400">
+          <span className="text-[10px] font-semibold text-streak-risk-fg">
             Streak at risk — complete a task to keep it!
           </span>
         </div>
@@ -291,7 +291,7 @@ export default function StreakWidget() {
                   done
                     ? 'bg-accent-500/15'
                     : hasTasks
-                    ? 'bg-red-500/8 dark:bg-red-500/10'
+                    ? 'bg-streak-miss/8 dark:bg-streak-miss/10'
                     : 'bg-surface-hover-soft'
                 }`}
               >
@@ -302,8 +302,8 @@ export default function StreakWidget() {
                   done
                     ? 'text-accent-500'
                     : hasTasks
-                    ? 'text-red-400'
-                    : 'text-gray-300 dark:text-gray-700'
+                    ? 'text-streak-miss-fg'
+                    : 'text-streak-idle-fg'
                 }`}>
                   {done ? '✔' : hasTasks ? '✖' : '·'}
                 </span>
@@ -323,7 +323,7 @@ export default function StreakWidget() {
           aria-controls={STATS_PANEL_ID}
           className="w-full flex items-center justify-between group rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         >
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle group-hover:text-fg-control transition-colors">
             Stats
           </p>
           <svg
@@ -341,15 +341,15 @@ export default function StreakWidget() {
           style={{ maxHeight: statsOpen ? '120px' : '0px' }}
         >
           <div className="grid grid-cols-3 gap-2 pt-2">
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-lg p-2 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-lg p-2 text-center">
               <p className="text-lg font-extrabold text-fg tabular-nums leading-none">{bestStreak}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium leading-tight">Best<br/>Streak</p>
             </div>
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-lg p-2 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-lg p-2 text-center">
               <p className="text-lg font-extrabold text-fg tabular-nums leading-none">{totalLast7}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium leading-tight">Last<br/>7 Days</p>
             </div>
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-lg p-2 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-lg p-2 text-center">
               <p className="text-lg font-extrabold text-fg tabular-nums leading-none">{avgPerDay}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium leading-tight">Avg<br/>/ Day</p>
             </div>

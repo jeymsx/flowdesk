@@ -369,7 +369,7 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="Sidebar"
-      className={`fixed top-0 left-0 h-full z-30 flex flex-col border-r transition-[width] duration-200 ease-out bg-gradient-to-b from-surface to-gray-50/70 dark:to-gray-900 border-gray-200/80 dark:border-gray-800 ${
+      className={`fixed top-0 left-0 h-full z-30 flex flex-col border-r transition-[width] duration-200 ease-out bg-gradient-to-b from-surface to-surface-well/70 dark:to-surface-well border-line/80 dark:border-line ${
         sidebarOpen ? 'w-60' : 'w-16'
       }`}
     >
@@ -414,9 +414,9 @@ export default function Sidebar() {
                 />
               </button>
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-50 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity duration-150">
-                <div className="bg-gray-900 dark:bg-gray-700 text-white text-[11px] font-medium rounded-lg px-2.5 py-1.5 whitespace-nowrap shadow-lg">
+                <div className="bg-tooltip text-white text-[11px] font-medium rounded-lg px-2.5 py-1.5 whitespace-nowrap shadow-lg">
                   {layoutLocked ? 'Unlock widgets' : 'Lock widgets in place'}
-                  <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-gray-900 dark:bg-gray-700 rotate-45" />
+                  <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-tooltip rotate-45" />
                 </div>
               </div>
             </div>
@@ -526,7 +526,7 @@ export default function Sidebar() {
                     {quickLoading ? '…' : '+ Add'}
                   </Button>
                   <button type="button" onClick={closeQuickAdd}
-                    className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS}`}
+                    className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS}`}
                   >
                     Cancel
                   </button>
@@ -584,7 +584,7 @@ export default function Sidebar() {
                     title={!sidebarOpen ? (demoLocked ? `${widget.label} (sign up to unlock)` : `${widget.label} (${visible ? 'visible' : 'hidden'})`) : undefined}
                     className={`group w-full flex items-center gap-2 px-2.5 py-1 rounded-md transition-colors text-xs font-medium hover:bg-surface-muted ${FOCUS} ${
                       demoLocked ? 'text-fg-dim opacity-60'
-                        : visible ? 'text-gray-700 dark:text-gray-200 hover:text-fg'
+                        : visible ? 'text-fg-label hover:text-fg dark:hover:text-fg-label'
                         : 'text-fg-subtle hover:text-fg-secondary'
                     }`}
                   >
@@ -655,7 +655,7 @@ export default function Sidebar() {
                           aria-label="Layout name"
                           onBlur={() => { if (editingName.trim()) renameSavedLayout(sl.id, editingName.trim()); setEditingId(null); }}
                           onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
-                          className="flex-1 text-xs px-1.5 py-0.5 rounded border border-accent-400 bg-white dark:bg-gray-800 text-fg outline-none min-w-0"
+                          className="flex-1 text-xs px-1.5 py-0.5 rounded border border-accent-400 bg-surface-raised text-fg outline-none min-w-0"
                         />
                       </form>
                     ) : (
@@ -692,7 +692,7 @@ export default function Sidebar() {
                         onBlur={() => { if (!savingName.trim()) setShowSaveInput(false); }}
                         onKeyDown={(e) => { if (e.key === 'Escape') { setShowSaveInput(false); setSavingName(''); } }}
                         placeholder="Layout name…"
-                        className="flex-1 text-xs px-1.5 py-0.5 rounded border border-line-heavy bg-white dark:bg-gray-800 text-fg placeholder-fg-placeholder outline-none focus:border-accent-400 min-w-0"
+                        className="flex-1 text-xs px-1.5 py-0.5 rounded border border-line-heavy bg-surface-raised text-fg placeholder-fg-placeholder outline-none focus:border-accent-400 min-w-0"
                       />
                       <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-white disabled:opacity-40 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
                     </form>
@@ -733,7 +733,7 @@ export default function Sidebar() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               ) : (
-                <svg className="w-4 h-4 text-yellow-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-4 h-4 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
               )}
@@ -746,21 +746,21 @@ export default function Sidebar() {
             </button>
 
             <Collapsible id={ids.progress} open={sidebarOpen && (isDemo || progressOpen)}>
-              <div className="relative pt-2 pb-2 px-1 rounded-xl bg-gray-50/70 dark:bg-gray-800/30 mt-0.5">
+              <div className="relative pt-2 pb-2 px-1 rounded-xl bg-surface-muted/70 dark:bg-surface-muted/30 mt-0.5">
                 {/* Demo placeholder content */}
                 <div className={`space-y-3 ${isDemo ? 'select-none pointer-events-none' : ''}`} aria-hidden={isDemo || undefined}>
                   <div className="w-full px-1">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <svg className="w-3 h-3 text-yellow-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-3 h-3 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                         </svg>
-                        <span className="text-[10px] font-bold text-gray-700 dark:text-gray-200 shrink-0">Level {isDemo ? 3 : level}</span>
+                        <span className="text-[10px] font-bold text-fg-label shrink-0">Level {isDemo ? 3 : level}</span>
                         <span className="text-[9px] text-fg-subtle truncate min-w-0">{isDemo ? getLevelTitle(3) : levelTitle}</span>
                       </div>
                       <span className="text-[10px] font-semibold text-accent-500 tabular-nums shrink-0">{(isDemo ? 240 : xp).toLocaleString()} XP</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-800/80">
+                    <div className="h-1.5 rounded-full bg-surface-subtle dark:bg-surface-subtle/80">
                       <div className="h-full rounded-full bg-gradient-to-r from-accent-400 to-accent-500 transition-[width] duration-200 ease-out"
                         style={{ width: isDemo ? '40%' : `${(xpInLevel / xpToNext) * 100}%`, boxShadow: `0 0 6px ${ACCENT_GLOW.strong}` }} />
                     </div>
@@ -774,7 +774,7 @@ export default function Sidebar() {
                             <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                             <span className="text-xs">Streak</span>
                           </div>
-                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200 tabular-nums">{isDemo ? '5 days' : `${streak} day${streak !== 1 ? 's' : ''}`}</span>
+                          <span className="text-xs font-semibold text-fg-label tabular-nums">{isDemo ? '5 days' : `${streak} day${streak !== 1 ? 's' : ''}`}</span>
                         </div>
                       )}
                       {(isDemo || todayTotal > 0) && (
@@ -783,7 +783,7 @@ export default function Sidebar() {
                             <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                             <span className="text-xs">Tasks done</span>
                           </div>
-                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200 tabular-nums">{isDemo ? '3/5' : `${todayDone}/${todayTotal}`}</span>
+                          <span className="text-xs font-semibold text-fg-label tabular-nums">{isDemo ? '3/5' : `${todayDone}/${todayTotal}`}</span>
                         </div>
                       )}
                     </div>
@@ -812,7 +812,7 @@ export default function Sidebar() {
                 {isDemo && (
                   <button
                     type="button"
-                    className={`absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-gray-950/30 dark:bg-gray-950/50 backdrop-blur-[1px] ${FOCUS}`}
+                    className={`absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-overlay/30 dark:bg-overlay/50 backdrop-blur-[1px] ${FOCUS}`}
                     onClick={() => setShowDemoPrompt(true)}
                   >
                     <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center" aria-hidden="true">
@@ -829,7 +829,7 @@ export default function Sidebar() {
                     type="button"
                     onClick={() => setShowLeaderboard(true)}
                     aria-haspopup="dialog"
-                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/60 transition-colors ${FOCUS}`}
+                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-chip dark:hover:bg-surface-chip/60 transition-colors ${FOCUS}`}
                   >
                     <div className="flex items-center gap-1.5 text-fg-muted">
                       <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -1045,7 +1045,7 @@ export default function Sidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="absolute inset-0 bg-gray-950/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-overlay/50 backdrop-blur-sm"
             aria-hidden="true"
           />
           <motion.div
@@ -1065,7 +1065,7 @@ export default function Sidebar() {
                 type="button"
                 onClick={closeProfile}
                 aria-label="Close"
-                className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-gray-600 dark:hover:text-gray-300 ${PRESS} ${FOCUS}`}
+                className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-control ${PRESS} ${FOCUS}`}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1091,7 +1091,7 @@ export default function Sidebar() {
                 <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-3">Progress</p>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <svg className="w-3.5 h-3.5 text-yellow-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                     <span className="text-sm font-semibold text-fg shrink-0">Level {level}</span>
@@ -1154,23 +1154,23 @@ export default function Sidebar() {
                           aria-invalid={usernameStatus === 'taken' || usernameStatus === 'invalid' || undefined}
                           onChange={(e) => setNewUsername(e.target.value)}
                           placeholder="New username…"
-                          className={`w-full px-3 py-2.5 bg-white dark:bg-gray-800 text-fg border rounded-xl text-sm transition-[border-color,box-shadow] duration-150 ease-out focus:outline-none focus:ring-2 ${
-                            usernameStatus === 'available' ? 'border-green-500 ring-green-500/20'
+                          className={`w-full px-3 py-2.5 bg-surface-raised text-fg border rounded-xl text-sm transition-[border-color,box-shadow] duration-150 ease-out focus:outline-none focus:ring-2 ${
+                            usernameStatus === 'available' ? 'border-valid ring-valid/20'
                             : usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'border-danger ring-danger/20'
                             : 'border-line-strong focus:border-accent-500 ring-accent-500/20'
                           }`}
                         />
                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                          {usernameStatus === 'checking' && <div role="status" aria-label="Checking availability" className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />}
-                          {usernameStatus === 'available' && <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>}
+                          {usernameStatus === 'checking' && <div role="status" aria-label="Checking availability" className="w-4 h-4 border-2 border-spinner-track border-t-spinner-head rounded-full animate-spin" />}
+                          {usernameStatus === 'available' && <svg className="w-4 h-4 text-valid" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>}
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <p id={ids.usernameHint} aria-live="polite" className={`text-xs min-w-0 ${usernameStatus === 'available' ? 'text-green-500' : 'text-fg-icon'}`}>
+                        <p id={ids.usernameHint} aria-live="polite" className={`text-xs min-w-0 ${usernameStatus === 'available' ? 'text-valid' : 'text-fg-icon'}`}>
                           {usernameError || (usernameStatus === 'available' ? 'Username available' : 'Letters, numbers, underscores')}
                         </p>
                         <div className="flex gap-2 shrink-0">
-                          <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-icon hover:text-gray-600 dark:hover:text-gray-300 rounded-lg transition-colors ${FOCUS}`}>Cancel</button>
+                          <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-icon hover:text-fg-control rounded-lg transition-colors ${FOCUS}`}>Cancel</button>
                           <button
                             type="submit"
                             disabled={savingUsername || usernameStatus !== 'available'}
@@ -1182,7 +1182,7 @@ export default function Sidebar() {
                       </div>
                     </motion.form>
                   ) : (
-                    <div className="px-3 py-2.5 bg-surface-hover-soft rounded-xl border border-gray-100 dark:border-gray-700/50 flex items-center justify-between gap-2">
+                    <div className="px-3 py-2.5 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50 flex items-center justify-between gap-2">
                       <span className="text-sm font-medium text-fg truncate min-w-0">@{profile?.username || displayName}</span>
                       <svg className="w-3.5 h-3.5 text-fg-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                     </div>
@@ -1191,11 +1191,11 @@ export default function Sidebar() {
 
                 {/* Member since + Tasks */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-surface-hover-soft rounded-xl border border-gray-100 dark:border-gray-700/50">
+                  <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Member Since</span>
                     <span className="text-sm font-medium text-fg-secondary">{memberSince || '—'}</span>
                   </div>
-                  <div className="p-3 bg-surface-hover-soft rounded-xl border border-gray-100 dark:border-gray-700/50">
+                  <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Tasks Today</span>
                     <span className="text-sm font-medium text-fg-secondary tabular-nums">{todayDone} / {todayTotal}</span>
                   </div>
@@ -1249,7 +1249,7 @@ export default function Sidebar() {
                             </span>
                             <ul className="space-y-1.5 pl-0.5">
                               {section.items.map((item, i) => (
-                                <li key={i} className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                <li key={i} className="flex items-start gap-2 text-xs text-fg-body">
                                   <svg className="w-3 h-3 mt-0.5 shrink-0 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                   </svg>
@@ -1339,7 +1339,7 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={() => { setSignOutConfirm(false); signOut(); navigate('/'); }}
-                className={`flex-1 py-2 rounded-xl bg-gray-900 dark:bg-white hover:bg-gray-700 dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold ${PRESS} ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
+                className={`flex-1 py-2 rounded-xl bg-inverse hover:bg-inverse-hover text-on-inverse text-sm font-semibold ${PRESS} ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
               >
                 Sign out
               </button>

@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useMusicStore, musicIframeRef } from '../../store/musicStore';
 import { useUIStore } from '../../store/uiStore';
 import { STATIONS } from './stations';
+import { MINI_PLAYER } from '../../components/ui/colors';
 
 function buildSrc(media, autoplay) {
   if (media.provider === 'spotify') {
@@ -61,7 +62,7 @@ const MINI_BAR = 44;
 const MINI_H = MINI_VH + MINI_BAR;
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // ease-out
 const DUR = '0.25s';
-const MINI_SHADOW = '0 32px 64px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)';
+const MINI_SHADOW = MINI_PLAYER.shadow;
 
 // The mini player chrome is always dark (it floats over any theme), so these
 // colors are intentionally theme-independent.
@@ -228,7 +229,7 @@ export default function MusicPlayer() {
       </div>
 
       <div
-        className="bg-gray-950/[0.97] border-t border-white/[0.06]"
+        className="bg-player/[0.97] border-t border-white/[0.06]"
         style={{
           height: barH,
           overflow: 'hidden',
@@ -251,7 +252,7 @@ export default function MusicPlayer() {
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: '0.01em',
-            color: 'rgba(255,255,255,0.9)',
+            color: MINI_PLAYER.title,
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',

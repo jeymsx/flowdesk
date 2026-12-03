@@ -165,7 +165,7 @@ export default function Dashboard() {
                 {locked && (
                   <button
                     type="button"
-                    className="absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 bg-gray-950/40 dark:bg-gray-950/60 backdrop-blur-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                    className="absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-2 bg-overlay/40 dark:bg-overlay/60 backdrop-blur-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                     onClick={() => setShowDemoPrompt(true)}
                   >
                     <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center" aria-hidden="true">

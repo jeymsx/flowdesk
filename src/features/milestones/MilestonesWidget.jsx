@@ -95,7 +95,7 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
   }, [menuOpen]);
 
   const dayDisplay = isPast ? 'Passed' : daysLeft === 0 ? 'Today' : String(daysLeft);
-  const dayColor = isPast ? 'text-fg-subtle' : daysLeft === 0 ? 'text-accent-500' : daysLeft <= 7 ? 'text-orange-500' : 'text-fg';
+  const dayColor = isPast ? 'text-fg-subtle' : daysLeft === 0 ? 'text-accent-500' : daysLeft <= 7 ? 'text-deadline-soon' : 'text-fg';
   // Far-future dates give 5+ digit counts; shrink those so they fit narrow cards.
   const daySize = dayDisplay.length > 4 ? 'text-3xl' : 'text-5xl';
 
@@ -109,7 +109,7 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
     }`}>
       {/* Top row: title + menu */}
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-bold text-gray-700 dark:text-gray-200 truncate">
+        <span className="text-[11px] font-bold text-fg-label truncate">
           {m.title}
         </span>
         <div ref={menuRef} className="relative shrink-0">
@@ -187,9 +187,9 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
   );
 }
 
-// bg-white dark:bg-gray-800 has no token (surface is white / gray-900), so it stays raw.
+// surface-raised = white / gray-800 (surface is white / gray-900).
 const EDIT_FIELD =
-  'w-full px-3 py-2 bg-white dark:bg-gray-800 border border-line-strong rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500';
+  'w-full px-3 py-2 bg-surface-raised border border-line-strong rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500';
 
 function EditCard({ m, onSave, onCancel, saving, error }) {
   const [title, setTitle] = useState(m.title);

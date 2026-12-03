@@ -18,8 +18,8 @@ function getStrength(pw) {
 }
 
 const STRENGTH_LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-const STRENGTH_COLOR = ['', 'bg-danger', 'bg-orange-400', 'bg-yellow-400', 'bg-accent-500'];
-const STRENGTH_TEXT  = ['', 'text-danger', 'text-orange-400', 'text-yellow-500', 'text-accent-500'];
+const STRENGTH_COLOR = ['', 'bg-danger', 'bg-strength-fair', 'bg-strength-good', 'bg-accent-500'];
+const STRENGTH_TEXT  = ['', 'text-danger', 'text-strength-fair', 'text-strength-good-fg', 'text-accent-500'];
 
 export default function Signup() {
   const [email, setEmail] = useState('');
@@ -164,7 +164,7 @@ export default function Signup() {
               required
               inputClassName={`w-full px-3 py-2.5 pr-10 bg-surface border rounded-lg text-fg placeholder-fg-subtle focus:outline-none focus:ring-2 focus:border-transparent transition-shadow ${
                 passwordsMismatch
-                  ? 'border-red-400 focus:ring-red-400'
+                  ? 'border-danger-subtle focus:ring-danger-subtle'
                   : passwordsMatch
                     ? 'border-accent-400 focus:ring-accent-500'
                     : 'border-line-heavy focus:ring-accent-500'

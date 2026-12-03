@@ -6,7 +6,7 @@ import { useUIStore } from '../store/uiStore';
 import { checkIsAdmin, getAdminUserStats, getAdminFeedbackStats } from '../services/admin';
 import { deleteFeedback } from '../services/feedback';
 import { getLevelTitle, computeLevel } from '../store/gamificationStore';
-import { Spinner, ErrorState, CHART } from './ui';
+import { Spinner, ErrorState, CHART, LEVEL_TIER_CLASSES, STREAK_MILESTONE_CLASSES, RANK_AVATAR_CLASSES } from './ui';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
@@ -17,10 +17,10 @@ const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 // Tier color for level badge
 function getLevelTier(level) {
-  if (level <= 2) return 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400';
-  if (level <= 4) return 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400';
-  if (level <= 6) return 'bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400';
-  return 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400';
+  if (level <= 2) return LEVEL_TIER_CLASSES[0];
+  if (level <= 4) return LEVEL_TIER_CLASSES[1];
+  if (level <= 6) return LEVEL_TIER_CLASSES[2];
+  return LEVEL_TIER_CLASSES[3];
 }
 
 function timeAgo(dateStr) {
@@ -173,7 +173,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => navigate('/app')}
-            className={`px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-medium rounded-xl hover:opacity-80 transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-app`}
+            className={`px-5 py-2.5 bg-inverse text-on-inverse text-sm font-medium rounded-xl hover:opacity-80 transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-app`}
           >
             Back to app
           </button>
@@ -227,7 +227,7 @@ export default function AdminPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit mb-8" role="tablist" aria-label="Admin sections">
+        <div className="flex gap-1 p-1 bg-surface-subtle dark:bg-surface-subtle/60 rounded-xl w-fit mb-8" role="tablist" aria-label="Admin sections">
           {TABS.map((tab) => (
             <button
               key={tab}
@@ -237,8 +237,8 @@ export default function AdminPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-5 py-2 rounded-lg text-sm font-medium capitalize transition-[background-color,color,box-shadow] duration-150 ease-out ${FOCUS} ${
                 activeTab === tab
-                  ? 'bg-white dark:bg-gray-700 text-fg shadow-sm'
-                  : 'text-fg-muted hover:text-gray-700 dark:hover:text-gray-200'
+                  ? 'bg-surface-selected text-fg shadow-sm'
+                  : 'text-fg-muted hover:text-fg-label'
               }`}
             >
               {tab}
@@ -299,9 +299,9 @@ export default function AdminPage() {
                     <p className="text-xs font-semibold text-fg-muted mb-4">Streak milestones claimed</p>
                     <div className="grid grid-cols-3 gap-4">
                       {[
-                        { days: 7,   label: '7-day streak',   color: 'text-green-500',  bg: 'bg-green-50 dark:bg-green-500/10',  border: 'border-green-100 dark:border-green-500/20'  },
-                        { days: 30,  label: '30-day streak',  color: 'text-blue-500',   bg: 'bg-blue-50 dark:bg-blue-500/10',    border: 'border-blue-100 dark:border-blue-500/20'    },
-                        { days: 100, label: '100-day streak', color: 'text-amber-500',  bg: 'bg-amber-50 dark:bg-amber-500/10',  border: 'border-amber-100 dark:border-amber-500/20'  },
+                        { days: 7,   label: '7-day streak',   ...STREAK_MILESTONE_CLASSES[7] },
+                        { days: 30,  label: '30-day streak',  ...STREAK_MILESTONE_CLASSES[30] },
+                        { days: 100, label: '100-day streak', ...STREAK_MILESTONE_CLASSES[100] },
                       ].map(({ days, label, color, bg, border }) => (
                         <div key={days} className={`flex items-center gap-3 p-3.5 rounded-xl ${bg} border ${border}`}>
                           <svg className={`w-4 h-4 shrink-0 ${color}`} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -324,7 +324,7 @@ export default function AdminPage() {
                     <div className="h-56">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={levelChartData} barSize={24} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-gray-100 dark:text-gray-800" vertical={false} />
+                          <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-line-subtle" vertical={false} />
                           <XAxis dataKey="level" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
                           <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} />
                           <Tooltip content={<CustomTooltip />} cursor={{ fill: CHART.cursor }} />
@@ -381,7 +381,7 @@ export default function AdminPage() {
                             <stop offset="95%" stopColor={CHART.accent} stopOpacity={0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-gray-100 dark:text-gray-800" vertical={false} />
+                        <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-line-subtle" vertical={false} />
                         <XAxis dataKey="label" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
                         <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} width={24} />
                         <Tooltip content={<CustomTooltip />} />
@@ -399,7 +399,7 @@ export default function AdminPage() {
                 {/* Top users leaderboard */}
                 <div className="bg-surface rounded-2xl border border-line overflow-hidden">
                   <div className="px-6 py-4 border-b border-line-subtle flex items-center gap-2">
-                    <svg className="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-4 h-4 text-trophy" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                     <p className="text-sm font-semibold text-fg">Leaderboard — Top 10</p>
@@ -414,9 +414,9 @@ export default function AdminPage() {
                           <th scope="col" className="text-right py-3 px-6 text-xs font-semibold text-fg-subtle">XP</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
+                      <tbody className="divide-y divide-line-faint dark:divide-line-faint/50">
                         {userStats.topUsers.map((u, i) => (
-                          <tr key={u.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/30 transition-colors">
+                          <tr key={u.id} className="hover:bg-surface-muted/60 dark:hover:bg-surface-muted/30 transition-colors">
                             <td className="py-3.5 px-6">
                               {i < 3 ? (
                                 <>
@@ -430,9 +430,7 @@ export default function AdminPage() {
                             <td className="py-3.5 px-6">
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <div aria-hidden="true" className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                                  i === 0 ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                  : i === 1 ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300'
-                                  : i === 2 ? 'bg-orange-100 dark:bg-orange-500/15 text-orange-500 dark:text-orange-400'
+                                  i < 3 ? RANK_AVATAR_CLASSES[i]
                                   : 'bg-accent-500/10 text-accent-600 dark:text-accent-400'
                                 }`}>
                                   {u.username.charAt(0).toUpperCase()}
@@ -465,7 +463,7 @@ export default function AdminPage() {
                       // Same curve as the rest of the app (gamificationStore).
                       const { level, xpInLevel, xpToNext } = computeLevel(u.xp);
                       return (
-                        <div key={u.id} className="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-line-subtle">
+                        <div key={u.id} className="p-4 bg-surface-muted dark:bg-surface-muted/40 rounded-xl border border-line-subtle">
                           <div className="flex items-center justify-between mb-3">
                             <p className="text-sm font-medium text-fg truncate min-w-0" title={u.username || undefined}>@{u.username || 'guest'}</p>
                             <span className="text-xs text-fg-subtle shrink-0 ml-2">{timeAgo(u.updated_at)}</span>
@@ -492,7 +490,7 @@ export default function AdminPage() {
             {activeTab === 'feedback' && feedbackStats && (
               <div className="space-y-5">
                 {/* Filter tabs */}
-                <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl w-fit" role="group" aria-label="Filter feedback">
+                <div className="flex gap-1 p-1 bg-surface-subtle dark:bg-surface-subtle/60 rounded-xl w-fit" role="group" aria-label="Filter feedback">
                   {[
                     { key: 'all',        label: `All`,        count: feedbackStats.entries.length },
                     { key: 'bug',        label: `Bugs`,       count: feedbackStats.bugCount },
@@ -505,8 +503,8 @@ export default function AdminPage() {
                       onClick={() => setFeedbackFilter(key)}
                       className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition-[background-color,color,box-shadow] duration-150 ease-out ${FOCUS} ${
                         feedbackFilter === key
-                          ? 'bg-white dark:bg-gray-700 text-fg shadow-sm'
-                          : 'text-fg-muted hover:text-gray-700 dark:hover:text-gray-200'
+                          ? 'bg-surface-selected text-fg shadow-sm'
+                          : 'text-fg-muted hover:text-fg-label'
                       }`}
                     >
                       {label}
@@ -539,7 +537,7 @@ export default function AdminPage() {
                           <div className="flex items-center gap-3 flex-wrap min-w-0">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                               entry.type === 'bug'
-                                ? 'bg-danger-soft text-red-600 dark:text-red-400'
+                                ? 'bg-danger-soft text-danger-fg-strong'
                                 : 'bg-accent-500/10 text-accent-fg'
                             }`}>
                               {entry.type === 'bug'
@@ -563,7 +561,7 @@ export default function AdminPage() {
                             </svg>
                           </button>
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed break-words [overflow-wrap:anywhere]">"{entry.message}"</p>
+                        <p className="text-sm text-fg-body leading-relaxed break-words [overflow-wrap:anywhere]">"{entry.message}"</p>
                       </motion.div>
                     ))}
                   </div>
@@ -587,7 +585,7 @@ export default function AdminPage() {
             <span aria-hidden="true">•</span>
             <Link to="/privacy" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Privacy</Link>
           </nav>
-          <p className="mt-6 text-[10px] font-medium text-gray-300 dark:text-gray-700 uppercase tracking-[0.2em]">
+          <p className="mt-6 text-[10px] font-medium text-fg-ghost uppercase tracking-[0.2em]">
             © 2026 FlowDesk · Built for focus
           </p>
         </footer>

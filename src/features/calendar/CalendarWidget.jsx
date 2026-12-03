@@ -256,7 +256,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               <button
                 type="button"
                 onClick={onClose}
-                className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
+                className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
               >
                 Cancel
               </button>
@@ -291,7 +291,7 @@ function CalendarGrid({ weeks, events, onDayClick }) {
                 aria-current={tod ? 'date' : undefined}
                 onClick={(e) => { e.stopPropagation(); if (current) onDayClick(date, e.currentTarget); }}
                 className={`flex flex-col items-center justify-center cursor-pointer rounded-lg transition-colors gap-0.5 ${FOCUS_RING} ${
-                  current ? 'hover:bg-gray-50 dark:hover:bg-gray-800/60' : 'opacity-20 pointer-events-none'
+                  current ? 'hover:bg-surface-muted dark:hover:bg-surface-muted/60' : 'opacity-20 pointer-events-none'
                 }`}
               >
                 <span className={`text-sm font-medium flex items-center justify-center rounded-full w-8 h-8 ${
@@ -496,10 +496,10 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                   Today
                 </button>
               )}
-              <button type="button" onClick={onPrev} aria-label="Previous month" className={`p-1.5 rounded-lg hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+              <button type="button" onClick={onPrev} aria-label="Previous month" className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
               </button>
-              <button type="button" onClick={onNext} aria-label="Next month" className={`p-1.5 rounded-lg hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+              <button type="button" onClick={onNext} aria-label="Next month" className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
               </button>
               <IconButton label="Close" title="Close (Esc)" onClick={onClose} className="ml-1">
@@ -742,7 +742,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                         <button
                           type="button"
                           onClick={cancelEdit}
-                          className={`px-3 py-1.5 bg-surface-subtle text-gray-600 dark:text-gray-400 text-xs font-medium rounded-lg hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
+                          className={`px-3 py-1.5 bg-surface-subtle text-fg-body text-xs font-medium rounded-lg hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
                         >
                           Cancel
                         </button>
@@ -897,7 +897,7 @@ export default function CalendarWidget() {
             Calendar
           </h3>
           <div className="flex items-center gap-0.5">
-            <span className="text-xs font-medium text-gray-600 dark:text-gray-400 mr-1">{monthLabel}</span>
+            <span className="text-xs font-medium text-fg-body mr-1">{monthLabel}</span>
             {!isCurrentMonth && (
               <button
                 type="button"
@@ -907,10 +907,10 @@ export default function CalendarWidget() {
                 Today
               </button>
             )}
-            <button type="button" onClick={prevMonth} aria-label="Previous month" className={`p-1 rounded hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+            <button type="button" onClick={prevMonth} aria-label="Previous month" className={`p-1 rounded hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <button type="button" onClick={nextMonth} aria-label="Next month" className={`p-1 rounded hover:bg-surface-subtle text-gray-500 ${PRESS} ${FOCUS_RING}`}>
+            <button type="button" onClick={nextMonth} aria-label="Next month" className={`p-1 rounded hover:bg-surface-subtle text-fg-neutral ${PRESS} ${FOCUS_RING}`}>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             </button>
             <button

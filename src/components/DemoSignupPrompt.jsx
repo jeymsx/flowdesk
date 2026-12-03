@@ -59,7 +59,7 @@ export default function DemoSignupPrompt({ onClose }) {
           <button
             type="button"
             onClick={() => go('/login')}
-            className={`w-full py-2.5 border border-line-strong hover:bg-surface-muted text-gray-600 dark:text-gray-300 text-sm font-medium rounded-lg ${PRESS}`}
+            className={`w-full py-2.5 border border-line-strong hover:bg-surface-muted text-fg-control text-sm font-medium rounded-lg ${PRESS}`}
           >
             Sign in
           </button>

@@ -71,7 +71,7 @@ function groupByDate(items) {
 
 function StarIcon({ filled, size = 'w-3.5 h-3.5' }) {
   return filled ? (
-    <svg className={`${size} text-yellow-400`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg className={`${size} text-favorite`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </svg>
   ) : (
@@ -107,7 +107,7 @@ function BookmarkRow({ b, isEditing, onStartEdit, onDelete, onToggleFavorite }) 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className={`text-xs font-medium text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 truncate rounded transition-colors ${FOCUS_RING}`}>
+            className={`text-xs font-medium text-fg-heading hover:text-accent-500 dark:hover:text-accent-400 truncate rounded transition-colors ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
           {b.favorite && <StarIcon filled size="w-3 h-3" />}
@@ -134,7 +134,7 @@ function RowActions({ b, onStartEdit, onDelete, onToggleFavorite }) {
   return (
     <>
         <button type="button" onClick={() => onToggleFavorite(b.id, b.favorite)}
-          className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${b.favorite ? 'text-yellow-400' : 'text-fg-faint hover:text-yellow-400'}`}
+          className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${b.favorite ? 'text-favorite' : 'text-fg-faint hover:text-favorite'}`}
           title={b.favorite ? 'Unstar' : 'Star'}
           aria-label={b.favorite ? 'Unstar bookmark' : 'Star bookmark'}
           aria-pressed={!!b.favorite}>
@@ -156,12 +156,12 @@ function RowActions({ b, onStartEdit, onDelete, onToggleFavorite }) {
 
 function BookmarkCard({ b, isEditing, onStartEdit, onDelete, onToggleFavorite }) {
   return (
-    <div className={`group flex flex-col gap-2 p-3 rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out ${isEditing ? 'border-accent-500/40 bg-accent-500/5' : 'bg-white dark:bg-gray-800/60 border-gray-100 dark:border-gray-700/60 hover:border-accent-500/40 hover:shadow-sm'}`}>
+    <div className={`group flex flex-col gap-2 p-3 rounded-xl border transition-[border-color,background-color,box-shadow] duration-150 ease-out ${isEditing ? 'border-accent-500/40 bg-accent-500/5' : 'bg-surface-raised dark:bg-surface-raised/60 border-line-soft dark:border-line-soft/60 hover:border-accent-500/40 hover:shadow-sm'}`}>
       <div className="flex items-start gap-2 min-w-0">
         <Favicon url={b.url} size={18} />
         <div className="flex-1 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className={`text-xs font-semibold text-gray-800 dark:text-gray-100 hover:text-accent-500 dark:hover:text-accent-400 line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
+            className={`text-xs font-semibold text-fg-heading hover:text-accent-500 dark:hover:text-accent-400 line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
           <p className="text-[10px] text-fg-icon truncate mt-0.5">{getDomain(b.url)}</p>
@@ -378,14 +378,14 @@ export default function BookmarksWidget() {
         </h3>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setView('list')}
-            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-500' : 'text-fg-icon hover:text-gray-600 dark:hover:text-gray-300'}`}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-500' : 'text-fg-icon hover:text-fg-control'}`}
             title="List view" aria-label="List view" aria-pressed={view === 'list'}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
           </button>
           <button type="button" onClick={() => setView('card')}
-            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'card' ? 'text-accent-500' : 'text-fg-icon hover:text-gray-600 dark:hover:text-gray-300'}`}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'card' ? 'text-accent-500' : 'text-fg-icon hover:text-fg-control'}`}
             title="Card view" aria-label="Card view" aria-pressed={view === 'card'}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -574,7 +574,7 @@ export default function BookmarksWidget() {
             {/* Starred section */}
             {favorites.length > 0 && (
               <>
-                <p className="px-2.5 pt-1.5 pb-1 text-[9px] font-bold text-yellow-500 uppercase tracking-widest flex items-center gap-1">
+                <p className="px-2.5 pt-1.5 pb-1 text-[9px] font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1">
                   <StarIcon filled size="w-3 h-3" /> Starred
                 </p>
                 {favorites.map((b) => <BookmarkRow key={b.id} {...rowProps(b)} />)}
@@ -594,7 +594,7 @@ export default function BookmarksWidget() {
           <div className="p-2 space-y-2">
             {favorites.length > 0 && (
               <div>
-                <p className="pb-1 pt-0.5 text-[9px] font-bold text-yellow-500 uppercase tracking-widest flex items-center gap-1 px-1">
+                <p className="pb-1 pt-0.5 text-[9px] font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1 px-1">
                   <StarIcon filled size="w-3 h-3" /> Starred
                 </p>
                 <div className="grid grid-cols-2 gap-2">

@@ -72,7 +72,7 @@ export default function BottomSheet({ open, onClose, title, children, maxHeight 
       >
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-1 shrink-0" aria-hidden="true">
-          <div className="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-700" />
+          <div className="w-10 h-1 rounded-full bg-grabber" />
         </div>
         {/* Header */}
         {title && (

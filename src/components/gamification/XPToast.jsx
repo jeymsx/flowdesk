@@ -17,11 +17,11 @@ function Toast({ id, amount, reason }) {
 
   return (
     <div
-      className={`flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-3 py-2 rounded-xl shadow-xl text-sm font-semibold transition-[opacity,transform] duration-200 ease-out ${
+      className={`flex items-center gap-2 bg-inverse text-on-inverse px-3 py-2 rounded-xl shadow-xl text-sm font-semibold transition-[opacity,transform] duration-200 ease-out ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
       }`}
     >
-      <span className="text-yellow-400 text-base leading-none" aria-hidden="true">⚡</span>
+      <span className="text-reward text-base leading-none" aria-hidden="true">⚡</span>
       <span className="tabular-nums">+{amount} XP</span>
       {reason && (
         <span className="text-xs font-normal opacity-70">{reason}</span>

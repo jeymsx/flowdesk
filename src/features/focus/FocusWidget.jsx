@@ -99,7 +99,7 @@ function FullscreenTimerOverlay({ onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className={`absolute top-6 right-6 p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:text-white/40 dark:hover:text-white/80 transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
+        className={`absolute top-6 right-6 p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 text-timer-meta hover:text-timer-meta-hover dark:text-timer-meta/40 dark:hover:text-timer-meta-hover/80 transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
         title="Exit fullscreen (ESC)"
         aria-label="Exit fullscreen"
       >
@@ -115,8 +115,8 @@ function FullscreenTimerOverlay({ onClose }) {
         </span>
         {sessions > 0 && (
           <>
-            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-white/20" aria-hidden="true" />
-            <span className="text-sm text-gray-400 dark:text-white/30">{sessions} session{sessions !== 1 ? 's' : ''} today</span>
+            <span className="w-1 h-1 rounded-full bg-timer-dot dark:bg-timer-dot/20" aria-hidden="true" />
+            <span className="text-sm text-timer-meta dark:text-timer-meta/30">{sessions} session{sessions !== 1 ? 's' : ''} today</span>
           </>
         )}
       </div>
@@ -125,13 +125,13 @@ function FullscreenTimerOverlay({ onClose }) {
       <div className="relative w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-96 lg:h-96">
         <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeWidth="5"
-            className="text-gray-200 dark:text-white/15" />
+            className="text-timer-track dark:text-timer-track/15" />
           <circle
             cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={circ * (1 - pct)}
-            className={isBreak ? 'text-emerald-400' : 'text-accent-500'}
+            className={isBreak ? 'text-timer-break' : 'text-accent-500'}
             style={RING_TRANSITION}
           />
         </svg>
@@ -166,7 +166,7 @@ function FullscreenTimerOverlay({ onClose }) {
           onClick={reset}
           title="Reset"
           aria-label="Reset timer"
-          className={`w-12 h-12 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-500 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
+          className={`w-12 h-12 flex items-center justify-center rounded-full bg-surface-chip hover:bg-surface-chip-hover text-fg-chip hover:text-fg transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
         >
           <ResetIcon className="w-5 h-5" />
         </button>
@@ -178,7 +178,7 @@ function FullscreenTimerOverlay({ onClose }) {
           aria-label={running ? 'Pause timer' : 'Start timer'}
           className={`w-20 h-20 flex items-center justify-center rounded-full text-white shadow-2xl transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
             isBreak
-              ? 'bg-success hover:bg-emerald-400 shadow-emerald-500/25'
+              ? 'bg-success hover:bg-timer-break shadow-success/25'
               : 'bg-accent-500 hover:bg-accent-400 shadow-accent-500/25'
           }`}
         >
@@ -190,7 +190,7 @@ function FullscreenTimerOverlay({ onClose }) {
           onClick={skip}
           title={isBreak ? 'Skip break' : 'Skip to break'}
           aria-label={isBreak ? 'Skip break' : 'Skip to break'}
-          className={`w-12 h-12 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-500 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
+          className={`w-12 h-12 flex items-center justify-center rounded-full bg-surface-chip hover:bg-surface-chip-hover text-fg-chip hover:text-fg transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING}`}
         >
           <SkipIcon className="w-5 h-5" />
         </button>
@@ -199,12 +199,12 @@ function FullscreenTimerOverlay({ onClose }) {
       {/* Keyboard hints */}
       <div className="absolute bottom-8 flex items-center gap-3 px-4 py-1.5 rounded-full bg-surface-subtle border border-line-strong">
         <span className="flex items-center gap-1.5">
-          <kbd className="text-[11px] font-bold text-gray-700 dark:text-gray-200 font-mono">Space</kbd>
+          <kbd className="text-[11px] font-bold text-fg-label font-mono">Space</kbd>
           <span className="text-[11px] text-fg-icon">pause / play</span>
         </span>
         <span className="w-px h-3 bg-line-heavy" aria-hidden="true" />
         <span className="flex items-center gap-1.5">
-          <kbd className="text-[11px] font-bold text-gray-700 dark:text-gray-200 font-mono">ESC</kbd>
+          <kbd className="text-[11px] font-bold text-fg-label font-mono">ESC</kbd>
           <span className="text-[11px] text-fg-icon">exit fullscreen</span>
         </span>
       </div>
@@ -425,7 +425,7 @@ export default function FocusWidget() {
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress / 100)}
-              className={isBreak ? 'text-emerald-400' : 'text-accent-500'}
+              className={isBreak ? 'text-timer-break' : 'text-accent-500'}
               style={RING_TRANSITION}
             />
           </svg>
@@ -464,7 +464,7 @@ export default function FocusWidget() {
             onClick={togglePlay}
             aria-label={running ? 'Pause timer' : 'Start timer'}
             className={`w-14 h-14 flex items-center justify-center rounded-full text-white shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
-              isBreak ? 'bg-success hover:bg-success-hover shadow-emerald-500/30' : 'bg-accent-500 hover:bg-accent-600 shadow-accent-500/30'
+              isBreak ? 'bg-success hover:bg-success-hover shadow-success/30' : 'bg-accent-500 hover:bg-accent-600 shadow-accent-500/30'
             }`}
           >
             {running ? <PauseIcon className="w-6 h-6" /> : <PlayIcon className="w-6 h-6" />}

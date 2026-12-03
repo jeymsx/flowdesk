@@ -444,7 +444,7 @@ export default function MusicWidget() {
                 placeholder={isYouTube ? 'Paste a YouTube video or playlist URL…' : 'Paste a Spotify track, album, playlist, or episode link…'}
                 className={`w-full px-3 py-2 bg-surface-muted border rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 transition-colors ${
                   inputHint?.type === 'error'
-                    ? 'border-red-400 focus:ring-red-400/20'
+                    ? 'border-danger-subtle focus:ring-danger-subtle/20'
                     : inputHint?.type === 'ok'
                       ? 'border-accent-400 focus:ring-accent-500/20'
                       : 'border-line-strong focus:ring-accent-500/20'
@@ -553,18 +553,18 @@ export default function MusicWidget() {
 
       <div
         ref={slotRef}
-        className="flex-1 min-h-0 rounded-xl overflow-hidden bg-gray-900 dark:bg-black flex items-center justify-center"
+        className="flex-1 min-h-0 rounded-xl overflow-hidden bg-video flex items-center justify-center"
       >
         {!media && (
           <div className="text-center px-4">
-            <svg className="w-8 h-8 text-gray-600 dark:text-gray-700 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false">
+            <svg className="w-8 h-8 text-video-icon mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
             </svg>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-600">
+            <p className="text-xs font-medium text-video-fg">
               {isYouTube ? 'Select a station or paste a URL to start' : 'Paste a Spotify link to start an embed'}
             </p>
             {!isYouTube && (
-              <p className="text-[10px] mt-1 text-gray-500 dark:text-gray-600">
+              <p className="text-[10px] mt-1 text-video-fg">
                 {SPOTIFY_HELPER_TEXT}
               </p>
             )}
@@ -598,7 +598,7 @@ export default function MusicWidget() {
                 className={`rounded-full transition-[width,background-color] duration-200 ease-out ${FOCUS_RING} ${
                   idx === stationIdx
                     ? 'w-5 h-2 bg-accent-500'
-                    : 'w-2 h-2 bg-line-heavy hover:bg-gray-400 dark:hover:bg-gray-500'
+                    : 'w-2 h-2 bg-line-heavy hover:bg-indicator-hover'
                 }`}
               />
             ))}
@@ -620,9 +620,9 @@ export default function MusicWidget() {
           </button>
         </div>
       ) : (
-        <div className="shrink-0 rounded-xl border border-line bg-gray-50 dark:bg-gray-900/60 px-3 py-2">
+        <div className="shrink-0 rounded-xl border border-line bg-surface-well dark:bg-surface-well/60 px-3 py-2">
           <p className="text-[11px] font-semibold text-fg-secondary">Spotify embed mode</p>
-          <p className="text-[10px] text-gray-500 mt-1">
+          <p className="text-[10px] text-fg-neutral mt-1">
             Sign in to Spotify on the web for the best chance of full playback, but some embeds may still stay preview-limited.
           </p>
         </div>

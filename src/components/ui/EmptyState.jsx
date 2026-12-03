@@ -2,9 +2,9 @@
  * Empty list / panel placeholder, reproducing the widget pattern
  * (Notes, Milestones):
  *   wrapper: flex flex-col items-center justify-center h-full text-center py-6
- *   icon:    w-8 h-8 text-gray-300 dark:text-gray-600 mb-2
- *   title:   text-xs text-gray-400 dark:text-gray-500
- *   hint:    text-[11px] text-gray-300 dark:text-gray-600 mt-0.5
+ *   icon:    w-8 h-8 text-fg-faint mb-2
+ *   title:   text-xs text-fg-subtle
+ *   hint:    text-[11px] text-fg-faint mt-0.5
  *   action:  mt-2 text-xs text-accent-500 hover:text-accent-400 font-medium
  *
  * icon: an <svg> (sized w-8 h-8 automatically) or an emoji string. Always

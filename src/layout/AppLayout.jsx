@@ -84,7 +84,7 @@ export default function AppLayout({ children }) {
       className="max-w-[20rem] p-6"
     >
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0" aria-hidden="true">
+        <div className="w-9 h-9 rounded-xl bg-warning-tile dark:bg-warning-tile/30 flex items-center justify-center shrink-0" aria-hidden="true">
           <svg className="w-5 h-5 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
@@ -108,11 +108,11 @@ export default function AppLayout({ children }) {
   );
 
   const offlineBanner = isOffline && (
-    <div role="status" className="fixed top-0 inset-x-0 z-[9989] flex items-center justify-center gap-2 py-2 px-4 bg-amber-50 dark:bg-gray-900 border-b border-warning-line pointer-events-none">
-      <svg className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+    <div role="status" className="fixed top-0 inset-x-0 z-[9989] flex items-center justify-center gap-2 py-2 px-4 bg-offline-bg border-b border-warning-line pointer-events-none">
+      <svg className="w-3.5 h-3.5 text-warning-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M3 3l18 18M10.584 10.587a2 2 0 002.828 2.83" />
       </svg>
-      <span className="text-xs font-medium text-amber-700 dark:text-amber-400">You're offline — changes won't sync until you reconnect</span>
+      <span className="text-xs font-medium text-warning-fg-strong">You're offline — changes won't sync until you reconnect</span>
     </div>
   );
 
@@ -126,7 +126,7 @@ export default function AppLayout({ children }) {
         {leaveModal}
         {offlineBanner}
         <div
-          className={`${mobileTab === 'calendar' ? 'bg-surface' : 'bg-app'} text-gray-900 dark:text-gray-100 overflow-hidden`}
+          className={`${mobileTab === 'calendar' ? 'bg-surface' : 'bg-app'} text-fg-app overflow-hidden`}
           style={{
             height: '100dvh',
             paddingTop: 'env(safe-area-inset-top)',
@@ -160,7 +160,7 @@ export default function AppLayout({ children }) {
       {showWhatsNew && <WhatsNewModal onClose={dismissWhatsNew} />}
       {leaveModal}
       {offlineBanner}
-      <div className="min-h-screen bg-app text-gray-900 dark:text-gray-100 transition-colors">
+      <div className="min-h-screen bg-app text-fg-app transition-colors">
         <Sidebar />
         <main
           className={`min-h-screen transition-[margin-left] duration-200 ease-out ${

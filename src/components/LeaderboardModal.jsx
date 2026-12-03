@@ -54,7 +54,7 @@ export default function LeaderboardModal({ onClose }) {
 
   return (
     <Modal onClose={onClose} labelledBy={titleId} className="max-w-sm flex flex-col max-h-[80vh]">
-      <div className="h-1.5 w-full bg-gradient-to-r from-yellow-400 via-accent-500 to-yellow-600 shrink-0" aria-hidden="true" />
+      <div className="h-1.5 w-full bg-gradient-to-r from-reward via-accent-500 to-reward-deep shrink-0" aria-hidden="true" />
 
       <div className="p-5 flex flex-col h-full min-h-0">
         <ModalHeader
@@ -113,7 +113,7 @@ export default function LeaderboardModal({ onClose }) {
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors duration-200 ${
                       isMe
                         ? 'bg-accent-500/10 ring-1 ring-accent-500/30'
-                        : 'bg-gray-50/50 dark:bg-gray-800/40 hover:bg-surface-subtle'
+                        : 'bg-surface-muted/50 dark:bg-surface-muted/40 hover:bg-surface-subtle'
                     }`}
                   >
                     <span className="w-6 text-center shrink-0 text-sm">

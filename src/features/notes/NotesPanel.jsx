@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNotesStore } from '../../store/notesStore';
 import { NotesSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';
-import { IconButton, EmptyState, ErrorState } from '../../components/ui';
+import { IconButton, EmptyState, ErrorState, NOTE_TAG_CLASSES } from '../../components/ui';
 
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
@@ -26,15 +26,8 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// Per-tag palette pairs. Data colors with no theme token; kept as raw classes.
-const TAG_COLORS = [
-  'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-  'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400',
-  'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-];
+// Per-tag palette pairs (data colors, see components/ui/colors.js).
+const TAG_COLORS = NOTE_TAG_CLASSES;
 
 function getTagColor(tag) {
   let hash = 0;
@@ -197,7 +190,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
           <span className="text-[10px] text-fg-subtle">
             Created {formatDate(activeNote.created_at)}
           </span>
-          <span className="text-[10px] text-gray-300 dark:text-gray-700" aria-hidden="true">|</span>
+          <span className="text-[10px] text-fg-ghost" aria-hidden="true">|</span>
           <span className="text-[10px] text-fg-subtle">
             Edited {formatRelative(activeNote.updated_at)}
           </span>
@@ -215,7 +208,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               onKeyDown={handleTagKeyDown}
               placeholder={draftTags.length === 0 ? 'Add tags (Enter to confirm)' : ''}
               aria-label="Add tag"
-              className="flex-1 min-w-[80px] bg-transparent text-[11px] text-gray-600 dark:text-gray-400 placeholder-fg-dim focus:outline-none"
+              className="flex-1 min-w-[80px] bg-transparent text-[11px] text-fg-body placeholder-fg-dim focus:outline-none"
             />
           </div>
         </div>
@@ -245,7 +238,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
 
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-icon-notes" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
           Notes
@@ -280,7 +273,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
 
       {notes.length > 0 && (
         <div className="px-3 pb-2 shrink-0">
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-surface-muted border border-gray-100 dark:border-gray-700 focus-within:ring-2 focus-within:ring-accent-500 focus-within:border-transparent transition-[box-shadow,border-color] duration-150 ease-out">
+          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-surface-muted border border-line-soft focus-within:ring-2 focus-within:ring-accent-500 focus-within:border-transparent transition-[box-shadow,border-color] duration-150 ease-out">
             <svg className="w-3.5 h-3.5 text-fg-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
             </svg>
@@ -297,7 +290,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className={`text-fg-icon hover:text-gray-600 dark:hover:text-gray-200 rounded transition-colors ${FOCUS_RING}`}
+                className={`text-fg-icon hover:text-fg-icon-active rounded transition-colors ${FOCUS_RING}`}
               >
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

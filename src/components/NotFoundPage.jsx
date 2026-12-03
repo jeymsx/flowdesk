@@ -14,7 +14,7 @@ const FLOATERS = [
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen bg-app flex flex-col items-center justify-center px-6 text-center transition-colors overflow-hidden">
+    <div className="relative min-h-screen bg-app flex flex-col items-center justify-center px-6 text-center transition-colors overflow-hidden">
 
       {/* Subtle radial glow behind the content */}
       <div

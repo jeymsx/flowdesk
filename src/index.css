@@ -71,6 +71,107 @@
   --info-soft: 239 246 255 / 1;     /* blue-50 */
   --info-line: 219 234 254 / 1;     /* blue-100 */
 
+  /* ── Extended tokens (palette cleanup pass). Plain RGB channels, so keep
+     any opacity modifier in the class (bg-surface-raised/80). ─────────── */
+
+  /* Surfaces */
+  --surface-raised: 255 255 255;      /* white    — inputs/cards on a surface */
+  --surface-selected: 255 255 255;    /* white    — active segment in a tab bar */
+  --surface-chip: 243 244 246;        /* gray-100 — round controls, chip rows */
+  --surface-chip-hover: 229 231 235;  /* gray-200 */
+  --surface-inset: 243 244 246;       /* gray-100 — boxed notes on public pages */
+  --surface-well: 249 250 251;        /* gray-50  — wells, chrome bars, tinted sections */
+  --overlay: 3 7 18;                  /* gray-950 both — lock / backdrop overlays */
+  --inverse: 17 24 39;                /* gray-900 — inverse buttons, toasts */
+  --inverse-hover: 55 65 81;          /* gray-700 */
+  --inverse-hover-subtle: 31 41 55;   /* gray-800 */
+  --on-inverse: 255 255 255;          /* white    — text on inverse */
+  --tooltip: 17 24 39;                /* gray-900 */
+  --grabber: 209 213 219;             /* gray-300 — bottom-sheet handle */
+  --video: 17 24 39;                  /* gray-900 — empty video frame */
+  --video-icon: 75 85 99;             /* gray-600 */
+  --video-fg: 107 114 128;            /* gray-500 */
+  --player: 3 7 18;                   /* gray-950 both — always-dark mini player */
+
+  /* Lines */
+  --line-soft: 243 244 246;           /* gray-100 (gray-700 in dark) */
+  --line-faint: 249 250 251;          /* gray-50  — table row dividers */
+  --swatch-border: 255 255 255;       /* white    — color swatch border */
+  --swatch-ring: 229 231 235;         /* gray-200 — color swatch ring */
+  --indicator-hover: 156 163 175;     /* gray-400 — pager dot hover */
+  --spinner-track: 209 213 219;       /* gray-300 both */
+  --spinner-head: 75 85 99;           /* gray-600 both */
+
+  /* Text */
+  --fg-app: 17 24 39;                 /* gray-900 — app root text */
+  --fg-heading: 31 41 55;             /* gray-800 — sub-headings, item titles */
+  --fg-label: 55 65 81;               /* gray-700 — labels, stat values */
+  --fg-control: 75 85 99;             /* gray-600 — secondary button text, icon hover */
+  --fg-body: 75 85 99;                /* gray-600 — body copy */
+  --fg-chip: 107 114 128;             /* gray-500 — icons on surface-chip */
+  --fg-neutral: 107 114 128;          /* gray-500 both */
+  --fg-ghost: 209 213 219;            /* gray-300 — separators, tiny hints */
+  --fg-icon-active: 75 85 99;         /* gray-600 */
+  --fg-icon-hover-soft: 75 85 99;     /* gray-600 */
+  --clock-hand: 31 41 55;             /* gray-800 */
+  --clock-hand-minute: 55 65 81;      /* gray-700 */
+
+  /* Status (extended) */
+  --danger-subtle: 248 113 113;       /* red-400 both — inline errors, invalid inputs */
+  --danger-fg-strong: 220 38 38;      /* red-600 */
+  --overdue-bg: 254 242 242;          /* red-50 */
+  --overdue-line: 254 202 202;        /* red-200 */
+  --overdue-badge: 254 226 226;       /* red-100 */
+  --valid: 34 197 94;                 /* green-500 both — "available" state */
+  --warning-tile: 254 243 199;        /* amber-100 */
+  --warning-icon: 245 158 11;         /* amber-500 */
+  --warning-fg-strong: 180 83 9;      /* amber-700 */
+  --offline-bg: 255 251 235;          /* amber-50 */
+  --success-callout: 236 253 245;     /* emerald-50 */
+  --success-callout-fg: 4 120 87;     /* emerald-700 */
+
+  /* Focus timer */
+  --timer-break: 52 211 153;          /* emerald-400 both — break ring / hover */
+  --timer-track: 229 231 235;         /* gray-200 */
+  --timer-dot: 209 213 219;           /* gray-300 */
+  --timer-meta: 156 163 175;          /* gray-400 */
+  --timer-meta-hover: 55 65 81;       /* gray-700 */
+
+  /* Streak, XP and rewards */
+  --streak-miss: 239 68 68;           /* red-500 both — missed day tile */
+  --streak-miss-fg: 248 113 113;      /* red-400 both */
+  --streak-idle-fg: 209 213 219;      /* gray-300 — no-task day */
+  --streak-milestone: 250 204 21;     /* yellow-400 both — reached medal */
+  --streak-milestone-fg: 234 179 8;   /* yellow-500 both */
+  --streak-risk: 249 115 22;          /* orange-500 both */
+  --streak-risk-fg: 234 88 12;        /* orange-600 */
+  --streak-risk-soft: 255 247 237;    /* orange-50 */
+  --streak-flame: 251 146 60;         /* orange-400 both */
+  --xp: 234 179 8;                    /* yellow-500 both — XP / level star */
+  --reward: 250 204 21;               /* yellow-400 both */
+  --reward-deep: 202 138 4;           /* yellow-600 both */
+  --reward-line: 254 240 138;         /* yellow-200 */
+  --favorite: 250 204 21;             /* yellow-400 both — starred */
+  --favorite-fg: 234 179 8;           /* yellow-500 both */
+  --trophy: 245 158 11;               /* amber-500 both */
+  --icon-notes: 245 158 11;           /* amber-500 both — Notes widget icon */
+  --deadline-soon: 249 115 22;        /* orange-500 both */
+  --strength-fair: 251 146 60;        /* orange-400 both — password strength 2 */
+  --strength-good: 250 204 21;        /* yellow-400 both — password strength 3 */
+  --strength-good-fg: 234 179 8;      /* yellow-500 both */
+
+  /* Marketing pages */
+  --announce-mid: 20 184 166;         /* teal-500 both — What's New bar */
+  --announce-end: 59 130 246;         /* blue-500 both */
+  --hero-glow: 220 252 231;           /* green-100 */
+  --hero-glow-cool: 219 234 254;      /* blue-100 */
+  --hero-glow-fresh: 209 250 229;     /* emerald-100 */
+  --showcase-glow: 187 247 208;       /* green-200 */
+  --feature-line-hover: 187 247 208;  /* green-200 */
+  --feature-tile: 240 253 244;        /* green-50 */
+  --feature-tile-line: 220 252 231;   /* green-100 */
+  --pattern-dot: 55 65 81;            /* gray-700 both — dot-grid background */
+
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -118,6 +219,70 @@ html.dark {
   --info-fg: 96 165 250;         /* blue-400 */
   --info-soft: 59 130 246 / 0.1;         /* blue-500/10 */
   --info-line: 59 130 246 / 0.2;         /* blue-500/20 */
+
+  /* Extended tokens (only those whose dark value differs) */
+  --surface-raised: 31 41 55;         /* gray-800 */
+  --surface-selected: 55 65 81;       /* gray-700 */
+  --surface-chip: 55 65 81;           /* gray-700 */
+  --surface-chip-hover: 75 85 99;     /* gray-600 */
+  --surface-inset: 17 24 39;          /* gray-900 */
+  --surface-well: 17 24 39;           /* gray-900 */
+  --inverse: 255 255 255;             /* white */
+  --inverse-hover: 243 244 246;       /* gray-100 */
+  --inverse-hover-subtle: 243 244 246; /* gray-100 */
+  --on-inverse: 17 24 39;             /* gray-900 */
+  --tooltip: 55 65 81;                /* gray-700 */
+  --grabber: 55 65 81;                /* gray-700 */
+  --video: 0 0 0;                     /* black */
+  --video-icon: 55 65 81;             /* gray-700 */
+  --video-fg: 75 85 99;               /* gray-600 */
+
+  --line-soft: 55 65 81;              /* gray-700 */
+  --line-faint: 31 41 55;             /* gray-800 */
+  --swatch-border: 55 65 81;          /* gray-700 */
+  --swatch-ring: 75 85 99;            /* gray-600 */
+  --indicator-hover: 107 114 128;     /* gray-500 */
+
+  --fg-app: 243 244 246;              /* gray-100 */
+  --fg-heading: 243 244 246;          /* gray-100 */
+  --fg-label: 229 231 235;            /* gray-200 */
+  --fg-control: 209 213 219;          /* gray-300 */
+  --fg-body: 156 163 175;             /* gray-400 */
+  --fg-chip: 229 231 235;             /* gray-200 */
+  --fg-ghost: 55 65 81;               /* gray-700 */
+  --fg-icon-active: 229 231 235;      /* gray-200 */
+  --fg-icon-hover-soft: 255 255 255;  /* white */
+  --clock-hand: 255 255 255;          /* white */
+  --clock-hand-minute: 229 231 235;   /* gray-200 */
+
+  --danger-fg-strong: 248 113 113;    /* red-400 */
+  --overdue-bg: 239 68 68;            /* red-500 (used at /5) */
+  --overdue-line: 239 68 68;          /* red-500 (used at /30) */
+  --overdue-badge: 239 68 68;         /* red-500 (used at /15) */
+  --warning-tile: 120 53 15;          /* amber-900 (used at /30) */
+  --warning-icon: 251 191 36;         /* amber-400 */
+  --warning-fg-strong: 251 191 36;    /* amber-400 */
+  --offline-bg: 17 24 39;             /* gray-900 */
+  --success-callout: 16 185 129;      /* emerald-500 (used at /10) */
+  --success-callout-fg: 52 211 153;   /* emerald-400 */
+
+  --timer-track: 255 255 255;         /* white (used at /15) */
+  --timer-dot: 255 255 255;           /* white (used at /20) */
+  --timer-meta: 255 255 255;          /* white (used at /30, /40) */
+  --timer-meta-hover: 255 255 255;    /* white (used at /80) */
+
+  --streak-idle-fg: 55 65 81;         /* gray-700 */
+  --streak-risk-fg: 251 146 60;       /* orange-400 */
+  --streak-risk-soft: 249 115 22;     /* orange-500 (used at /10) */
+  --reward-line: 133 77 14;           /* yellow-800 */
+
+  --hero-glow: 22 163 74;             /* accent-600 (used at /10) */
+  --hero-glow-cool: 37 99 235;        /* blue-600 (used at /10) */
+  --hero-glow-fresh: 5 150 105;       /* emerald-600 (used at /[0.08]) */
+  --showcase-glow: 22 163 74;         /* accent-600 (used at /5) */
+  --feature-line-hover: 22 101 52;    /* accent-800 */
+  --feature-tile: 20 83 45;           /* accent-900 (used at /20) */
+  --feature-tile-line: 22 101 52;     /* accent-800 (used at /50) */
 }
 
 /* Fill iOS safe-area insets (status bar + home indicator) with the app bg.

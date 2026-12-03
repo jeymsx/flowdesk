@@ -63,7 +63,7 @@ export function PasswordInput({ id, visible, onToggleVisible, inputClassName, ..
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
         aria-controls={id}
-        className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-fg-icon hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+        className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-fg-icon hover:text-fg-control transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
       >
         <EyeIcon open={visible} />
       </button>
@@ -73,7 +73,7 @@ export function PasswordInput({ id, visible, onToggleVisible, inputClassName, ..
 
 export function FormError({ children }) {
   return (
-    <div role="alert" className="p-3 rounded-lg bg-danger-soft border border-danger-line text-red-600 dark:text-red-400 text-sm break-words [overflow-wrap:anywhere]">
+    <div role="alert" className="p-3 rounded-lg bg-danger-soft border border-danger-line text-danger-fg-strong text-sm break-words [overflow-wrap:anywhere]">
       {children}
     </div>
   );
@@ -116,7 +116,7 @@ export function GoogleButton({ loading, onClick }) {
   );
 }
 
-const FOOTER_LINK = `rounded-sm hover:text-gray-600 dark:hover:text-gray-300 transition-colors ${FOCUS_RING}`;
+const FOOTER_LINK = `rounded-sm hover:text-fg-control transition-colors ${FOCUS_RING}`;
 
 export function AuthFooter() {
   return (

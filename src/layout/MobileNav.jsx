@@ -94,7 +94,7 @@ export default function MobileNav() {
       className="fixed left-0 right-0 z-[9800] flex justify-center"
       style={{ bottom: 'calc(10px + env(safe-area-inset-bottom))' }}
     >
-      <div className="bg-surface/95 backdrop-blur-xl rounded-full shadow-xl border border-gray-200/70 dark:border-gray-700/50 px-1 py-1.5">
+      <div className="bg-surface/95 backdrop-blur-xl rounded-full shadow-xl border border-line-strong/70 dark:border-line-strong/50 px-1 py-1.5">
         <div className="flex items-center">
           {TABS.map(({ id, label, Icon }) => {
             const isActive = id !== 'widgets' && id !== 'profile' && mobileTab === id;
@@ -106,7 +106,7 @@ export default function MobileNav() {
                 aria-current={isActive ? 'page' : undefined}
                 aria-haspopup={id === 'widgets' || id === 'profile' ? 'dialog' : undefined}
                 className={`flex flex-col items-center gap-[3px] px-5 py-1 rounded-full transition-[background-color,transform] duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
-                  isActive ? 'bg-accent-500/10' : 'active:bg-gray-100 dark:active:bg-gray-800/60'
+                  isActive ? 'bg-accent-500/10' : 'active:bg-surface-subtle dark:active:bg-surface-subtle/60'
                 }`}
               >
                 <span className={isActive ? 'text-accent-500' : 'text-fg-subtle'} aria-hidden="true">

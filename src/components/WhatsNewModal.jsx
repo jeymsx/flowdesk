@@ -48,7 +48,7 @@ export default function WhatsNewModal({ onClose }) {
         className="relative w-full max-w-md rounded-[28px] border border-line bg-surface shadow-2xl overflow-hidden focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1.5 bg-gradient-to-r from-accent-500 via-teal-500 to-blue-500" aria-hidden="true" />
+        <div className="h-1.5 bg-gradient-to-r from-accent-500 via-announce-mid to-announce-end" aria-hidden="true" />
 
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-start justify-between gap-3">
@@ -72,7 +72,7 @@ export default function WhatsNewModal({ onClose }) {
             </button>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+          <p className="mt-3 text-sm leading-relaxed text-fg-body">
             {LATEST_RELEASE.description}
           </p>
 
@@ -97,7 +97,7 @@ export default function WhatsNewModal({ onClose }) {
         </div>
 
         <div className="px-5 pb-5">
-          <div className="rounded-3xl border border-line bg-gray-50/80 dark:bg-gray-950/60 p-4 min-h-[280px] flex flex-col">
+          <div className="rounded-3xl border border-line bg-app/80 dark:bg-app/60 p-4 min-h-[280px] flex flex-col">
             <div className="flex items-center justify-between gap-3 mb-3">
               <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${COLOR_MAP[activeSection.color]}`}>
                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${DOT_MAP[activeSection.color]}`} />
@@ -110,7 +110,7 @@ export default function WhatsNewModal({ onClose }) {
 
             <ul className="space-y-2.5 flex-1">
               {activeSection.items.map((item, index) => (
-                <li key={index} className="flex items-start gap-2.5 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                <li key={index} className="flex items-start gap-2.5 text-sm leading-relaxed text-fg-body">
                   <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -133,7 +133,7 @@ export default function WhatsNewModal({ onClose }) {
                 type="button"
                 onClick={() => setStep((current) => Math.max(current - 1, 0))}
                 disabled={isFirst}
-                className="px-3 py-2 rounded-xl text-sm font-medium border border-line-strong text-gray-600 dark:text-gray-300 hover:bg-surface-subtle disabled:opacity-40 disabled:hover:bg-transparent transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="px-3 py-2 rounded-xl text-sm font-medium border border-line-strong text-fg-control hover:bg-surface-subtle disabled:opacity-40 disabled:hover:bg-transparent transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 Back
               </button>
@@ -149,7 +149,7 @@ export default function WhatsNewModal({ onClose }) {
                 <button
                   type="button"
                   onClick={() => setStep((current) => Math.min(current + 1, sections.length - 1))}
-                  className="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 text-white text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                  className="px-4 py-2 rounded-xl bg-inverse hover:bg-inverse-hover-subtle text-on-inverse text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                 >
                   Next
                 </button>

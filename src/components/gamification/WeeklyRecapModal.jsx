@@ -51,7 +51,7 @@ export default function WeeklyRecapModal({ onClose }) {
   return (
     <Modal onClose={onClose} labelledBy={titleId} zIndex="z-[9990]" className="max-w-sm !border-0">
         {/* Accent bar */}
-        <div className="h-1 w-full bg-gradient-to-r from-accent-400 via-yellow-400 to-accent-600" aria-hidden="true" />
+        <div className="h-1 w-full bg-gradient-to-r from-accent-400 via-reward to-accent-600" aria-hidden="true" />
 
         <div className="p-5">
           {/* Header */}
@@ -66,7 +66,7 @@ export default function WeeklyRecapModal({ onClose }) {
           </div>
 
           {/* Level + XP bar */}
-          <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-3 mb-4">
+          <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-3 mb-4">
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-accent-500/15 flex items-center justify-center" aria-hidden="true">
@@ -94,15 +94,15 @@ export default function WeeklyRecapModal({ onClose }) {
 
           {/* Summary stats */}
           <div className="grid grid-cols-3 gap-2 mb-4">
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-2.5 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{totalDoneWeek}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium">Tasks done</p>
             </div>
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-2.5 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{streak}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium">Day streak</p>
             </div>
-            <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-2.5 text-center">
+            <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{activeDays}</p>
               <p className="text-[9px] text-fg-subtle mt-1 font-medium">Active days</p>
             </div>
@@ -147,7 +147,7 @@ export default function WeeklyRecapModal({ onClose }) {
                   <div
                     key={c.id}
                     className={`flex-1 rounded-xl p-2 text-center ${
-                      done ? 'bg-accent-500/10 border border-accent-500/20' : 'bg-gray-50 dark:bg-gray-800/60'
+                      done ? 'bg-accent-500/10 border border-accent-500/20' : 'bg-surface-muted dark:bg-surface-muted/60'
                     }`}
                   >
                     <div aria-hidden="true" className={`text-base mb-0.5 ${done ? 'grayscale-0' : 'grayscale opacity-40'}`}>
@@ -164,11 +164,11 @@ export default function WeeklyRecapModal({ onClose }) {
 
           {/* Focus sessions today */}
           {focusSessionsToday > 0 && (
-            <div className="mb-4 flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl">
-              <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <div className="mb-4 flex items-center gap-2 px-3 py-2 bg-success-callout dark:bg-success-callout/10 rounded-xl">
+              <svg className="w-4 h-4 text-success shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs font-medium text-success-callout-fg">
                 {focusSessionsToday} focus session{focusSessionsToday !== 1 ? 's' : ''} completed today
               </p>
             </div>

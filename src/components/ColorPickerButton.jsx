@@ -55,7 +55,7 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
   const btnSize = size === 'tiny' ? 'w-3 h-3' : size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
   const btnStyle = size === 'tiny'
     ? 'rounded-full hover:scale-110 transition-transform shrink-0'
-    : 'rounded-full border-2 border-white dark:border-gray-700 shadow ring-1 ring-gray-200 dark:ring-gray-600 hover:scale-110 transition-transform shrink-0';
+    : 'rounded-full border-2 border-swatch-border shadow ring-1 ring-swatch-ring hover:scale-110 transition-transform shrink-0';
 
   const [pos, setPos] = useState({ top: 0, left: 0 });
 

@@ -45,7 +45,7 @@ function MiniTimerContent({ onClose }) {
           onClick={onClose}
           title="Close"
           aria-label="Close pop-out timer"
-          className={`p-0.5 rounded hover:bg-surface-subtle text-fg-icon hover:text-gray-600 dark:hover:text-white transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
+          className={`p-0.5 rounded hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover-soft transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -63,7 +63,7 @@ function MiniTimerContent({ onClose }) {
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress / 100)}
-              className={isBreak ? 'text-emerald-400' : 'text-accent-500'}
+              className={isBreak ? 'text-timer-break' : 'text-accent-500'}
               style={RING_TRANSITION}
             />
           </svg>
@@ -104,7 +104,7 @@ function MiniTimerContent({ onClose }) {
           aria-label={running ? 'Pause timer' : 'Start timer'}
           className={`w-12 h-12 flex items-center justify-center rounded-full text-white shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
             isBreak
-              ? 'bg-success hover:bg-success-hover shadow-emerald-500/25'
+              ? 'bg-success hover:bg-success-hover shadow-success/25'
               : 'bg-accent-500 hover:bg-accent-600 shadow-accent-500/25'
           }`}
         >

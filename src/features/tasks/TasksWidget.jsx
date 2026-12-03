@@ -495,7 +495,7 @@ export default function TasksWidget() {
                   <button
                     type="button"
                     onClick={() => setEditingId(null)}
-                    className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
+                    className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
                   >
                     Cancel
                   </button>
@@ -631,7 +631,7 @@ export default function TasksWidget() {
                   <button
                     type="button"
                     onClick={closeAdd}
-                    className={`px-4 py-2.5 bg-surface-subtle text-gray-600 dark:text-gray-300 text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
+                    className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
                   >
                     Cancel
                   </button>
@@ -765,9 +765,9 @@ export default function TasksWidget() {
                     : isDropTarget
                       ? 'border-accent-400 bg-accent-500/5 dark:bg-accent-500/10 shadow-sm'
                       : evt.completed
-                        ? 'border-gray-100 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-800/20'
+                        ? 'border-line-subtle dark:border-line-subtle/50 bg-surface-muted/50 dark:bg-surface-muted/20'
                         : isOverdue(evt)
-                          ? 'border-red-200 dark:border-red-500/30 bg-red-50/50 dark:bg-red-500/5'
+                          ? 'border-overdue-line dark:border-overdue-line/30 bg-overdue-bg/50 dark:bg-overdue-bg/5'
                           : 'border-line-subtle hover:border-line-strong'
                 }`}
               >
@@ -832,7 +832,7 @@ export default function TasksWidget() {
                         {formatDateRange(evt)}
                       </p>
                       {isOverdue(evt) && (
-                        <span className="text-[9px] font-semibold uppercase tracking-wide text-danger-fg bg-red-100 dark:bg-red-500/15 px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="text-[9px] font-semibold uppercase tracking-wide text-danger-fg bg-overdue-badge dark:bg-overdue-badge/15 px-1.5 py-0.5 rounded-full leading-none">
                           Overdue
                         </span>
                       )}
@@ -934,7 +934,7 @@ export default function TasksWidget() {
               return (
                 <div
                   key={tag.id}
-                  className="flex items-center gap-1.5 px-2 py-1 rounded-full border border-line-strong bg-white dark:bg-gray-800/80 group"
+                  className="flex items-center gap-1.5 px-2 py-1 rounded-full border border-line-strong bg-surface-raised dark:bg-surface-raised/80 group"
                 >
                   <ColorPickerButton
                     color={c}
@@ -958,12 +958,12 @@ export default function TasksWidget() {
                         }
                       }}
                       onBlur={() => commitRename(tag, editingTag.name)}
-                      className="text-[11px] font-medium bg-transparent border-b border-accent-400 text-gray-700 dark:text-gray-200 focus:outline-none w-16 leading-none"
+                      className="text-[11px] font-medium bg-transparent border-b border-accent-400 text-fg-label focus:outline-none w-16 leading-none"
                     />
                   ) : (
                     <button
                       type="button"
-                      className={`text-[11px] font-medium text-left text-gray-700 dark:text-gray-200 max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 rounded transition-colors ${FOCUS_RING}`}
+                      className={`text-[11px] font-medium text-left text-fg-label max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 dark:hover:text-fg-label rounded transition-colors ${FOCUS_RING}`}
                       onClick={() => setEditingTag({ id: tag.id, name: tag.name })}
                       title="Click to rename"
                       aria-label={`Rename tag ${tag.name}`}

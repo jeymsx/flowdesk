@@ -4,7 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LATEST_RELEASE } from '../data/changelog';
-import { DEMO_COLORS } from './ui/colors';
+import { DEMO_COLORS, BRAND } from './ui/colors';
 import LogoIcon from './LogoIcon';
 
 const FEATURES = [
@@ -148,10 +148,10 @@ function MiniAnalogClock({ hours, minutes, seconds }) {
         const p2 = handPoint(i * 6, 82);
         return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={1} strokeLinecap="round" className="text-surface-strong" />;
       })}
-      <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-gray-800 dark:text-white" />
-      <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-gray-700 dark:text-gray-200" />
+      <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-clock-hand" />
+      <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-clock-hand-minute" />
       <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-500" />
-      <circle cx={100} cy={100} r={5} fill="currentColor" className="text-gray-800 dark:text-white" />
+      <circle cx={100} cy={100} r={5} fill="currentColor" className="text-clock-hand" />
       <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-500" />
     </svg>
   );
@@ -361,7 +361,7 @@ function HeroTasksCard() {
             key={task.id}
             className={`px-2.5 py-2 rounded-xl border transition-[background-color,border-color] duration-200 ease-out ${
               task.done
-                ? 'border-gray-100 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-800/20'
+                ? 'border-line-subtle dark:border-line-subtle/50 bg-surface-muted/50 dark:bg-surface-muted/20'
                 : 'border-line-subtle hover:border-line-strong'
             }`}
           >
@@ -569,10 +569,10 @@ function HeroStreakCard() {
         <div className="flex items-center gap-1" aria-hidden="true">
           {/* 7d — reached */}
           <div className="flex flex-col items-center gap-0.5 shrink-0">
-            <div className="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center shadow-sm shadow-yellow-400/40">
+            <div className="w-5 h-5 rounded-full bg-streak-milestone flex items-center justify-center shadow-sm shadow-streak-milestone/40">
               <span className="text-[8px] font-bold text-white">7</span>
             </div>
-            <span className="text-[8px] font-semibold text-yellow-500">🏅</span>
+            <span className="text-[8px] font-semibold text-streak-milestone-fg">🏅</span>
           </div>
           {/* Track 7 → 30 */}
           <div className="flex-1 h-1 bg-surface-subtle rounded-full overflow-hidden">
@@ -597,7 +597,7 @@ function HeroStreakCard() {
             <div className="w-5 h-5 rounded-full bg-surface border-2 border-dashed border-line-strong flex items-center justify-center">
               <span className="text-[6px] font-bold text-fg-faint">100</span>
             </div>
-            <span className="text-[8px] text-gray-300 dark:text-gray-700">d</span>
+            <span className="text-[8px] text-streak-idle-fg">d</span>
           </div>
         </div>
         <p className="text-[10px] text-accent-fg font-semibold text-center mt-1.5">
@@ -618,13 +618,13 @@ function HeroStreakCard() {
                 done
                   ? 'bg-accent-500/15'
                   : hasTasks
-                  ? 'bg-red-500/[0.08] dark:bg-red-500/10'
+                  ? 'bg-streak-miss/[0.08] dark:bg-streak-miss/10'
                   : 'bg-surface-hover-soft'
               }`}
             >
               <span className="text-[9px] font-semibold text-fg-subtle uppercase leading-none">{day}</span>
               <span className={`text-[11px] font-bold leading-none mt-0.5 ${
-                done ? 'text-accent-500' : hasTasks ? 'text-red-400' : 'text-gray-300 dark:text-gray-700'
+                done ? 'text-accent-500' : hasTasks ? 'text-streak-miss-fg' : 'text-streak-idle-fg'
               }`} aria-hidden="true">
                 {done ? '✔' : hasTasks ? '✖' : '·'}
               </span>
@@ -689,13 +689,13 @@ function FeatureCard({ f, variants }) {
       ref={cardRef}
       variants={variants}
       onMouseMove={handleMouseMove}
-      className="relative bg-surface rounded-xl p-6 border border-line-subtle shadow-sm hover:border-[#bbf7d0] dark:hover:border-accent-800 hover:shadow-md hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 ease-out group flex flex-col gap-4 overflow-hidden"
+      className="relative bg-surface rounded-xl p-6 border border-line-subtle shadow-sm hover:border-feature-line-hover hover:shadow-md hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 ease-out group flex flex-col gap-4 overflow-hidden"
     >
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out"
         style={{
-          background: 'radial-gradient(220px circle at var(--x, 0px) var(--y, 0px), rgba(34,197,94,0.10), transparent 70%)',
+          background: 'radial-gradient(220px circle at var(--x, 0px) var(--y, 0px), rgb(var(--accent-500) / 0.10), transparent 70%)',
         }}
       />
       <div className="w-8 h-8 rounded text-fg-subtle group-hover:text-accent-500 transition-colors flex items-center justify-center shrink-0" aria-hidden="true">
@@ -733,7 +733,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-canvas text-fg flex flex-col font-sans antialiased transition-colors">
 
       {/* ── Nav ── */}
-      <header className="border-b border-gray-100/50 dark:border-gray-800/50 sticky top-0 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <header className="border-b border-line-subtle/50 sticky top-0 bg-canvas/80 backdrop-blur-md z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className={`flex items-center gap-3 group rounded-md ${FOCUS_NO_OFFSET}`}>
             <div className="w-8 h-8 bg-accent-500 rounded-md flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm">
@@ -751,7 +751,7 @@ export default function LandingPage() {
               onClick={toggleDarkMode}
               title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className={`p-2 rounded-lg text-fg-subtle hover:text-gray-700 dark:hover:text-gray-200 hover:bg-surface-subtle transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_NO_OFFSET}`}
+              className={`p-2 rounded-lg text-fg-subtle hover:text-fg-label hover:bg-surface-subtle transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_NO_OFFSET}`}
             >
               {darkMode ? (
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -773,7 +773,7 @@ export default function LandingPage() {
               </button>
             ) : (
               <>
-                <Link to="/login" className={`hidden sm:inline px-4 py-2 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:text-fg transition-colors ${FOCUS_NO_OFFSET}`}>
+                <Link to="/login" className={`hidden sm:inline px-4 py-2 rounded-lg text-sm text-fg-body hover:text-fg dark:hover:text-fg-body transition-colors ${FOCUS_NO_OFFSET}`}>
                   Sign in
                 </Link>
                 <Link to="/signup" className={`px-4 sm:px-5 py-1.5 sm:py-2 text-sm font-medium text-white bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 rounded-lg shadow-sm hover:shadow transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}>
@@ -791,12 +791,12 @@ export default function LandingPage() {
         {/* Background orbs */}
         <motion.div
           aria-hidden="true"
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-[#dcfce7]/40 dark:bg-accent-600/10 blur-[120px] rounded-full pointer-events-none will-change-transform"
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-hero-glow/40 dark:bg-hero-glow/10 blur-[120px] rounded-full pointer-events-none will-change-transform"
           animate={{ scale: [1, 1.07, 1] }}
           transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <div className="absolute top-20 left-1/4 w-[300px] h-[300px] bg-blue-100/20 dark:bg-blue-600/10 blur-[80px] rounded-full pointer-events-none" aria-hidden="true" />
-        <div className="absolute top-10 right-1/4 w-[250px] h-[250px] bg-emerald-100/15 dark:bg-emerald-600/[0.08] blur-[80px] rounded-full pointer-events-none" aria-hidden="true" />
+        <div className="absolute top-20 left-1/4 w-[300px] h-[300px] bg-hero-glow-cool/20 dark:bg-hero-glow-cool/10 blur-[80px] rounded-full pointer-events-none" aria-hidden="true" />
+        <div className="absolute top-10 right-1/4 w-[250px] h-[250px] bg-hero-glow-fresh/15 dark:bg-hero-glow-fresh/[0.08] blur-[80px] rounded-full pointer-events-none" aria-hidden="true" />
 
         {/* Floating ambient toasts + badges */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -812,7 +812,7 @@ export default function LandingPage() {
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
               className="flex items-center gap-2 bg-surface border border-line rounded-2xl px-3.5 py-2.5 shadow-lg shadow-black/[0.06]"
             >
-              <div className="w-7 h-7 rounded-full bg-orange-400/15 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-full bg-streak-flame/15 flex items-center justify-center shrink-0">
                 <span className="text-sm leading-none">🔥</span>
               </div>
               <div>
@@ -857,7 +857,7 @@ export default function LandingPage() {
               className="flex items-center gap-2 bg-surface border border-line rounded-2xl px-3 py-2 shadow-lg shadow-black/[0.06]"
             >
               <span className="text-sm leading-none">🎯</span>
-              <span className="text-[11px] font-semibold text-gray-700 dark:text-gray-200 whitespace-nowrap">Daily challenge done!</span>
+              <span className="text-[11px] font-semibold text-fg-label whitespace-nowrap">Daily challenge done!</span>
             </motion.div>
           </motion.div>
 
@@ -874,7 +874,7 @@ export default function LandingPage() {
               className="flex items-center gap-2 bg-surface border border-line rounded-2xl px-3 py-2 shadow-lg shadow-black/[0.06]"
             >
               <span className="text-sm leading-none">🏆</span>
-              <span className="text-[11px] font-semibold text-gray-700 dark:text-gray-200 whitespace-nowrap">Lv. 12 · Focused</span>
+              <span className="text-[11px] font-semibold text-fg-label whitespace-nowrap">Lv. 12 · Focused</span>
             </motion.div>
           </motion.div>
         </div>
@@ -948,7 +948,7 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/demo')}
-                  className={`w-full sm:w-auto px-8 py-3 bg-surface border border-line-strong hover:border-line-heavy hover:bg-surface-muted text-gray-600 dark:text-gray-300 text-sm font-medium rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] ${FOCUS}`}
+                  className={`w-full sm:w-auto px-8 py-3 bg-surface border border-line-strong hover:border-line-heavy hover:bg-surface-muted text-fg-control text-sm font-medium rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] ${FOCUS}`}
                 >
                   See it in action
                 </button>
@@ -966,21 +966,21 @@ export default function LandingPage() {
         >
           {/* Ambient glow */}
           <div className="absolute -inset-x-10 -top-10 bottom-0 pointer-events-none" aria-hidden="true">
-            <div className="absolute inset-0 bg-gradient-to-b from-accent-300/25 via-[#bbf7d0]/10 to-transparent dark:from-accent-600/[0.18] dark:via-accent-600/5 dark:to-transparent blur-3xl rounded-3xl" />
+            <div className="absolute inset-0 bg-gradient-to-b from-accent-300/25 via-showcase-glow/10 to-transparent dark:from-accent-600/[0.18] dark:via-showcase-glow/5 dark:to-transparent blur-3xl rounded-3xl" />
           </div>
 
           {/* Browser frame */}
-          <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-700/60 bg-surface shadow-[0_32px_80px_-12px_rgba(0,0,0,0.13),0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[0_32px_80px_-12px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.04)] overflow-hidden">
+          <div className="relative rounded-2xl border border-line-strong/80 dark:border-line-strong/60 bg-surface shadow-showcase dark:shadow-showcase-dark overflow-hidden">
 
             {/* Titlebar */}
-            <div className="bg-gray-50/90 dark:bg-gray-900/90 border-b border-line-subtle px-4 py-2.5 flex items-center gap-3" aria-hidden="true">
+            <div className="bg-surface-well/90 border-b border-line-subtle px-4 py-2.5 flex items-center gap-3" aria-hidden="true">
               <div className="flex gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: BRAND.macWindow.close }} />
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: BRAND.macWindow.minimize }} />
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: BRAND.macWindow.zoom }} />
               </div>
               <div className="hidden sm:flex flex-1 justify-center">
-                <div className="flex items-center bg-white dark:bg-gray-800 border border-line-strong rounded-md px-3 py-1 gap-1.5 w-44">
+                <div className="flex items-center bg-surface-raised border border-line-strong rounded-md px-3 py-1 gap-1.5 w-44">
                   <svg className="w-2.5 h-2.5 text-fg-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
@@ -990,10 +990,10 @@ export default function LandingPage() {
             </div>
 
             {/* App shell: sidebar + widget grid */}
-            <div className="flex bg-gray-50/70 dark:bg-gray-950/80">
+            <div className="flex bg-app/70 dark:bg-app/80">
 
               {/* Mini sidebar — same structure as real Sidebar */}
-              <div className="hidden sm:flex flex-col items-center gap-1 w-11 shrink-0 bg-surface border-r border-gray-100 dark:border-gray-800/70 py-3 px-1.5" aria-hidden="true">
+              <div className="hidden sm:flex flex-col items-center gap-1 w-11 shrink-0 bg-surface border-r border-line-subtle dark:border-line-subtle/70 py-3 px-1.5" aria-hidden="true">
                 <div className="w-6 h-6 bg-accent-500 rounded-md flex items-center justify-center mb-2 shadow-sm shadow-accent-500/30 shrink-0">
                   <LogoIcon className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
                 </div>
@@ -1084,7 +1084,7 @@ export default function LandingPage() {
               },
             ].map((item) => (
               <motion.div key={item.step} variants={fadeUp} className="flex flex-col items-center text-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#f0fdf4] dark:bg-accent-900/20 border border-[#dcfce7] dark:border-accent-800/50 flex items-center justify-center text-accent-500 shrink-0" aria-hidden="true">
+                <div className="w-12 h-12 rounded-2xl bg-feature-tile dark:bg-feature-tile/20 border border-feature-tile-line dark:border-feature-tile-line/50 flex items-center justify-center text-accent-500 shrink-0" aria-hidden="true">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                     <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
                   </svg>
@@ -1100,8 +1100,8 @@ export default function LandingPage() {
       </section>
 
       {/* ── Features ── */}
-      <section className="py-24 px-6 border-t border-line-subtle bg-gray-50/30 dark:bg-gray-900/30 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(circle, #374151 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+      <section className="py-24 px-6 border-t border-line-subtle bg-surface-well/30 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(circle, rgb(var(--pattern-dot)) 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }} variants={fadeUp}
@@ -1130,7 +1130,7 @@ export default function LandingPage() {
             className="mb-12 md:text-center"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line-strong text-fg-muted text-xs font-medium uppercase tracking-widest mb-6 bg-surface shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-yellow-400" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-reward" aria-hidden="true" />
               The fun part <span aria-hidden="true">🎯</span>
             </div>
             <h2 className="text-3xl font-light text-fg mb-4 tracking-tight">Productive feels good here.</h2>
@@ -1179,7 +1179,7 @@ export default function LandingPage() {
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                    className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800/60 rounded-lg px-2.5 py-1.5"
+                    className="flex items-center gap-1.5 bg-surface-muted dark:bg-surface-muted/60 rounded-lg px-2.5 py-1.5"
                   >
                     <span className="text-[11px] font-bold text-accent-500">{xp}</span>
                     <span className="text-[11px] text-fg-icon">{note}</span>
@@ -1197,7 +1197,7 @@ export default function LandingPage() {
               <motion.div
                 key={f.title}
                 variants={fadeUp}
-                className="bg-surface rounded-xl p-6 border border-line-subtle shadow-sm hover:border-yellow-200 dark:hover:border-yellow-800 hover:shadow-md hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 ease-out flex flex-col gap-4"
+                className="bg-surface rounded-xl p-6 border border-line-subtle shadow-sm hover:border-reward-line hover:shadow-md hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 ease-out flex flex-col gap-4"
               >
                 <span className="text-2xl leading-none" aria-hidden="true">{f.icon}</span>
                 <div>
@@ -1211,7 +1211,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Principles ── */}
-      <section className="py-24 px-6 border-t border-line-subtle bg-gray-50/30 dark:bg-gray-900/30">
+      <section className="py-24 px-6 border-t border-line-subtle bg-surface-well/30">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             <motion.div
@@ -1250,7 +1250,7 @@ export default function LandingPage() {
           <div
             className="absolute inset-0 pointer-events-none opacity-[0.12]"
             aria-hidden="true"
-            style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+            style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '24px 24px' }}
           />
           {/* Glow orbs */}
           <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-white/10 blur-3xl rounded-full pointer-events-none" aria-hidden="true" />

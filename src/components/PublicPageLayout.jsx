@@ -64,7 +64,7 @@ export function PublicFooter() {
           </Fragment>
         ))}
       </nav>
-      <p className="mt-6 text-[10px] font-medium text-gray-300 dark:text-gray-700 uppercase tracking-[0.2em]">
+      <p className="mt-6 text-[10px] font-medium text-fg-ghost uppercase tracking-[0.2em]">
         © 2026 FlowDesk · Built for focus
       </p>
     </footer>

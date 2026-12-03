@@ -32,10 +32,10 @@ function AnalogClock({ hours, minutes, seconds }) {
         const p2 = handPoint(i * 6, 82);
         return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="currentColor" strokeWidth={1} strokeLinecap="round" className="text-surface-strong" />;
       })}
-      <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-gray-800 dark:text-white" />
-      <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-gray-700 dark:text-gray-200" />
+      <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-clock-hand" />
+      <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-clock-hand-minute" />
       <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-500" />
-      <circle cx={100} cy={100} r={5} fill="currentColor" className="text-gray-800 dark:text-white" />
+      <circle cx={100} cy={100} r={5} fill="currentColor" className="text-clock-hand" />
       <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-500" />
     </svg>
   );

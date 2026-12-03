@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-semibold text-fg mb-3">1. Information We Collect</h2>
 
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2 mt-4">1.1 Information You Provide</h3>
+          <h3 className="text-sm font-semibold text-fg-heading mb-2 mt-4">1.1 Information You Provide</h3>
           <ul className="list-disc pl-5 space-y-1.5">
             <li><strong className="text-fg">Account information:</strong> When you register, we collect your email address and a hashed password (if using email/password sign-up), or your Google account profile information (name, email, profile picture) if you sign in with Google.</li>
             <li><strong className="text-fg">Profile data:</strong> An optional display username you choose within the app.</li>
@@ -32,14 +32,14 @@ export default function PrivacyPage() {
             <li><strong className="text-fg">Notes:</strong> Notes you write are encrypted on your device before transmission. We store only the encrypted ciphertext — the plaintext content of your notes is never accessible to us.</li>
           </ul>
 
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2 mt-4">1.2 Information Collected Automatically</h3>
+          <h3 className="text-sm font-semibold text-fg-heading mb-2 mt-4">1.2 Information Collected Automatically</h3>
           <ul className="list-disc pl-5 space-y-1.5">
             <li><strong className="text-fg">Usage data:</strong> General interaction data such as pages visited and features used, collected via our hosting provider (Vercel) for performance and error monitoring.</li>
             <li><strong className="text-fg">Device &amp; browser data:</strong> Browser type, operating system, screen resolution, and device type, used to ensure compatibility and improve the Service.</li>
             <li><strong className="text-fg">Log data:</strong> IP address, timestamps, and request logs retained by Vercel and Supabase as part of standard infrastructure operation.</li>
           </ul>
 
-          <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2 mt-4">1.3 Local Storage</h3>
+          <h3 className="text-sm font-semibold text-fg-heading mb-2 mt-4">1.3 Local Storage</h3>
           <p>
             The Service uses your browser's <code className="text-xs bg-surface-subtle px-1 py-0.5 rounded">localStorage</code> to persist UI preferences such as dark mode, widget layout, and accent color. This data never leaves your device and is not transmitted to our servers.
           </p>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           </p>
 
           <div className="space-y-4">
-            <div className="p-4 rounded-lg bg-gray-100 dark:bg-gray-900 border border-line">
+            <div className="p-4 rounded-lg bg-surface-inset border border-line">
               <p className="font-semibold text-fg mb-1">Supabase</p>
               <p>
                 Provides our authentication system (email/password, Google OAuth) and PostgreSQL database hosting.
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
                 Supabase is SOC 2 Type II certified and stores data in secure, redundant cloud infrastructure.
               </p>
             </div>
-            <div className="p-4 rounded-lg bg-gray-100 dark:bg-gray-900 border border-line">
+            <div className="p-4 rounded-lg bg-surface-inset border border-line">
               <p className="font-semibold text-fg mb-1">Google OAuth</p>
               <p>
                 If you choose to sign in with Google, Google shares your name, email address, and profile
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
                 not receive your Google password or access to any other Google services.
               </p>
             </div>
-            <div className="p-4 rounded-lg bg-gray-100 dark:bg-gray-900 border border-line">
+            <div className="p-4 rounded-lg bg-surface-inset border border-line">
               <p className="font-semibold text-fg mb-1">Vercel</p>
               <p>
                 Hosts and serves the FlowDesk web application. Vercel may collect standard web server logs

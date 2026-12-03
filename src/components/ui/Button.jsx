@@ -11,16 +11,16 @@ const BASE =
 const VARIANTS = {
   // bg-accent-500 hover:bg-accent-600 text-white font-semibold
   primary: 'bg-accent-500 hover:bg-accent-600 text-white font-semibold',
-  // border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300
-  // hover:bg-gray-50 dark:hover:bg-gray-800 font-medium
+  // border (gray-200|gray-700), text gray-700|gray-300,
+  // hover bg gray-50|gray-800, font-medium
   secondary: 'border border-line-strong text-fg-secondary hover:bg-surface-muted font-medium',
-  // bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700
-  // text-gray-700 dark:text-gray-300 font-medium
+  // bg gray-100|gray-800, hover bg gray-200|gray-700,
+  // text gray-700|gray-300, font-medium
   soft: 'bg-surface-subtle hover:bg-surface-strong text-fg-secondary font-medium',
-  // text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800
-  // hover:text-gray-900 dark:hover:text-white font-medium
+  // text gray-500|gray-400, hover bg gray-100|gray-800,
+  // hover text gray-900|white, font-medium
   ghost: 'text-fg-muted hover:bg-surface-subtle hover:text-fg font-medium',
-  // bg-red-500 hover:bg-red-600 text-white font-semibold
+  // red-500 bg, red-600 on hover, white semibold text
   danger: 'bg-danger hover:bg-danger-hover text-white font-semibold',
 };
 

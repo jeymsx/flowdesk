@@ -150,7 +150,7 @@ export default function MobileProfileSheet() {
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <svg className="w-3.5 h-3.5 text-yellow-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                     <span className="text-sm font-bold text-fg shrink-0">Level {level}</span>
@@ -175,7 +175,7 @@ export default function MobileProfileSheet() {
                       <svg className="w-4 h-4 text-accent-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
-                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-200 tabular-nums">{streak}d streak</span>
+                      <span className="text-sm font-semibold text-fg-label tabular-nums">{streak}d streak</span>
                     </div>
                   )}
                   {todayTotal > 0 && (
@@ -183,7 +183,7 @@ export default function MobileProfileSheet() {
                       <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
-                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-200 tabular-nums">{todayDone}/{todayTotal} tasks</span>
+                      <span className="text-sm font-semibold text-fg-label tabular-nums">{todayDone}/{todayTotal} tasks</span>
                     </div>
                   )}
                 </div>
@@ -233,7 +233,7 @@ export default function MobileProfileSheet() {
                       onChange={(e) => setEditingName(e.target.value)}
                       onBlur={() => { if (editingName.trim()) renameSavedLayout(sl.id, editingName.trim()); setEditingId(null); }}
                       onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
-                      className="flex-1 min-w-0 text-sm px-3 py-1.5 rounded-xl border border-accent-400 bg-white dark:bg-gray-800 text-fg outline-none"
+                      className="flex-1 min-w-0 text-sm px-3 py-1.5 rounded-xl border border-accent-400 bg-surface-raised text-fg outline-none"
                     />
                   </form>
                 ) : (
@@ -297,7 +297,7 @@ export default function MobileProfileSheet() {
                   onBlur={() => { if (!savingName.trim()) setShowSaveInput(false); }}
                   onKeyDown={(e) => { if (e.key === 'Escape') { setShowSaveInput(false); setSavingName(''); } }}
                   placeholder="Layout name…"
-                  className="flex-1 min-w-0 text-sm px-3 py-2 rounded-xl border border-line-heavy bg-white dark:bg-gray-800 text-fg placeholder-fg-placeholder outline-none focus:border-accent-400"
+                  className="flex-1 min-w-0 text-sm px-3 py-2 rounded-xl border border-line-heavy bg-surface-raised text-fg placeholder-fg-placeholder outline-none focus:border-accent-400"
                 />
                 <button
                   type="submit"
@@ -423,7 +423,7 @@ export default function MobileProfileSheet() {
             onClick={() => setConfirmSignOut(true)}
             className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-danger-soft transition-colors ${ROW_FOCUS}`}
           >
-            <svg className="w-5 h-5 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <svg className="w-5 h-5 shrink-0 text-danger-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
             <span className="text-sm font-medium text-danger-fg">Sign Out</span>

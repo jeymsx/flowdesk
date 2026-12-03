@@ -16,7 +16,7 @@ const FOCUSABLE =
  *
  * Reproduces the app's dominant modal:
  *   overlay: fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm
- *   panel:   bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full max-w-md overflow-hidden
+ *   panel:   bg-surface rounded-2xl shadow-2xl border border-line w-full max-w-md overflow-hidden
  *
  * Behaviour: role="dialog", aria-modal, Escape closes (topmost only), click on
  * the scrim closes (a drag that starts inside the panel does not), focus moves
@@ -119,8 +119,8 @@ export default function Modal({
 
 /**
  * Standard modal header: title + optional description + close button.
- *   title: text-base font-bold text-gray-900 dark:text-white
- *   desc:  text-xs text-gray-400 dark:text-gray-500 mt-0.5
+ *   title: text-base font-bold text-fg
+ *   desc:  text-xs text-fg-subtle mt-0.5
  * Pass `titleId` and give the same id to <Modal labelledBy>.
  */
 export function ModalHeader({ title, description, titleId, descriptionId, onClose, closeLabel = 'Close', className = 'mb-5' }) {
