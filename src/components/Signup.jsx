@@ -1,19 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-
-function EyeIcon({ open }) {
-  return open ? (
-    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-    </svg>
-  ) : (
-    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-    </svg>
-  );
-}
+import {
+  AUTH_INPUT_CLASS, AUTH_LABEL_CLASS, AUTH_SUBMIT_CLASS,
+  AuthLogoLink, PasswordInput, FormError, FormInfo, OrDivider, GoogleButton, AuthFooter,
+} from './AuthParts';
 
 function getStrength(pw) {
   const checks = {
@@ -27,8 +18,8 @@ function getStrength(pw) {
 }
 
 const STRENGTH_LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-const STRENGTH_COLOR = ['', 'bg-red-500', 'bg-orange-400', 'bg-yellow-400', 'bg-accent-500'];
-const STRENGTH_TEXT  = ['', 'text-red-500', 'text-orange-400', 'text-yellow-500', 'text-accent-500'];
+const STRENGTH_COLOR = ['', 'bg-danger', 'bg-orange-400', 'bg-yellow-400', 'bg-accent-500'];
+const STRENGTH_TEXT  = ['', 'text-danger', 'text-orange-400', 'text-yellow-500', 'text-accent-500'];
 
 export default function Signup() {
   const [email, setEmail] = useState('');
@@ -37,6 +28,7 @@ export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const signUp = useAuthStore((s) => s.signUp);
@@ -50,18 +42,15 @@ export default function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (password !== confirm) {
-      setError('Passwords do not match.');
-      return;
-    }
-    if (score < 4) {
-      setError('Password must contain uppercase, lowercase, and a number.');
-      return;
-    }
+    setInfo('');
+    // The submit button is disabled in both cases; this only guards odd submits.
+    if (score < 4 || password !== confirm) return;
     setLoading(true);
     try {
-      await signUp(email, password);
-      navigate('/app');
+      const data = await signUp(email, password);
+      // With email confirmation on, Supabase returns no session yet.
+      if (data?.session) navigate('/app');
+      else setInfo('Check your inbox to confirm your email.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -71,6 +60,7 @@ export default function Signup() {
 
   const handleGoogle = async () => {
     setError('');
+    setInfo('');
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
@@ -81,67 +71,56 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col px-4">
+    <div className="min-h-screen bg-app flex flex-col px-4">
       <div className="flex-1 flex items-center justify-center">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <button onClick={() => navigate('/')} className="inline-flex items-center justify-center w-12 h-12 bg-accent-500 rounded-xl shadow-sm hover:scale-105 transition-transform mb-4">
-            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-          </button>
-          <h1 className="text-2xl font-bold text-gray-900">Create account</h1>
-          <p className="text-gray-500 mt-1">Start building your FlowDesk</p>
+          <AuthLogoLink />
+          <h1 className="text-2xl font-bold text-fg">Create account</h1>
+          <p className="text-fg-muted mt-1">Start building your FlowDesk</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
-              {error}
-            </div>
-          )}
+          {error && <FormError>{error}</FormError>}
+          {info && <FormInfo>{info}</FormInfo>}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+            <label htmlFor="signup-email" className={AUTH_LABEL_CLASS}>Email</label>
             <input
+              id="signup-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-shadow"
+              className={AUTH_INPUT_CLASS}
               placeholder="you@example.com"
             />
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-3 py-2.5 pr-10 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-shadow"
-                placeholder="Min 8 characters"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <EyeIcon open={showPassword} />
-              </button>
-            </div>
+            <label htmlFor="signup-password" className={AUTH_LABEL_CLASS}>Password</label>
+            <PasswordInput
+              id="signup-password"
+              autoComplete="new-password"
+              aria-describedby={password.length > 0 ? 'signup-password-strength' : undefined}
+              visible={showPassword}
+              onToggleVisible={() => setShowPassword((v) => !v)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="Min 8 characters"
+            />
 
             {/* Strength bar */}
             {password.length > 0 && (
-              <div className="mt-2 space-y-2">
-                <div className="flex gap-1">
+              <div id="signup-password-strength" className="mt-2 space-y-2">
+                <div className="flex gap-1" aria-hidden="true">
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className={`h-1 flex-1 rounded-full transition-all duration-300 ${i <= score ? STRENGTH_COLOR[score] : 'bg-gray-200'}`}
+                      className={`h-1 flex-1 rounded-full transition-colors duration-200 ease-out ${i <= score ? STRENGTH_COLOR[score] : 'bg-surface-strong'}`}
                     />
                   ))}
                 </div>
@@ -155,9 +134,10 @@ export default function Signup() {
                     ].map(({ key, label }) => (
                       <span
                         key={key}
-                        className={`text-[10px] font-medium transition-colors ${checks[key] ? 'text-accent-500' : 'text-gray-400'}`}
+                        className={`text-[10px] font-medium transition-colors ${checks[key] ? 'text-accent-500' : 'text-fg-subtle'}`}
                       >
-                        {checks[key] ? '✓' : '·'} {label}
+                        <span aria-hidden="true">{checks[key] ? '✓' : '·'}</span> {label}
+                        <span className="sr-only">{checks[key] ? ' (met)' : ' (missing)'}</span>
                       </span>
                     ))}
                   </div>
@@ -171,94 +151,69 @@ export default function Signup() {
 
           {/* Confirm password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Confirm password</label>
-            <div className="relative">
-              <input
-                type={showConfirm ? 'text' : 'password'}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                required
-                className={`w-full px-3 py-2.5 pr-10 bg-white border rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-shadow ${
-                  passwordsMismatch
-                    ? 'border-red-400 focus:ring-red-400'
-                    : passwordsMatch
-                      ? 'border-accent-400 focus:ring-accent-500'
-                      : 'border-gray-300 focus:ring-accent-500'
-                }`}
-                placeholder="••••••••"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirm((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <EyeIcon open={showConfirm} />
-              </button>
-            </div>
+            <label htmlFor="signup-confirm" className={AUTH_LABEL_CLASS}>Confirm password</label>
+            <PasswordInput
+              id="signup-confirm"
+              autoComplete="new-password"
+              aria-invalid={passwordsMismatch || undefined}
+              aria-describedby={confirm.length > 0 ? 'signup-confirm-status' : undefined}
+              visible={showConfirm}
+              onToggleVisible={() => setShowConfirm((v) => !v)}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+              inputClassName={`w-full px-3 py-2.5 pr-10 bg-surface border rounded-lg text-fg placeholder-fg-subtle focus:outline-none focus:ring-2 focus:border-transparent transition-shadow ${
+                passwordsMismatch
+                  ? 'border-red-400 focus:ring-red-400'
+                  : passwordsMatch
+                    ? 'border-accent-400 focus:ring-accent-500'
+                    : 'border-line-heavy focus:ring-accent-500'
+              }`}
+              placeholder="••••••••"
+            />
             {passwordsMismatch && (
-              <p className="mt-1 text-xs text-red-500">Passwords do not match</p>
+              <p id="signup-confirm-status" className="mt-1 text-xs text-danger">Passwords do not match</p>
             )}
             {passwordsMatch && (
-              <p className="mt-1 text-xs text-accent-500">✓ Passwords match</p>
+              <p id="signup-confirm-status" className="mt-1 text-xs text-accent-500"><span aria-hidden="true">✓</span> Passwords match</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={loading || score < 4 || passwordsMismatch || !confirm}
-            className="w-full py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white font-semibold rounded-lg transition-colors"
+            className={AUTH_SUBMIT_CLASS}
           >
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
 
-          <p className="text-xs text-gray-400 text-center leading-relaxed">
+          <p className="text-xs text-fg-subtle text-center leading-relaxed">
             By continuing, you acknowledge that you understand and agree to the{' '}
-            <Link to="/terms" className="text-gray-500 hover:text-gray-700 underline underline-offset-2 transition-colors" target="_blank">
+            <Link to="/terms" className="rounded-sm text-fg-muted hover:text-fg-secondary underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500" target="_blank">
               Terms &amp; Conditions
             </Link>{' '}
             and{' '}
-            <Link to="/privacy" className="text-gray-500 hover:text-gray-700 underline underline-offset-2 transition-colors" target="_blank">
+            <Link to="/privacy" className="rounded-sm text-fg-muted hover:text-fg-secondary underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500" target="_blank">
               Privacy Policy
             </Link>
             .
           </p>
         </form>
 
-        <div className="relative flex items-center gap-3">
-          <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-400">or</span>
-          <div className="flex-1 h-px bg-gray-200" />
-        </div>
+        <OrDivider />
 
-        <button
-          onClick={handleGoogle}
-          disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-3 py-2.5 px-4 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-          </svg>
-          {googleLoading ? 'Redirecting...' : 'Continue with Google'}
-        </button>
+        <GoogleButton loading={googleLoading} onClick={handleGoogle} />
 
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-fg-muted">
           Already have an account?{' '}
-          <Link to="/login" className="text-accent-500 hover:text-accent-400 font-medium">
+          <Link to="/login" className="rounded-sm text-accent-500 hover:text-accent-400 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
             Sign in
           </Link>
         </p>
       </div>
       </div>
 
-      {/* Footer */}
-      <div className="py-6 flex items-center justify-center gap-6 text-xs text-gray-400">
-        <Link to="/terms" className="hover:text-gray-600 transition-colors">Terms</Link>
-        <Link to="/privacy" className="hover:text-gray-600 transition-colors">Privacy</Link>
-        <Link to="/changelog" className="hover:text-gray-600 transition-colors">Changelog</Link>
-      </div>
+      <AuthFooter />
     </div>
   );
 }

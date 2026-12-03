@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import LogoIcon from './LogoIcon';
 
 const PHRASES = [
   'Brewing productivity… ☕',
@@ -10,18 +11,20 @@ const PHRASES = [
   'Almost there… ✨',
 ];
 
-const LogoIcon = () => (
-  <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-  </svg>
-);
+// Fast chunk loads finish before this, so they never flash the full-screen loader.
+const REVEAL_DELAY_MS = 300;
 
 export default function LoadingScreen() {
   const [phraseIdx, setPhraseIdx] = useState(0);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const reveal = setTimeout(() => setVisible(true), REVEAL_DELAY_MS);
     const id = setInterval(() => setPhraseIdx((i) => (i + 1) % PHRASES.length), 1400);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(reveal);
+      clearInterval(id);
+    };
   }, []);
 
   // Arc spinner constants
@@ -29,29 +32,34 @@ export default function LoadingScreen() {
   const circ = 2 * Math.PI * r;
 
   return (
-    <div className="fixed inset-0 bg-white dark:bg-gray-950 flex flex-col items-center justify-center z-50 gap-8">
+    <div
+      role="status"
+      className={`fixed inset-0 bg-canvas flex flex-col items-center justify-center z-50 gap-8 transition-opacity duration-200 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+    >
+      <span className="sr-only">Loading</span>
+
       {/* Ambient glow */}
       <motion.div
-        className="absolute w-[480px] h-[480px] rounded-full bg-accent-500/12 dark:bg-accent-500/10 blur-[100px] pointer-events-none"
+        aria-hidden="true"
+        className="absolute w-[480px] h-[480px] rounded-full bg-accent-500/[0.12] dark:bg-accent-500/10 blur-[100px] pointer-events-none will-change-transform"
         animate={{ scale: [1, 1.14, 1] }}
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       />
 
       {/* Logo + spinning ring */}
-      <div className="relative w-28 h-28 flex items-center justify-center">
+      <div className="relative w-28 h-28 flex items-center justify-center" aria-hidden="true">
         {/* Track ring */}
         <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
           <circle cx={50} cy={50} r={r} fill="none" stroke="currentColor" strokeWidth={3.5}
-            className="text-gray-100 dark:text-gray-800" />
+            className="text-surface-subtle" />
         </svg>
 
-        {/* Spinning arc */}
-        <motion.svg
-          className="absolute inset-0 w-full h-full"
+        {/* Spinning arc: CSS spin so it keeps turning (slower) under reduced motion, like Spinner */}
+        <svg
+          className="absolute inset-0 w-full h-full animate-spin [animation-duration:1.1s]"
           viewBox="0 0 100 100"
-          style={{ rotate: -90 }}
-          animate={{ rotate: ['-90deg', '270deg'] }}
-          transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
         >
           <circle
             cx={50} cy={50} r={r}
@@ -60,7 +68,7 @@ export default function LoadingScreen() {
             strokeDasharray={`${circ * 0.28} ${circ * 0.72}`}
             className="text-accent-500"
           />
-        </motion.svg>
+        </svg>
 
         {/* Logo icon */}
         <motion.div
@@ -68,16 +76,16 @@ export default function LoadingScreen() {
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <LogoIcon />
+          <LogoIcon className="w-7 h-7 text-white" strokeWidth={2.5} />
         </motion.div>
       </div>
 
-      {/* Cycling phrase */}
-      <div className="h-7 flex items-center justify-center">
+      {/* Cycling phrase (decorative; the status above announces "Loading" once) */}
+      <div className="h-7 flex items-center justify-center" aria-hidden="true">
         <AnimatePresence mode="wait">
           <motion.p
             key={phraseIdx}
-            className="text-sm text-gray-400 dark:text-gray-500 font-medium tracking-wide"
+            className="text-sm text-fg-subtle font-medium tracking-wide"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

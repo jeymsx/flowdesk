@@ -5,9 +5,27 @@
     <!-- viewport-fit=cover extends layout into iOS safe areas -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 
-    <!-- Initial theme colors before JS loads (JS in App.jsx overrides on toggle) -->
-    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <!-- Initial theme colors before JS loads (JS in App.jsx overrides on toggle).
+         Values match APP_BG in src/components/ui/colors.js. -->
+    <meta name="theme-color" content="#030712" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
+
+    <!-- Apply the saved theme before first paint so dark-mode users get no white flash.
+         Mirrors getInitialDarkMode() in src/store/uiStore.js and applyDarkMode() in App.jsx. -->
+    <script>
+      (function () {
+        try {
+          if (JSON.parse(localStorage.getItem('flowdesk-dark-mode')) === true) {
+            var root = document.documentElement;
+            root.classList.add('dark');
+            root.style.backgroundColor = '#030712';
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (el) {
+              el.setAttribute('content', '#030712');
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- iOS standalone PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -1,5 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
 import { useUIStore } from './store/uiStore';
 import { useWidgetStore } from './store/widgetStore';
@@ -14,29 +15,37 @@ import Dashboard from './components/Dashboard';
 import ErrorBoundary from './components/ErrorBoundary';
 import UsernameModal from './components/UsernameModal';
 import LoadingScreen from './components/LoadingScreen';
+import { APP_BG, TOAST } from './components/ui/colors';
 
+// Always mounted so screen readers pick up toasts added later (a live region
+// that appears together with its content is often not announced).
 function ErrorToastManager() {
   const errorToasts = useUIStore((s) => s.errorToasts);
-  if (!errorToasts.length) return null;
   return (
-    <div style={{
-      position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)',
-      zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
-      pointerEvents: 'none',
-    }}>
+    <div
+      role="alert"
+      aria-live="assertive"
+      style={{
+        position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)',
+        zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+        pointerEvents: 'none',
+      }}
+    >
       {errorToasts.map((t) => (
-        <div key={t.id} style={{
-          background: 'rgba(239,68,68,0.95)', color: '#fff', borderRadius: 12,
+        <div key={t.id} className="fd-error-toast" style={{
+          background: TOAST.errorBg, color: TOAST.text, borderRadius: 12,
           padding: '9px 18px', fontSize: 13, fontWeight: 600,
-          boxShadow: '0 4px 24px rgba(0,0,0,0.25)', backdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255,255,255,0.12)',
-          animation: 'fdToastIn 0.2s ease',
-          whiteSpace: 'nowrap',
+          boxShadow: TOAST.shadow, backdropFilter: 'blur(12px)',
+          border: `1px solid ${TOAST.border}`,
+          animation: 'fdToastIn 0.2s cubic-bezier(0.23, 1, 0.32, 1)',
+          maxWidth: 'calc(100vw - 32px)', overflowWrap: 'anywhere', textAlign: 'center',
         }}>
           {t.message}
         </div>
       ))}
-      <style>{`@keyframes fdToastIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }`}</style>
+      {errorToasts.length > 0 && (
+        <style>{`@keyframes fdToastIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } } @media (prefers-reduced-motion: reduce) { .fd-error-toast { animation: none !important; } }`}</style>
+      )}
     </div>
   );
 }
@@ -61,7 +70,7 @@ function ScrollToTop() {
 
 function applyDarkMode(darkMode) {
   document.documentElement.classList.toggle('dark', darkMode);
-  const themeColor = darkMode ? '#030712' : '#f9fafb';
+  const themeColor = darkMode ? APP_BG.dark : APP_BG.light;
   document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
     el.setAttribute('content', themeColor);
   });
@@ -76,7 +85,8 @@ function DarkModeSync() {
 }
 
 function DemoShell() {
-  const { enterDemo, exitDemo } = useUIStore();
+  const enterDemo = useUIStore((s) => s.enterDemo);
+  const exitDemo = useUIStore((s) => s.exitDemo);
   const setDemoLayout = useWidgetStore((s) => s.setDemoLayout);
 
   useEffect(() => {
@@ -94,9 +104,12 @@ function DemoShell() {
 
 function AppShell() {
   const user = useAuthStore((s) => s.user);
-  const { fetchProfile, profile } = useProfileStore();
-  const { showUsernameModal, setShowUsernameModal } = useUIStore();
-  const { load: loadGamification, reset: resetGamification } = useGamificationStore();
+  const fetchProfile = useProfileStore((s) => s.fetchProfile);
+  const profile = useProfileStore((s) => s.profile);
+  const showUsernameModal = useUIStore((s) => s.showUsernameModal);
+  const setShowUsernameModal = useUIStore((s) => s.setShowUsernameModal);
+  const loadGamification = useGamificationStore((s) => s.load);
+  const resetGamification = useGamificationStore((s) => s.reset);
 
   useEffect(() => {
     if (user) {
@@ -135,9 +148,16 @@ function AdminGate() {
   useEffect(() => {
     checkIsAdmin().then(setStatus).catch(() => setStatus(false));
   }, []);
-  if (status === null) return <div className="min-h-screen bg-gray-50 dark:bg-gray-950" />;
+  if (status === null) return <div className="min-h-screen bg-app" />;
   if (status) return <AdminPage />;
   return <NotFoundPage />;
+}
+
+// Root error boundary that clears its fallback when the route changes, so one
+// broken page does not take over every other route.
+function RoutedBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 export default function App() {
@@ -150,27 +170,29 @@ export default function App() {
   }, [initialize, cleanup]);
 
   return (
-    <BrowserRouter>
-      <DarkModeSync />
-      <ScrollToTop />
-      <XPToastManager />
-      <ErrorToastManager />
-      <MusicPlayer />
-      <ErrorBoundary>
-        <Routes>
-          <Route path="/" element={<Suspense fallback={<LoadingScreen />}><LandingPage /></Suspense>} />
-          <Route path="/login" element={<Suspense fallback={<LoadingScreen />}><Login /></Suspense>} />
-          <Route path="/signup" element={<Suspense fallback={<LoadingScreen />}><Signup /></Suspense>} />
-          <Route path="/app" element={<AppShell />} />
-          <Route path="/demo" element={<DemoShell />} />
-          <Route path="/terms" element={<Suspense fallback={<LoadingScreen />}><TermsPage /></Suspense>} />
-          <Route path="/privacy" element={<Suspense fallback={<LoadingScreen />}><PrivacyPage /></Suspense>} />
-          <Route path="/changelog" element={<Suspense fallback={<LoadingScreen />}><ChangelogPage /></Suspense>} />
-          <Route path="/faq" element={<Suspense fallback={<LoadingScreen />}><FAQPage /></Suspense>} />
-          <Route path="/admin" element={<Suspense fallback={<LoadingScreen />}><AdminGate /></Suspense>} />
-          <Route path="*" element={<Suspense fallback={<LoadingScreen />}><NotFoundPage /></Suspense>} />
-        </Routes>
-      </ErrorBoundary>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <DarkModeSync />
+        <ScrollToTop />
+        <XPToastManager />
+        <ErrorToastManager />
+        <MusicPlayer />
+        <RoutedBoundary>
+          <Routes>
+            <Route path="/" element={<Suspense fallback={<LoadingScreen />}><LandingPage /></Suspense>} />
+            <Route path="/login" element={<Suspense fallback={<LoadingScreen />}><Login /></Suspense>} />
+            <Route path="/signup" element={<Suspense fallback={<LoadingScreen />}><Signup /></Suspense>} />
+            <Route path="/app" element={<AppShell />} />
+            <Route path="/demo" element={<DemoShell />} />
+            <Route path="/terms" element={<Suspense fallback={<LoadingScreen />}><TermsPage /></Suspense>} />
+            <Route path="/privacy" element={<Suspense fallback={<LoadingScreen />}><PrivacyPage /></Suspense>} />
+            <Route path="/changelog" element={<Suspense fallback={<LoadingScreen />}><ChangelogPage /></Suspense>} />
+            <Route path="/faq" element={<Suspense fallback={<LoadingScreen />}><FAQPage /></Suspense>} />
+            <Route path="/admin" element={<Suspense fallback={<LoadingScreen />}><AdminGate /></Suspense>} />
+            <Route path="*" element={<Suspense fallback={<LoadingScreen />}><NotFoundPage /></Suspense>} />
+          </Routes>
+        </RoutedBoundary>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
