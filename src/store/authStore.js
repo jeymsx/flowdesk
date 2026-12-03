@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { supabase } from '../services/supabase';
+import { supabase, isSupabaseConfigured, BACKEND_UNAVAILABLE_MESSAGE } from '../services/supabase';
 import { useWidgetStore } from './widgetStore';
 import { useEventsStore } from './eventsStore';
 import { useBookmarksStore } from './bookmarksStore';
@@ -69,6 +69,7 @@ export const useAuthStore = create((set, get) => ({
   },
 
   signUp: async (email, password) => {
+    if (!isSupabaseConfigured) throw new Error(BACKEND_UNAVAILABLE_MESSAGE);
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
     // When email confirmation is disabled in Supabase, a session is returned immediately
@@ -79,6 +80,7 @@ export const useAuthStore = create((set, get) => ({
   },
 
   signIn: async (email, password) => {
+    if (!isSupabaseConfigured) throw new Error(BACKEND_UNAVAILABLE_MESSAGE);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     set({ session: data.session, user: data.user });
@@ -86,6 +88,7 @@ export const useAuthStore = create((set, get) => ({
   },
 
   signInWithGoogle: async () => {
+    if (!isSupabaseConfigured) throw new Error(BACKEND_UNAVAILABLE_MESSAGE);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/app` },
