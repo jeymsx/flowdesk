@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Sidebar from './Sidebar';
+import Sidebar from './sidebar';
 import MobileNav from './MobileNav';
 import MobileWidgetsSheet from './MobileWidgetsSheet';
 import MobileProfileSheet from './MobileProfileSheet';
