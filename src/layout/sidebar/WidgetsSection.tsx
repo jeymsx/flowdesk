@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import type { WidgetDef } from '../../types/domain';
 import { WIDGET_ICONS } from '../widgetIcons';
-import { FOCUS, SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import { Collapsible, Icon } from './SidebarPrimitives';
 
 interface WidgetsSectionProps {
@@ -61,7 +62,7 @@ export default function WidgetsSection({ sidebarOpen, isDemo, focusRunning, allW
                   toggleWidget(widget.id);
                 }}
                 title={!sidebarOpen ? (demoLocked ? `${widget.label} (sign up to unlock)` : `${widget.label} (${visible ? 'visible' : 'hidden'})`) : undefined}
-                className={`group w-full flex items-center gap-2 px-2.5 py-1 rounded-md transition-colors text-xs font-medium hover:bg-surface-muted ${FOCUS} ${
+                className={`group w-full flex items-center gap-2 px-2.5 py-1 rounded-md transition-colors text-xs font-medium hover:bg-surface-muted ${FOCUS_RING} ${
                   demoLocked ? 'text-fg-subtle opacity-60'
                     : visible ? 'text-fg-label hover:text-fg dark:hover:text-fg-label'
                     : 'text-fg-subtle hover:text-fg-secondary'

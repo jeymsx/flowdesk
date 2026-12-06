@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/ui';
 import { DURATION } from '../../components/ui/motion';
-import { FOCUS, PRESS } from './constants';
+import { PRESS } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 
 interface SignOutDialogProps {
   panelRef: RefObject<HTMLDivElement>;
@@ -53,7 +54,7 @@ export default function SignOutDialog({ panelRef, onCancel, onConfirm }: SignOut
           <button
             type="button"
             onClick={onConfirm}
-            className={`flex-1 py-2 rounded-xl bg-inverse hover:bg-inverse-hover text-on-inverse text-sm font-semibold ${PRESS} ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
+            className={`flex-1 py-2 rounded-xl bg-inverse hover:bg-inverse-hover text-on-inverse text-sm font-semibold ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
           >
             Sign out
           </button>

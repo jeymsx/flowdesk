@@ -127,9 +127,17 @@ than hand-rolling a lookalike.
 | Empty list | `EmptyState` |
 | Load failure | `ErrorState` with `onRetry` |
 | Status label | `Badge` |
+| Widget title (icon + name in a widget header) | `WidgetTitle` (`gap="gap-1.5"` for the calendar's tighter header) |
+| Popover that closes on an outside click | `useClickOutside([panelRef, triggerRef], open, close)` |
+| Today's date that rolls over at midnight | `useDayKey()` |
+| XP, level, streak and today's task counts | `useProgressStats()` |
+| Error toast from a handler or store | `pushError(message)` from `store/uiStore` |
+| Dates as `YYYY-MM-DD`, "does this event fall on / overlap these days" | `toDateStr`, `shiftDate`, `overlapsDates` in `src/lib/dates.ts` |
 
 Composite controls (calendar cells, task rows, tabs, chips, swatches) stay native
-`<button>`s but must use `FOCUS_RING` / `FOCUS_RING_OFFSET` from `focus.ts`.
+`<button>`s but must use `FOCUS_RING` / `FOCUS_RING_OFFSET` from `focus.ts`
+(`FOCUS_RING_OFFSET_APP` / `FOCUS_RING_OFFSET_CANVAS` for filled controls on the
+app background and the landing page).
 
 ## States
 

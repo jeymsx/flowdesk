@@ -17,7 +17,7 @@ import {
   type DeleteEventHandler,
   type MonthGridCell,
 } from './calendarUtils';
-import { pushError } from './calendarWidgetUtils';
+import { pushError } from '../../store/uiStore';
 import CalendarFullscreenGrid from './CalendarFullscreenGrid';
 import CalendarFullscreenAddForm from './CalendarFullscreenAddForm';
 import CalendarFullscreenEventList from './CalendarFullscreenEventList';

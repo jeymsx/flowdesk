@@ -1,38 +1,16 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
 import { useWidgetStore } from '../../store/widgetStore';
 import { useGamificationStore, STREAK_MILESTONES } from '../../store/gamificationStore';
 import { SkeletonBlock, SkeletonLine } from '../../components/Skeleton';
+import { shiftDate } from '../../lib/dates';
+import { useDayKey } from '../../hooks/useDayKey';
 import type { CalendarEvent } from '../../types/domain';
 
 const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const STATS_PANEL_ID = 'streak-stats-panel';
-
-function toDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function shiftDate(dateStr: string, n: number): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return toDateStr(new Date(y, m - 1, d + n));
-}
-
-// Today's local date string; updates itself at local midnight so a widget
-// left open overnight rolls over to the new day.
-function useDayKey(): string {
-  const [day, setDay] = useState(() => toDateStr(new Date()));
-  useEffect(() => {
-    const now = new Date();
-    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const id = setTimeout(() => setDay(toDateStr(new Date())), nextMidnight.getTime() - now.getTime() + 1000);
-    return () => clearTimeout(id);
-  }, [day]);
-  return day;
-}
 
 interface DayStat {
   date: string;
@@ -181,12 +159,12 @@ export default function StreakWidget() {
     <div className="h-full flex flex-col p-3 gap-2 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
-        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+        <WidgetTitle>
           <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           Consistency
-        </h3>
+        </WidgetTitle>
       </div>
 
       {/* Current + best streak side by side */}

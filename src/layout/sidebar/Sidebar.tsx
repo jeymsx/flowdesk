@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
@@ -6,13 +6,12 @@ import { useProfileStore } from '../../store/profileStore';
 import { useWidgetStore } from '../../store/widgetStore';
 import { useEventsStore } from '../../store/eventsStore';
 import { useTagsStore } from '../../store/tagsStore';
-import { useGamificationStore, computeLevel, getLevelTitle } from '../../store/gamificationStore';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useDialog } from '../../hooks/useDialog';
 import { useShallow } from 'zustand/react/shallow';
 import { checkIsAdmin } from '../../services/admin';
-import { toDateStr, computeStreak } from '../../lib/dates';
+import { toDateStr } from '../../lib/dates';
 import ConfirmModal from '../../components/ConfirmModal';
 import DemoSignupPrompt from '../../components/DemoSignupPrompt';
 import WeeklyRecapModal from '../../components/gamification/WeeklyRecapModal';
@@ -30,7 +29,7 @@ import ChangelogDrawer from './ChangelogDrawer';
 import SignOutDialog from './SignOutDialog';
 import { useQuickAdd } from './useQuickAdd';
 import { useUsernameEdit } from './useUsernameEdit';
-import type { ProgressStats } from './types';
+import { useProgressStats } from '../../hooks/useProgressStats';
 
 export default function Sidebar() {
   const { sidebarOpen, toggleSidebar, darkMode, toggleDarkMode, layoutLocked, toggleLayoutLocked, focusRunning, setLeaveGuardPending, isDemo, exitDemo } = useUIStore(
@@ -69,7 +68,6 @@ export default function Sidebar() {
   );
   const { canInstall, install } = usePWAInstall();
 
-  const events = useEventsStore((s) => s.events);
   const addEvent = useEventsStore((s) => s.addEvent);
   const { tags, addTag, load: loadTags } = useTagsStore(
     useShallow((s) => ({ tags: s.tags, addTag: s.addTag, load: s.load }))
@@ -91,11 +89,7 @@ export default function Sidebar() {
   const [showProfile, setShowProfile] = useState(false);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
 
-  const { xp, loaded: gamLoaded } = useGamificationStore(
-    useShallow((s) => ({ xp: s.xp, loaded: s.loaded }))
-  );
-  const { level, xpInLevel, xpToNext } = computeLevel(xp);
-  const levelTitle = getLevelTitle(level);
+  const { stats, gamLoaded } = useProgressStats();
   const addTaskBtnRef = useRef<HTMLButtonElement>(null);
   const userBtnRef = useRef<HTMLButtonElement>(null);
   const helpBtnRef = useRef<HTMLDivElement>(null);
@@ -104,18 +98,6 @@ export default function Sidebar() {
   const signOutPanelRef = useRef<HTMLDivElement>(null);
 
   const today = toDateStr(new Date());
-  const { todayDone, todayTotal, streak } = useMemo(() => {
-    const todayEvts = events.filter((e) => {
-      const end = e.end_date || e.start_date;
-      return e.start_date <= today && end >= today;
-    });
-    return {
-      todayDone: todayEvts.filter((e) => e.completed).length,
-      todayTotal: todayEvts.length,
-      streak: computeStreak(events),
-    };
-  }, [events, today]);
-  const stats: ProgressStats = { xp, level, levelTitle, xpInLevel, xpToNext, streak, todayDone, todayTotal };
 
   useEffect(() => { if (user?.id) loadTags(user.id); }, [user?.id, loadTags]);
 

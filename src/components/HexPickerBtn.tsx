@@ -4,6 +4,7 @@ import { HexColorPicker } from 'react-colorful';
 import { EMPTY_SWATCH_BORDER, HEX_PLACEHOLDER } from './ui';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { useDialog } from '../hooks/useDialog';
+import { useClickOutside } from '../hooks/useClickOutside';
 
 /**
  * A small swatch button that opens ONLY a hex color picker (no preset grid).
@@ -32,16 +33,7 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
 
   useEffect(() => { setHex(color); }, [color]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      // Event targets of a document mousedown are DOM nodes.
-      const target = e.target as Node | null;
-      if (!popRef.current?.contains(target) && !btnRef.current?.contains(target)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
+  useClickOutside([popRef, btnRef], open, () => setOpen(false));
 
   // Focus moves to the popover panel on open (not the picker, whose :focus
   // style would change its look) and back to the swatch on close; no Tab trap.

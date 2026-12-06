@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { motion } from 'framer-motion';
 import { Spinner } from '../../components/ui';
 import { DURATION, EASE_OUT } from '../../components/ui/motion';
-import { FOCUS } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import type { UsernameEditState } from './useUsernameEdit';
 
 interface UsernameFieldProps {
@@ -23,7 +23,7 @@ export default function UsernameField({ usernameEdit, username }: UsernameFieldP
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-fg-muted">Username</span>
         {!editingUsername && (
-          <button type="button" onClick={openUsernameEdit} className={`text-xs font-medium text-accent-fg hover:underline underline-offset-2 rounded transition-colors ${FOCUS}`}>
+          <button type="button" onClick={openUsernameEdit} className={`text-xs font-medium text-accent-fg hover:underline underline-offset-2 rounded transition-colors ${FOCUS_RING}`}>
             Change
           </button>
         )}
@@ -60,11 +60,11 @@ export default function UsernameField({ usernameEdit, username }: UsernameFieldP
               {usernameError || (usernameStatus === 'available' ? 'Username available' : 'Letters, numbers, underscores')}
             </p>
             <div className="flex gap-2 shrink-0">
-              <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-subtle hover:text-fg-control rounded-lg transition-colors ${FOCUS}`}>Cancel</button>
+              <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-subtle hover:text-fg-control rounded-lg transition-colors ${FOCUS_RING}`}>Cancel</button>
               <button
                 type="submit"
                 disabled={savingUsername || usernameStatus !== 'available'}
-                className={`px-3 py-1.5 bg-accent-500 text-on-accent text-xs font-medium rounded-lg disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS}`}
+                className={`px-3 py-1.5 bg-accent-500 text-on-accent text-xs font-medium rounded-lg disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
               >
                 Save
               </button>

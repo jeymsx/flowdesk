@@ -1,6 +1,7 @@
 import { create, type StoreApi } from 'zustand';
 import { getGamification, saveDaily, awardXPRemote } from '../services/gamification';
 import { useUIStore } from './uiStore';
+import { toDateStr } from '../lib/dates';
 import type { DailyState } from '../types/domain';
 
 // ── Level system ───────────────────────────────────────────────────────────────
@@ -91,8 +92,7 @@ export const STREAK_MILESTONES = [
 // getDayOfYear uses Date.UTC() arithmetic to stay DST-safe even though the
 // date string itself is derived from local time.
 function todayStr(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return toDateStr(new Date());
 }
 
 function buildDaily(date: string): DailyState {

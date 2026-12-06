@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useMilestonesStore } from '../../store/milestonesStore';
@@ -7,26 +8,13 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { Button, EmptyState, ErrorState, IconButton, Input } from '../../components/ui';
 import AnchoredPopover from '../music/AnchoredPopover';
 import { FOCUS_RING } from '../../components/ui/focus';
+import { useDayKey } from '../../hooks/useDayKey';
 import type { Milestone, MilestoneUpdate } from '../../types/domain';
 
 const MAX_DATE = '9999-12-31';
 
-function toDateStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-// Today's local date string; updates itself at local midnight so countdowns
-// and the upcoming/passed split roll over while the widget stays open.
-function useDayKey(): string {
-  const [day, setDay] = useState(() => toDateStr(new Date()));
-  useEffect(() => {
-    const now = new Date();
-    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const id = setTimeout(() => setDay(toDateStr(new Date())), nextMidnight.getTime() - now.getTime() + 1000);
-    return () => clearTimeout(id);
-  }, [day]);
-  return day;
-}
+// Today's date (useDayKey) rolls over at local midnight, so countdowns and the
+// upcoming/passed split stay right while the widget stays open.
 
 function getDaysLeft(dateStr: string): number {
   const today = new Date();
@@ -380,10 +368,10 @@ export default function MilestonesWidget() {
 
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+        <WidgetTitle>
           <FlagIcon className="w-4 h-4 text-accent-fg" />
           Milestones
-        </h3>
+        </WidgetTitle>
         <IconButton
           ref={addBtnRef}
           size="sm"

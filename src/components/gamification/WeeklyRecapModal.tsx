@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useGamificationStore, computeLevel, getLevelTitle, CHALLENGE_POOL, getDailyChallengesForDate } from '../../store/gamificationStore';
 import { useEventsStore } from '../../store/eventsStore';
-import { toDateStr, shiftDate } from '../../lib/dates';
+import { toDateStr, shiftDate, overlapsDates } from '../../lib/dates';
 import { Modal, Button, IconButton, CloseIcon } from '../ui';
 
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -27,10 +27,7 @@ export default function WeeklyRecapModal({ onClose }: WeeklyRecapModalProps) {
     const date = shiftDate(today, i - 6);
     const [y, mo, da] = date.split('-').map(Number);
     const dayName = DAY_SHORT[new Date(y, mo - 1, da).getDay()];
-    const dayEvents = events.filter((e) => {
-      const end = e.end_date || e.start_date;
-      return e.start_date <= date && end >= date;
-    });
+    const dayEvents = events.filter((e) => overlapsDates(e, date));
     const done = dayEvents.filter((e) => e.completed).length;
     const total = dayEvents.length;
     return { date, dayName, done, total, isToday: date === today };

@@ -4,10 +4,8 @@ import { useUIStore } from '../store/uiStore';
 import { useAuthStore } from '../store/authStore';
 import { useProfileStore } from '../store/profileStore';
 import { useWidgetStore } from '../store/widgetStore';
-import { useEventsStore } from '../store/eventsStore';
-import { useGamificationStore, computeLevel, getLevelTitle } from '../store/gamificationStore';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { toDateStr, computeStreak } from '../lib/dates';
+import { useProgressStats } from '../hooks/useProgressStats';
 import BottomSheet from './BottomSheet';
 import ConfirmModal from '../components/ConfirmModal';
 import DailyChallenges from '../components/gamification/DailyChallenges';
@@ -59,20 +57,10 @@ export default function MobileProfileSheet() {
   const [showWeeklyRecap, setShowWeeklyRecap] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
 
-  const { xp, loaded: gamLoaded } = useGamificationStore(
-    useShallow((s) => ({ xp: s.xp, loaded: s.loaded }))
-  );
-  const { level, xpInLevel, xpToNext } = computeLevel(xp);
-  const levelTitle = getLevelTitle(level);
-  const events = useEventsStore((s) => s.events);
-  const streak = computeStreak(events);
-  const today = toDateStr(new Date());
-  const todayEvents = events.filter((e) => {
-    const end = e.end_date || e.start_date;
-    return e.start_date <= today && end >= today;
-  });
-  const todayDone = todayEvents.filter((e) => e.completed).length;
-  const todayTotal = todayEvents.length;
+  const {
+    stats: { xp, level, levelTitle, xpInLevel, xpToNext, streak, todayDone, todayTotal },
+    gamLoaded,
+  } = useProgressStats();
 
   const displayName = profile?.username || user?.email?.split('@')[0] || 'User';
   const initial = displayName[0]?.toUpperCase() ?? '?';

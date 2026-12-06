@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { DURATION, EASE_OUT } from '../ui/motion';
 import { CONTAINER } from '../ui/layout';
-import { FOCUS, fadeUp, staggerContainer } from './landingConstants';
+import { fadeUp, staggerContainer } from './landingConstants';
+import { FOCUS_RING_OFFSET_CANVAS } from '../ui/focus';
 
 export interface HeroIntroProps {
   signedIn: boolean;
@@ -65,7 +66,7 @@ export default function HeroIntro({ signedIn }: HeroIntroProps) {
           <button
             type="button"
             onClick={() => navigate('/app')}
-            className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
+            className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS_RING_OFFSET_CANVAS}`}
           >
             Go to your dashboard &rarr;
           </button>
@@ -74,14 +75,14 @@ export default function HeroIntro({ signedIn }: HeroIntroProps) {
             <button
               type="button"
               onClick={() => navigate('/signup')}
-              className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
+              className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS_RING_OFFSET_CANVAS}`}
             >
               Get started — it's free
             </button>
             <button
               type="button"
               onClick={() => navigate('/demo')}
-              className={`w-full sm:w-auto px-8 py-3 bg-surface border border-line-strong hover:border-line-heavy hover:bg-surface-muted text-fg-control text-sm font-medium rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] ${FOCUS}`}
+              className={`w-full sm:w-auto px-8 py-3 bg-surface border border-line-strong hover:border-line-heavy hover:bg-surface-muted text-fg-control text-sm font-medium rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] ${FOCUS_RING_OFFSET_CANVAS}`}
             >
               See it in action
             </button>

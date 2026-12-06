@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
@@ -13,7 +14,8 @@ import {
   getEventsForDay,
   type AddEventHandler,
 } from './calendarUtils';
-import { pushError } from './calendarWidgetUtils';
+import { overlapsDates } from '../../lib/dates';
+import { pushError } from '../../store/uiStore';
 import CalendarDayPopover from './CalendarDayPopover';
 import CalendarFullscreen from './CalendarFullscreen';
 import CalendarGrid from './CalendarGrid';
@@ -44,10 +46,7 @@ export default function CalendarWidget() {
   // Filter store events to the current month view
   const monthStart = toDateStr(new Date(year, month, 1));
   const monthEnd = toDateStr(new Date(year, month + 1, 0));
-  const events = allEvents.filter((e) => {
-    const end = e.end_date || e.start_date;
-    return e.start_date <= monthEnd && end >= monthStart;
-  });
+  const events = allEvents.filter((e) => overlapsDates(e, monthStart, monthEnd));
 
   const weeks = getMonthGrid(year, month);
   const monthLabel = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -108,12 +107,12 @@ export default function CalendarWidget() {
       <div className="h-full flex flex-col overflow-hidden relative select-none">
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-2 shrink-0">
-          <h3 className="font-semibold text-fg flex items-center gap-1.5 text-sm">
+          <WidgetTitle gap="gap-1.5">
             <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             Calendar
-          </h3>
+          </WidgetTitle>
           <div className="flex items-center gap-0.5">
             <span className="text-xs font-medium text-fg-body mr-1">{monthLabel}</span>
             {!isCurrentMonth && (

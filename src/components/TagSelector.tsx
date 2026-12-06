@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect, type KeyboardEvent } from 'react';
+import { useState, useRef, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useUIStore } from '../store/uiStore';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { useDialog } from '../hooks/useDialog';
+import { useClickOutside } from '../hooks/useClickOutside';
 import { DEFAULT_ITEM_COLOR, ON_COLOR } from './ui';
 import type { Tag } from '../types/domain';
 
@@ -30,18 +31,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      // Event targets of a document mousedown are DOM nodes.
-      const target = e.target as Node | null;
-      if (!popRef.current?.contains(target) && !btnRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
+  useClickOutside([popRef, btnRef], open, () => setOpen(false));
 
   // Focus moves into the popover on open and back to the trigger on close. No
   // Tab trap: it is a light popover. Escape stays with useEscapeKey below,

@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../store/authStore';
 import { useProfileStore } from '../store/profileStore';
 import { useUIStore } from '../store/uiStore';
-import { validateUsername, USERNAME_MAX } from '../services/profiles';
+import { isUniqueViolation, validateUsername, USERNAME_MAX } from '../services/profiles';
 import { Modal, IconButton, CloseIcon, Spinner } from './ui';
 import type { UsernameProblem } from '../types/domain';
 
@@ -49,11 +49,9 @@ export default function UsernameModal() {
       // The modal is only mounted for a signed-in user; same TypeError as before if not.
       await updateUsername(user!.id, trimmed);
       setShowUsernameModal(false);
-    } catch (caught) {
-      // Supabase/PostgREST error shape (or anything else thrown).
-      const err = caught as { code?: string; message?: string } | null | undefined;
+    } catch (err) {
       setError(
-        err?.code === '23505' || err?.message?.includes('unique')
+        isUniqueViolation(err)
           ? 'That username is already taken'
           : 'Could not save username. Try again.'
       );

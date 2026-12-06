@@ -100,8 +100,6 @@ export const SIDEBAR_ICONS = [
 
 // ── Focus rings ──────────────────────────────────────────────────────────────
 
-export const FOCUS_NO_OFFSET = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
-export const FOCUS = `${FOCUS_NO_OFFSET} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas`;
 
 // ── Animation variants ──────────────────────────────────────────────────────
 

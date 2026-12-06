@@ -1,5 +1,6 @@
 // Shared date helpers and constants for the calendar and tasks features.
 import { EVENT_COLORS } from '../../components/ui/colors';
+import { overlapsDates, toDateStr } from '../../lib/dates';
 import type { CalendarEvent, CalendarEventUpdate } from '../../types/domain';
 
 export { EVENT_COLORS };
@@ -26,12 +27,7 @@ export type AddEventHandler = (
 export type UpdateEventHandler = (id: string, updates: CalendarEventUpdate) => Promise<CalendarEvent>;
 export type DeleteEventHandler = (id: string) => Promise<void>;
 
-export function toDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+export { toDateStr };
 
 export function parseLocal(str: string): Date {
   const [y, m, d] = str.split('-').map(Number);
@@ -74,11 +70,7 @@ export function getMonthGrid(year: number, month: number): MonthGridCell[][] {
 
 export function getEventsForDay<T extends Pick<CalendarEvent, 'start_date' | 'end_date'>>(date: Date, events: T[]): T[] {
   const d = toDateStr(date);
-  return events.filter((evt) => {
-    const s = evt.start_date;
-    const e = evt.end_date || evt.start_date;
-    return d >= s && d <= e;
-  });
+  return events.filter((evt) => overlapsDates(evt, d));
 }
 
 /** Shortens a user title for confirm-dialog messages. */

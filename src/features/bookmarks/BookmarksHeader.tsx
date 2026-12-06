@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { IconButton } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
@@ -15,12 +16,12 @@ interface BookmarksHeaderProps {
 export default function BookmarksHeader({ view, onViewChange, addBtnRef, showAdd, setShowAdd }: BookmarksHeaderProps) {
   return (
     <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-      <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+      <WidgetTitle>
         <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
         </svg>
         Bookmarks
-      </h3>
+      </WidgetTitle>
       <div className="flex items-center gap-1">
         <button type="button" onClick={() => onViewChange('list')}
           className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-fg' : 'text-fg-icon hover:text-fg-control'}`}

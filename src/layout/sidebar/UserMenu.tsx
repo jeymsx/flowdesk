@@ -2,7 +2,7 @@ import type { AriaAttributes, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { LATEST_RELEASE } from '../../data/changelog';
-import { FOCUS } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 
 // Row used inside the user menu popover
 interface MenuRowProps {
@@ -24,7 +24,7 @@ function MenuRow({ iconD, label, onClick, danger = false, hasChevron = false, ba
       onClick={onClick}
       aria-expanded={expanded}
       aria-haspopup={haspopup}
-      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${FOCUS} ${
+      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${FOCUS_RING} ${
         danger
           ? 'text-danger hover:bg-danger-soft'
           : 'text-fg-secondary hover:bg-surface-subtle hover:text-fg'

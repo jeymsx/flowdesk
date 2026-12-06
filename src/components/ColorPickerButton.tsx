@@ -4,6 +4,7 @@ import { HexColorPicker } from 'react-colorful';
 import { PICKER_PRESETS, HEX_PLACEHOLDER } from './ui';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { useDialog } from '../hooks/useDialog';
+import { useClickOutside } from '../hooks/useClickOutside';
 
 /**
  * A compact color swatch that opens a popover with preset swatches + a custom hex picker.
@@ -30,19 +31,10 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
 
   useEffect(() => { setHex(color); }, [color]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      // Event targets of a document mousedown are DOM nodes.
-      const target = e.target as Node | null;
-      if (!popRef.current?.contains(target) && !btnRef.current?.contains(target)) {
-        setOpen(false);
-        setShowCustom(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
+  useClickOutside([popRef, btnRef], open, () => {
+    setOpen(false);
+    setShowCustom(false);
+  });
 
   // Focus moves into the popover on open and back to the swatch on close (no
   // Tab trap). Escape stays with the capture-phase useEscapeKey below so it

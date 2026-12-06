@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { SavedLayout } from '../../types/domain';
-import { FOCUS, PRESS, SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { PRESS, SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import { Collapsible, Icon } from './SidebarPrimitives';
 
 interface SavedLayoutsSectionProps {
@@ -73,7 +74,7 @@ export default function SavedLayoutsSection({
                   <button type="button" onClick={() => applySavedLayout(sl.id)} title={sl.name}
                     aria-label={!sidebarOpen ? sl.name : undefined}
                     aria-current={activeSavedLayoutId === sl.id ? 'true' : undefined}
-                    className={`flex-1 flex items-center gap-1.5 text-left text-xs font-medium text-fg-secondary truncate min-w-0 rounded ${FOCUS}`}
+                    className={`flex-1 flex items-center gap-1.5 text-left text-xs font-medium text-fg-secondary truncate min-w-0 rounded ${FOCUS_RING}`}
                   >
                     {activeSavedLayoutId === sl.id && <span className="w-1.5 h-1.5 rounded-full bg-accent-500 shrink-0" aria-hidden="true" />}
                     <span className="truncate">{sidebarOpen ? sl.name : <Icon d="M4 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1v-2zM14 13a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1v-2z" />}</span>
@@ -81,10 +82,10 @@ export default function SavedLayoutsSection({
                   {sidebarOpen && (
                     // Revealed on hover, and whenever keyboard focus is inside the row.
                     <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity shrink-0">
-                      <button type="button" onClick={() => { setEditingId(sl.id); setEditingName(sl.name); }} className={`p-1 rounded hover:bg-surface-strong text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS}`} title="Rename" aria-label="Rename layout">
+                      <button type="button" onClick={() => { setEditingId(sl.id); setEditingName(sl.name); }} className={`p-1 rounded hover:bg-surface-strong text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS_RING}`} title="Rename" aria-label="Rename layout">
                         <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                       </button>
-                      <button type="button" onClick={() => onRequestDelete(sl.id)} className={`p-1 rounded hover:bg-danger-soft-hover text-fg-icon hover:text-danger ${PRESS} ${FOCUS}`} title="Delete" aria-label="Delete layout">
+                      <button type="button" onClick={() => onRequestDelete(sl.id)} className={`p-1 rounded hover:bg-danger-soft-hover text-fg-icon hover:text-danger ${PRESS} ${FOCUS_RING}`} title="Delete" aria-label="Delete layout">
                         <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                       </button>
                     </div>
@@ -104,10 +105,10 @@ export default function SavedLayoutsSection({
                   placeholder="Layout name…"
                   className="flex-1 text-xs px-1.5 py-0.5 rounded border border-line-heavy bg-surface-raised text-fg placeholder-fg-placeholder outline-none focus:border-accent-400 min-w-0"
                 />
-                <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-on-accent disabled:opacity-50 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
+                <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-on-accent disabled:opacity-50 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS_RING}`}>Save</button>
               </form>
             ) : (
-              <button type="button" onClick={() => setShowSaveInput(true)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-fg hover:bg-accent-500/10 transition-colors ${FOCUS}`}>
+              <button type="button" onClick={() => setShowSaveInput(true)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-fg hover:bg-accent-500/10 transition-colors ${FOCUS_RING}`}>
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
                 Save current layout
               </button>

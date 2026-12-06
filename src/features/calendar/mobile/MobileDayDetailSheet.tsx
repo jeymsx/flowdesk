@@ -11,7 +11,7 @@ import {
   type UpdateEventHandler,
   type DeleteEventHandler,
 } from '../calendarUtils';
-import { pushError } from './mobileCalendarUtils';
+import { pushError } from '../../../store/uiStore';
 import MobileDayAddForm from './MobileDayAddForm';
 import MobileDayEventList from './MobileDayEventList';
 import type { CalendarEvent } from '../../../types/domain';

@@ -19,7 +19,7 @@ import {
   type AddEventHandler,
   type DeleteEventHandler,
 } from './calendarUtils';
-import { pushError } from './calendarWidgetUtils';
+import { pushError } from '../../store/uiStore';
 import type { CalendarEvent } from '../../types/domain';
 
 // ── Day popover (anchored below the clicked cell, no overlay) ─────────────────

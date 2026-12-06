@@ -1,9 +1,6 @@
 // Pure helpers and constants for TasksWidget.
-import { useUIStore } from '../../store/uiStore';
-import { toDateStr } from '../calendar/calendarUtils';
+import { overlapsDates, toDateStr } from '../../lib/dates';
 import type { CalendarEvent } from '../../types/domain';
-
-export const pushError = (message: string) => useUIStore.getState().pushError(message);
 
 export type TaskFilter = 'today' | 'upcoming' | 'past' | 'all';
 
@@ -35,18 +32,12 @@ export function isOverdue(evt: CalendarEvent): boolean {
 
 export function applyFilter(events: CalendarEvent[], filter: TaskFilter, dateOverride: string): CalendarEvent[] {
   if (dateOverride) {
-    return events.filter((e) => {
-      const end = e.end_date || e.start_date;
-      return e.start_date <= dateOverride && end >= dateOverride;
-    });
+    return events.filter((e) => overlapsDates(e, dateOverride));
   }
   const today = toDateStr(new Date());
   switch (filter) {
     case 'today':
-      return events.filter((e) => {
-        const end = e.end_date || e.start_date;
-        return e.start_date <= today && end >= today;
-      });
+      return events.filter((e) => overlapsDates(e, today));
     case 'upcoming':
       return events.filter((e) => e.start_date > today);
     case 'past':

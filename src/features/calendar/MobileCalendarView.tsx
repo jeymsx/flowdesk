@@ -11,7 +11,8 @@ import {
   getMonthGrid,
   type AddEventHandler,
 } from './calendarUtils';
-import { pushError } from './mobile/mobileCalendarUtils';
+import { overlapsDates } from '../../lib/dates';
+import { pushError } from '../../store/uiStore';
 import MobileDayDetailSheet from './mobile/MobileDayDetailSheet';
 import MobileMonthGrid from './mobile/MobileMonthGrid';
 import type { CalendarEventUpdate } from '../../types/domain';
@@ -38,10 +39,7 @@ export default function MobileCalendarView() {
 
   const monthStart = toDateStr(new Date(year, month, 1));
   const monthEnd = toDateStr(new Date(year, month + 1, 0));
-  const events = allEvents.filter((e) => {
-    const end = e.end_date || e.start_date;
-    return e.start_date <= monthEnd && end >= monthStart;
-  });
+  const events = allEvents.filter((e) => overlapsDates(e, monthStart, monthEnd));
 
   const weeks = getMonthGrid(year, month);
   const monthLabel = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });

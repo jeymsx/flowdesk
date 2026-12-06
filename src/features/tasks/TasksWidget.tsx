@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
@@ -6,7 +7,8 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { IconButton, Spinner, ErrorState, EmptyState } from '../../components/ui';
 import { useDialog } from '../../hooks/useDialog';
 import { FOCUS_RING, PRESS, truncateTitle } from '../calendar/calendarUtils';
-import { PAGE_SIZE, PAGINATED_FILTERS, applyFilter, pushError, type TaskFilter } from './taskUtils';
+import { PAGE_SIZE, PAGINATED_FILTERS, applyFilter, type TaskFilter } from './taskUtils';
+import { pushError } from '../../store/uiStore';
 import { useTaskOrder } from './useTaskOrder';
 import { useAddTask } from './useAddTask';
 import { useTaskEditor } from './useTaskEditor';
@@ -96,12 +98,12 @@ export default function TasksWidget() {
 
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+        <WidgetTitle>
           <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           Tasks
-        </h3>
+        </WidgetTitle>
         <div className="flex items-center gap-2">
           {filtered.length > 0 && (
             <span className="text-xs font-semibold text-fg-subtle">

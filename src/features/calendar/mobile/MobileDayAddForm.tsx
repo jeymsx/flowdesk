@@ -3,7 +3,8 @@ import TagSelector from '../../../components/TagSelector';
 import HexPickerBtn from '../../../components/HexPickerBtn';
 import { Button } from '../../../components/ui';
 import { EVENT_COLORS, FOCUS_RING, FOCUS_RING_OFFSET, PRESS, type AddEventHandler } from '../calendarUtils';
-import { pushError, SWATCH_PRESS } from './mobileCalendarUtils';
+import { pushError } from '../../../store/uiStore';
+import { SWATCH_PRESS } from './mobileCalendarUtils';
 import type { Tag } from '../../../types/domain';
 
 export interface MobileDayAddFormProps {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FOCUS, FOCUS_NO_OFFSET } from './landingConstants';
+import { FOCUS_RING, FOCUS_RING_OFFSET_CANVAS } from '../ui/focus';
 import { HERO_PRESETS, fmtSecs, type HeroPresetKey } from './heroWidgetData';
 
 // ── Hero Widget: Focus Timer (exact replica of FocusWidget) ─────────────────
@@ -50,7 +50,7 @@ export default function HeroFocusCard() {
             type="button"
             onClick={() => handlePreset(key)}
             aria-pressed={activeKey === key}
-            className={`flex flex-col items-center py-1.5 px-0.5 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_NO_OFFSET} ${
+            className={`flex flex-col items-center py-1.5 px-0.5 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
               activeKey === key
                 ? 'bg-accent-500/15 text-accent-fg'
                 : 'bg-surface-subtle text-fg-muted'
@@ -93,7 +93,7 @@ export default function HeroFocusCard() {
             type="button"
             onClick={() => setRunning((v) => !v)}
             aria-label={running ? 'Pause' : 'Start'}
-            className={`w-14 h-14 flex items-center justify-center rounded-full text-on-accent shadow-lg bg-accent-500 hover:bg-accent-600 shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}
+            className={`w-14 h-14 flex items-center justify-center rounded-full text-on-accent shadow-lg bg-accent-500 hover:bg-accent-600 shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING_OFFSET_CANVAS}`}
           >
             {running
               ? <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>

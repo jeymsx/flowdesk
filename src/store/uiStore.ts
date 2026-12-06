@@ -112,3 +112,6 @@ export const useUIStore = create<UIState>()((set) => ({
     }, 3500);
   },
 }));
+
+/** Shows an error toast; for use outside React components and in event handlers. */
+export const pushError = (message: string): void => useUIStore.getState().pushError(message);

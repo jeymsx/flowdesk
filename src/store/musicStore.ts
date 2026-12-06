@@ -4,7 +4,7 @@ import {
   createMusicLink as createMusicLinkService,
   deleteMusicLink as deleteMusicLinkService,
 } from '../services/musicLinks';
-import { useUIStore } from './uiStore';
+import { pushError } from './uiStore';
 import type { MusicLinkRow, MusicMedia, MusicMediaInput, MusicProvider, SavedMusicLink } from '../types/domain';
 
 const LS_KEY = 'fd_music_saved';
@@ -31,10 +31,6 @@ function persistSaved(links: SavedMusicLink[]) {
 
 function clearGuestLinks() {
   try { localStorage.removeItem(LS_KEY); } catch {}
-}
-
-function pushError(message: string) {
-  useUIStore.getState().pushError(message);
 }
 
 function normalizeMedia(media: MusicMediaInput | null | undefined): MusicMedia | null {

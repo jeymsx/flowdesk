@@ -3,9 +3,10 @@ import { getLevelTitle } from '../../store/gamificationStore';
 import DailyChallenges from '../../components/gamification/DailyChallenges';
 import { SkeletonBlock, SkeletonLine } from '../../components/Skeleton';
 import { ACCENT_GLOW } from '../../components/ui';
-import { FOCUS, SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { SECTION_TOGGLE_CLS, chevronCls } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import { Collapsible } from './SidebarPrimitives';
-import type { ProgressStats } from './types';
+import type { ProgressStats } from '../../hooks/useProgressStats';
 
 interface ProgressSectionProps {
   isDemo: boolean;
@@ -130,7 +131,7 @@ export default function ProgressSection({ isDemo, sidebarOpen, gamLoaded, stats,
               {isDemo && (
                 <button
                   type="button"
-                  className={`absolute inset-0 w-full z-raised rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-overlay/30 dark:bg-overlay/50 backdrop-blur-[1px] ${FOCUS}`}
+                  className={`absolute inset-0 w-full z-raised rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-overlay/30 dark:bg-overlay/50 backdrop-blur-[1px] ${FOCUS_RING}`}
                   onClick={onDemoPrompt}
                 >
                   <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center" aria-hidden="true">
@@ -147,7 +148,7 @@ export default function ProgressSection({ isDemo, sidebarOpen, gamLoaded, stats,
                   type="button"
                   onClick={onOpenLeaderboard}
                   aria-haspopup="dialog"
-                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-chip dark:hover:bg-surface-chip/60 transition-colors ${FOCUS}`}
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-chip dark:hover:bg-surface-chip/60 transition-colors ${FOCUS_RING}`}
                 >
                   <div className="flex items-center gap-1.5 text-fg-muted">
                     <svg className="w-3.5 h-3.5 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

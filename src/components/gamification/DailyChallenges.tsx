@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useGamificationStore, CHALLENGE_POOL, getDailyChallengesForDate } from '../../store/gamificationStore';
 import { useEventsStore } from '../../store/eventsStore';
-import { toDateStr, computeStreak } from '../../lib/dates';
+import { toDateStr, computeStreak, overlapsDates } from '../../lib/dates';
 
 export default function DailyChallenges() {
   const { daily, completeChallenge, ensureToday, focusSessionsToday, loaded } = useGamificationStore(
@@ -17,10 +17,7 @@ export default function DailyChallenges() {
   const events = useEventsStore((s) => s.events);
 
   const today = toDateStr(new Date());
-  const todayEvents = events.filter((e) => {
-    const end = e.end_date || e.start_date;
-    return e.start_date <= today && end >= today;
-  });
+  const todayEvents = events.filter((e) => overlapsDates(e, today));
   const tasksDoneToday = todayEvents.filter((e) => e.completed).length;
   const tasksTotalToday = todayEvents.length;
   const streak = computeStreak(events);

@@ -3,7 +3,7 @@ import TagSelector from '../../components/TagSelector';
 import HexPickerBtn from '../../components/HexPickerBtn';
 import { Button, Input, Textarea } from '../../components/ui';
 import { EVENT_COLORS, FOCUS_RING_OFFSET, SWATCH_MOTION, type AddEventHandler } from './calendarUtils';
-import { pushError } from './calendarWidgetUtils';
+import { pushError } from '../../store/uiStore';
 import type { Tag } from '../../types/domain';
 
 export interface CalendarFullscreenAddFormProps {

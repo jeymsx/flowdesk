@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { EVENT_COLORS, type UpdateEventHandler } from '../calendarUtils';
-import { pushError } from './mobileCalendarUtils';
+import { pushError } from '../../../store/uiStore';
 import type { CalendarEvent } from '../../../types/domain';
 
 export interface MobileEventEditorState {

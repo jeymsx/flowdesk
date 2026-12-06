@@ -4,7 +4,8 @@ import TagSelector from '../../components/TagSelector';
 import HexPickerBtn from '../../components/HexPickerBtn';
 import { Button, IconButton, Input, Textarea, EVENT_COLORS } from '../../components/ui';
 import type { Tag } from '../../types/domain';
-import { FOCUS, PRESS } from './constants';
+import { PRESS } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import type { QuickAddState } from './useQuickAdd';
 
 interface QuickAddButtonProps {
@@ -25,7 +26,7 @@ export function QuickAddButton({ buttonRef, sidebarOpen, expanded, onOpen }: Qui
         aria-label={!sidebarOpen ? 'Add task' : undefined}
         aria-haspopup="dialog"
         aria-expanded={expanded}
-        className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border border-accent-200 dark:border-accent-500/25 text-accent-fg bg-accent-500/5 hover:bg-accent-500/10 hover:border-accent-400 dark:hover:border-accent-400 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS} ${!sidebarOpen ? 'justify-center' : ''}`}
+        className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border border-accent-200 dark:border-accent-500/25 text-accent-fg bg-accent-500/5 hover:bg-accent-500/10 hover:border-accent-400 dark:hover:border-accent-400 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${!sidebarOpen ? 'justify-center' : ''}`}
       >
         <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -107,7 +108,7 @@ export function QuickAddPopover({ quickAdd, anchorRef, sidebarOpen, today, tags,
                 <button key={c} type="button" onClick={() => setQuickColor(c)}
                   aria-label={`Color ${c}`}
                   aria-pressed={quickColor === c}
-                  className={`w-5 h-5 rounded-full transition-transform hover:scale-110 shrink-0 ${FOCUS}`}
+                  className={`w-5 h-5 rounded-full transition-transform hover:scale-110 shrink-0 ${FOCUS_RING}`}
                   style={{ backgroundColor: c, outline: quickColor === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
                 />
               ))}
@@ -118,7 +119,7 @@ export function QuickAddPopover({ quickAdd, anchorRef, sidebarOpen, today, tags,
                 {quickLoading ? '…' : '+ Add'}
               </Button>
               <button type="button" onClick={closeQuickAdd}
-                className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS}`}
+                className={`px-4 py-2.5 bg-surface-subtle text-fg-control text-sm font-medium rounded-xl hover:bg-surface-strong ${PRESS} ${FOCUS_RING}`}
               >
                 Cancel
               </button>

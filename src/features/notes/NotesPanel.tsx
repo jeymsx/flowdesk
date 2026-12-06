@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, type KeyboardEvent, type MouseEvent } from 'react';
 import { useNotesStore } from '../../store/notesStore';
 import { NotesSkeleton } from '../../components/Skeleton';
@@ -250,7 +251,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
       )}
 
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
-        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+        <WidgetTitle>
           <svg className="w-4 h-4 text-icon-notes" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
@@ -260,7 +261,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               {filteredNotes.length}{filteredNotes.length !== notes.length && `/${notes.length}`}
             </span>
           )}
-        </h3>
+        </WidgetTitle>
         <div className="flex items-center gap-1">
           {mode === 'widget' && supportsPiP && (
             <IconButton label="Pop out notes" onClick={onPopOut}>

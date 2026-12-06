@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react';
-import { checkUsernameAvailable, validateUsername } from '../../services/profiles';
+import { checkUsernameAvailable, isUniqueViolation, validateUsername } from '../../services/profiles';
 import { USERNAME_ERRORS } from './constants';
 
 export type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'same' | 'error';
@@ -74,12 +74,10 @@ export function useUsernameEdit({ userId, currentUsername, displayName, updateUs
       await updateUsername(userId, name);
       setEditingUsername(false);
       setUsernameStatus('idle');
-    } catch (caught) {
-      // Thrown value is untyped; Supabase/Postgres errors carry code and message.
-      const err = caught as { code?: string; message?: string } | null | undefined;
-      // Postgres unique violation — username was taken despite the availability check
-      // (most likely caused by RLS hiding other users' rows during the check)
-      if (err?.code === '23505' || err?.message?.includes('unique')) {
+    } catch (err) {
+      // Taken despite the availability check (most likely RLS hid other users'
+      // rows during the check).
+      if (isUniqueViolation(err)) {
         setUsernameStatus('taken');
         setUsernameError('Username already taken');
       } else {

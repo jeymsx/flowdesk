@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { ACCENT_GLOW } from '../../components/ui';
 import { DURATION, EASE_OUT } from '../../components/ui/motion';
-import { FOCUS, PRESS } from './constants';
+import { PRESS } from './constants';
+import { FOCUS_RING } from '../../components/ui/focus';
 import UsernameField from './UsernameField';
 import type { UsernameEditState } from './useUsernameEdit';
-import type { ProgressStats } from './types';
+import type { ProgressStats } from '../../hooks/useProgressStats';
 
 interface ProfileModalProps {
   panelRef: RefObject<HTMLDivElement>;
@@ -53,7 +54,7 @@ export default function ProfileModal({ panelRef, onClose, displayName, username,
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-control ${PRESS} ${FOCUS}`}
+            className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-control ${PRESS} ${FOCUS_RING}`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

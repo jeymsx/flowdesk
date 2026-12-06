@@ -7,5 +7,7 @@ export const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus
 export const FOCUS_RING_OFFSET = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`;
 // Controls on the app background (auth and public pages).
 export const FOCUS_RING_OFFSET_APP = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-app`;
+// Controls on the landing page background.
+export const FOCUS_RING_OFFSET_CANVAS = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas`;
 // Press feedback.
 export const PRESS = 'active:scale-[0.97] motion-reduce:transform-none';

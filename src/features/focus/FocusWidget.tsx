@@ -1,3 +1,4 @@
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useIsPresent, useReducedMotion } from 'framer-motion';
@@ -360,12 +361,12 @@ export default function FocusWidget() {
     <div ref={containerRef} className="h-full flex flex-col p-4 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-3 shrink-0">
-        <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
+        <WidgetTitle>
           <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Focus Timer
-        </h3>
+        </WidgetTitle>
         <div className="flex items-center gap-1">
           {/* Auto-continue toggle */}
           <button

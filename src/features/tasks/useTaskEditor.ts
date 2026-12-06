@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { EVENT_COLORS, type DeleteEventHandler, type UpdateEventHandler } from '../calendar/calendarUtils';
-import { pushError } from './taskUtils';
+import { pushError } from '../../store/uiStore';
 import type { CalendarEvent } from '../../types/domain';
 
 export interface UseTaskEditorParams {

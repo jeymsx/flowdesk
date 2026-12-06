@@ -49,3 +49,13 @@ export async function upsertProfile(userId: string, updates: { username?: string
   if (error) throw error;
   return data;
 }
+
+/**
+ * Whether a thrown save error is a unique-constraint violation (Postgres 23505),
+ * i.e. the username was taken between the availability check and the save.
+ */
+export function isUniqueViolation(error: unknown): boolean {
+  // Supabase/PostgREST errors carry code and message; anything else may be thrown.
+  const err = error as { code?: string; message?: string } | null | undefined;
+  return err?.code === '23505' || Boolean(err?.message?.includes('unique'));
+}
