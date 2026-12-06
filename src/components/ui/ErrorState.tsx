@@ -7,7 +7,14 @@
  *
  * Announced to screen readers (role="alert"). Omit onRetry to hide the button.
  */
-export default function ErrorState({ message = 'Something went wrong', onRetry, retryLabel = 'Retry', className = '' }) {
+interface ErrorStateProps {
+  message?: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  className?: string;
+}
+
+export default function ErrorState({ message = 'Something went wrong', onRetry, retryLabel = 'Retry', className = '' }: ErrorStateProps) {
   return (
     <div role="alert" className={`h-full flex flex-col items-center justify-center gap-2 p-4 text-center ${className}`}>
       <svg className="w-5 h-5 text-fg-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">

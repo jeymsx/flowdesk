@@ -1,4 +1,3 @@
-// @ts-check
 import { useEffect, useRef } from 'react';
 
 /**
@@ -10,13 +9,17 @@ import { useEffect, useRef } from 'react';
  * `event.stopPropagation()`, so Escape closes only the popover and not the
  * dialog underneath (whose listener runs later, in the bubble phase).
  */
-export function useEscapeKey(active, onEscape, { capture = false } = {}) {
+export function useEscapeKey(
+  active: boolean,
+  onEscape: (event: KeyboardEvent) => void,
+  { capture = false }: { capture?: boolean } = {},
+): void {
   const handlerRef = useRef(onEscape);
   useEffect(() => { handlerRef.current = onEscape; });
 
   useEffect(() => {
     if (!active) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') handlerRef.current?.(e); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') handlerRef.current?.(e); };
     window.addEventListener('keydown', onKey, capture);
     return () => window.removeEventListener('keydown', onKey, capture);
   }, [active, capture]);

@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * Client-side AES-GCM encryption for notes.
  *
@@ -13,10 +12,11 @@
 const ALGO = { name: 'AES-GCM', length: 256 };
 
 // Cache derived keys in memory for the session (PBKDF2 is intentionally slow)
-const keyCache = new Map();
+const keyCache = new Map<string, CryptoKey>();
 
-async function deriveKey(userId) {
-  if (keyCache.has(userId)) return keyCache.get(userId);
+async function deriveKey(userId: string): Promise<CryptoKey> {
+  const cached = keyCache.get(userId);
+  if (cached) return cached;
 
   const encoder = new TextEncoder();
 
@@ -44,7 +44,9 @@ async function deriveKey(userId) {
   return key;
 }
 
-async function encryptField(key, text) {
+async function encryptField(key: CryptoKey, text: string): Promise<string>;
+async function encryptField(key: CryptoKey, text: string | null | undefined): Promise<string | null | undefined>;
+async function encryptField(key: CryptoKey, text: string | null | undefined): Promise<string | null | undefined> {
   if (!text) return text;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(text);
@@ -55,12 +57,14 @@ async function encryptField(key, text) {
   // Encode in chunks: spreading a large array as arguments overflows the stack.
   let binary = '';
   for (let i = 0; i < combined.length; i += 0x8000) {
-    binary += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (combined.subarray(i, i + 0x8000))));
+    binary += String.fromCharCode(...combined.subarray(i, i + 0x8000));
   }
   return 'enc:' + btoa(binary);
 }
 
-async function decryptField(key, value) {
+async function decryptField(key: CryptoKey, value: string): Promise<string>;
+async function decryptField(key: CryptoKey, value: string | null | undefined): Promise<string | null | undefined>;
+async function decryptField(key: CryptoKey, value: string | null | undefined): Promise<string | null | undefined> {
   if (!value || !value.startsWith('enc:')) return value; // legacy plaintext fallback
   try {
     const combined = Uint8Array.from(atob(value.slice(4)), (c) => c.charCodeAt(0));
@@ -75,7 +79,13 @@ async function decryptField(key, value) {
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
-export async function encryptNote(userId, { title, content, tags }) {
+interface NoteFields {
+  title?: string | null;
+  content?: string | null;
+  tags?: string[] | null;
+}
+
+export async function encryptNote(userId: string, { title, content, tags }: NoteFields) {
   const key = await deriveKey(userId);
   const [encTitle, encContent] = await Promise.all([
     encryptField(key, title),
@@ -88,16 +98,16 @@ export async function encryptNote(userId, { title, content, tags }) {
   return { title: encTitle, content: encContent, tags: encTags };
 }
 
-export async function decryptNote(userId, note) {
+export async function decryptNote<T extends NoteFields>(userId: string, note: T): Promise<T & { tags: string[] }> {
   const key = await deriveKey(userId);
   const [title, content] = await Promise.all([
     decryptField(key, note.title),
     decryptField(key, note.content),
   ]);
-  let tags = note.tags || [];
+  let tags: string[] = note.tags || [];
   if (tags.length === 1 && tags[0]?.startsWith('enc:')) {
     try {
-      tags = JSON.parse(await decryptField(key, tags[0]));
+      tags = JSON.parse(await decryptField(key, tags[0])) as string[];
     } catch {
       tags = [];
     }
@@ -105,6 +115,6 @@ export async function decryptNote(userId, note) {
   return { ...note, title, content, tags };
 }
 
-export async function decryptNotes(userId, notes) {
+export async function decryptNotes<T extends NoteFields>(userId: string, notes: T[]): Promise<Array<T & { tags: string[] }>> {
   return Promise.all(notes.map((n) => decryptNote(userId, n)));
 }

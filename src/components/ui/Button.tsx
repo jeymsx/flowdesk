@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import Spinner from './Spinner';
 
 const BASE =
@@ -22,13 +22,23 @@ const VARIANTS = {
   ghost: 'text-fg-muted hover:bg-surface-subtle hover:text-fg font-medium',
   // red-500 bg, red-600 on hover, white semibold text
   danger: 'bg-danger hover:bg-danger-hover text-white font-semibold',
-};
+} as const;
 
 const SIZES = {
   sm: 'px-3 py-1.5 text-xs rounded-lg',
   md: 'px-4 py-2 text-sm rounded-xl',
   lg: 'px-5 py-2.5 text-sm rounded-xl',
-};
+} as const;
+
+export type ButtonVariant = keyof typeof VARIANTS;
+export type ButtonSize = keyof typeof SIZES;
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+}
 
 /**
  * Text button. The default (primary, lg) reproduces the app's dominant
@@ -36,7 +46,7 @@ const SIZES = {
  * text-sm font-semibold rounded-xl` button. Use className for width
  * (`w-full`, `flex-1`) and one-off spacing.
  */
-const Button = forwardRef(function Button(
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'lg', loading = false, disabled, type = 'button', className = '', children, ...rest },
   ref,
 ) {

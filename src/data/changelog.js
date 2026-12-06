@@ -315,5 +315,5 @@ export const RELEASES = [
 
 export const LATEST_RELEASE = RELEASES[0];
 
-// Category colors live with the other data colors in components/ui/colors.js.
+// Category colors live with the other data colors in components/ui/colors.ts.
 export { CHANGELOG_BADGE_CLASSES as COLOR_MAP, CHANGELOG_DOT_CLASSES as DOT_MAP } from '../components/ui/colors';

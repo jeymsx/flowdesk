@@ -13,6 +13,6 @@ export const BACKEND_UNAVAILABLE_MESSAGE =
   'Sign-in is unavailable right now. Try the demo instead.';
 
 export const supabase = createClient(
-  isSupabaseConfigured ? supabaseUrl : 'https://placeholder.supabase.invalid',
-  isSupabaseConfigured ? supabaseAnonKey : 'placeholder-anon-key',
+  (isSupabaseConfigured && supabaseUrl) || 'https://placeholder.supabase.invalid',
+  (isSupabaseConfigured && supabaseAnonKey) || 'placeholder-anon-key',
 );

@@ -10,12 +10,12 @@ Source of truth:
 | Colour tokens (light in `:root`, dark in `html.dark`) | `src/index.css` |
 | Tailwind mapping, type scale, radii, shadows | `tailwind.config.js` |
 | Primitives (Button, IconButton, Input, Modal…) | `src/components/ui/` |
-| Focus and press classes | `src/components/ui/focus.js` |
-| Stacking layers | `src/components/ui/layers.js` |
-| Motion curve and durations | `src/components/ui/motion.js` |
-| Page widths and gutter | `src/components/ui/layout.js` |
-| Breakpoints for JS | `src/components/ui/breakpoints.js` |
-| Dialog behaviour (focus, Escape, trap) | `src/hooks/useDialog.js` |
+| Focus and press classes | `src/components/ui/focus.ts` |
+| Stacking layers | `src/components/ui/layers.ts` |
+| Motion curve and durations | `src/components/ui/motion.ts` |
+| Page widths and gutter | `src/components/ui/layout.ts` |
+| Breakpoints for JS | `src/components/ui/breakpoints.ts` |
+| Dialog behaviour (focus, Escape, trap) | `src/hooks/useDialog.ts` |
 
 `npm run lint` enforces part of this (no arbitrary text sizes, no console, hooks
 rules); the rest is review.
@@ -55,7 +55,7 @@ and `app` in both themes:
   the large-text rule): only the landing hero does.
 - Links hover with an underline, not a lighter colour.
 
-Data colours (event, tag and chart palettes) live in `src/components/ui/colors.js`.
+Data colours (event, tag and chart palettes) live in `src/components/ui/colors.ts`.
 
 ## Type
 
@@ -91,7 +91,7 @@ timer) and must not go below 12.
 Use the named layers, never a raw number: `z-raised`, `z-sticky`, `z-nav`, `z-sheet`,
 `z-fullscreen`, `z-player`, `z-banner`, `z-popover`, `z-menu`, `z-modal`, `z-focus`,
 `z-dialog`, `z-picker`, `z-toast`. Inline styles use `LAYERS.<name>` from
-`layers.js`, which is the same table.
+`layers.ts`, which is the same table.
 
 ## Motion
 
@@ -129,7 +129,7 @@ than hand-rolling a lookalike.
 | Status label | `Badge` |
 
 Composite controls (calendar cells, task rows, tabs, chips, swatches) stay native
-`<button>`s but must use `FOCUS_RING` / `FOCUS_RING_OFFSET` from `focus.js`.
+`<button>`s but must use `FOCUS_RING` / `FOCUS_RING_OFFSET` from `focus.ts`.
 
 ## States
 
@@ -156,7 +156,7 @@ states.
 
 ```
 npm run lint        # ESLint, zero warnings, design guards included
-npm run typecheck   # tsc over files marked // @ts-check
+npm run typecheck   # tsc (strict) over src
 npm run build
 npm run test:e2e    # Playwright smoke tests (public pages and demo, no backend)
 ```

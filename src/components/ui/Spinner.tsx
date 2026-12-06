@@ -4,7 +4,7 @@ const SIZES = {
   md: 'w-5 h-5',
   lg: 'w-6 h-6',
   xl: 'w-8 h-8',
-};
+} as const;
 
 const TONES = {
   // border-2 border-accent-500 border-t-transparent (most common)
@@ -13,7 +13,15 @@ const TONES = {
   track: 'border-accent-500/20 border-t-accent-500',
   // inherits text color (inside buttons)
   current: 'border-current border-t-transparent',
-};
+} as const;
+
+interface SpinnerProps {
+  size?: keyof typeof SIZES;
+  tone?: keyof typeof TONES;
+  /** Accessible text; null makes the spinner decorative (aria-hidden). */
+  label?: string | null;
+  className?: string;
+}
 
 /**
  * Ring spinner, reproducing `w-5 h-5 border-2 border-accent-500
@@ -23,8 +31,8 @@ const TONES = {
  * spinner sits inside something that already announces state (e.g. a busy
  * Button), which makes it aria-hidden.
  */
-export default function Spinner({ size = 'md', tone = 'accent', label = 'Loading', className = '' }) {
-  const a11y = label ? { role: 'status', 'aria-label': label } : { 'aria-hidden': true };
+export default function Spinner({ size = 'md', tone = 'accent', label = 'Loading', className = '' }: SpinnerProps) {
+  const a11y = label ? { role: 'status', 'aria-label': label } : { 'aria-hidden': true as const };
   return (
     <span
       {...a11y}

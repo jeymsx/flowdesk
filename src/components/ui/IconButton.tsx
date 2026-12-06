@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 const BASE =
   'inline-flex items-center justify-center shrink-0 rounded-lg ' +
@@ -12,19 +12,28 @@ const VARIANTS = {
   default: 'text-fg-icon hover:text-fg-icon-hover hover:bg-surface-subtle',
   // text gray-400, hover text red-500, hover bg red-50|red-500/10
   danger: 'text-fg-icon hover:text-danger hover:bg-danger-soft',
-};
+} as const;
 
 const SIZES = {
   sm: 'p-1', // widget headers, inline rows
   md: 'p-1.5', // modal / panel close buttons
-};
+} as const;
+
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
+  label: string;
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+  /** Native tooltip; defaults to `label`, `false` turns it off. */
+  title?: string | false;
+  type?: 'button' | 'submit' | 'reset';
+}
 
 /**
  * Icon-only button. `label` is required: it becomes aria-label and, unless
  * title={false}, the native tooltip. Children are the icon (hidden from
  * assistive tech), e.g. <svg className="w-4 h-4" ...>.
  */
-const IconButton = forwardRef(function IconButton(
+const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, variant = 'default', size = 'md', title, type = 'button', className = '', children, ...rest },
   ref,
 ) {

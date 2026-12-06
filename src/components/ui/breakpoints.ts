@@ -1,4 +1,3 @@
-// @ts-check
 // Tailwind's default screens, for JS that must agree with the CSS breakpoints.
 export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 };
 

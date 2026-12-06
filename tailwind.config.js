@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-import { LAYERS } from './src/components/ui/layers.js';
+import { LAYERS } from './src/components/ui/layers.ts';
 
 // Theme-aware color backed by a CSS variable in src/index.css (RGB channels).
 // Opacity modifiers work: bg-surface/80, border-line/50, etc.
@@ -9,7 +9,7 @@ const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 const fixed = (name) => `rgb(var(--${name}))`;
 
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {

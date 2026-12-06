@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 
 // bg-surface-muted border border-line-strong rounded-xl
 // text-sm text-fg placeholder-fg-placeholder
@@ -13,10 +13,22 @@ const SIZES = {
   sm: 'py-1.5 text-sm',
   md: 'py-2 text-sm',
   lg: 'py-2.5 text-sm',
-};
+} as const;
+
+type FieldSize = keyof typeof SIZES;
+
+interface FieldProps {
+  label?: ReactNode;
+  hideLabel?: boolean;
+  size?: FieldSize;
+  wrapperClassName?: string;
+}
+
+export type InputProps = FieldProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>;
+export type TextareaProps = FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 /** Field label: visible small caption, or sr-only when hideLabel. */
-function FieldLabel({ htmlFor, hideLabel, children }) {
+function FieldLabel({ htmlFor, hideLabel, children }: { htmlFor: string; hideLabel: boolean; children: ReactNode }) {
   return (
     <label
       htmlFor={htmlFor}
@@ -33,7 +45,7 @@ function FieldLabel({ htmlFor, hideLabel, children }) {
  * Extra props go to the <input>. Use `className` for the input itself and
  * `wrapperClassName` for the outer div.
  */
-export const Input = forwardRef(function Input(
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, hideLabel = false, size = 'md', id, className = '', wrapperClassName = '', ...rest },
   ref,
 ) {
@@ -48,7 +60,7 @@ export const Input = forwardRef(function Input(
 });
 
 /** Multi-line variant (resize-none, same look). */
-export const Textarea = forwardRef(function Textarea(
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   { label, hideLabel = false, size = 'md', id, className = '', wrapperClassName = '', ...rest },
   ref,
 ) {

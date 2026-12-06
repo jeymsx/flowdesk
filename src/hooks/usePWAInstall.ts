@@ -1,13 +1,18 @@
-// @ts-check
 import { useState, useEffect } from 'react';
 
+// The install prompt event (Chromium only; not in TypeScript's DOM lib).
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 // Register at module scope so the event is captured even before React mounts
-let deferredPrompt = null;
-let _setState = null;
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let _setState: ((canInstall: boolean) => void) | null = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  deferredPrompt = e;
+  deferredPrompt = e as BeforeInstallPromptEvent;
   if (_setState) _setState(true);
 });
 

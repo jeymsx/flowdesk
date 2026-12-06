@@ -1,3 +1,22 @@
+import type { ReactNode } from 'react';
+
+interface EmptyStateAction {
+  label: ReactNode;
+  onClick: () => void;
+}
+
+interface EmptyStateProps {
+  icon?: ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  action?: EmptyStateAction | ReactNode;
+  className?: string;
+}
+
+function isAction(action: EmptyStateAction | ReactNode): action is EmptyStateAction {
+  return typeof action === 'object' && action !== null && 'label' in action && Boolean(action.label);
+}
+
 /**
  * Empty list / panel placeholder, reproducing the widget pattern
  * (Notes, Milestones):
@@ -11,7 +30,7 @@
  * decorative (aria-hidden).
  * action: { label, onClick } renders a text button; or pass any node.
  */
-export default function EmptyState({ icon, title, description, action, className = '' }) {
+export default function EmptyState({ icon, title, description, action, className = '' }: EmptyStateProps) {
   return (
     <div className={`flex flex-col items-center justify-center h-full text-center py-6 ${className}`}>
       {icon && (
@@ -21,7 +40,7 @@ export default function EmptyState({ icon, title, description, action, className
       )}
       {title && <p className="text-xs text-fg-subtle">{title}</p>}
       {description && <p className="text-xs text-fg-faint mt-0.5">{description}</p>}
-      {action && (action.label ? (
+      {action && (isAction(action) ? (
         <button
           type="button"
           onClick={action.onClick}

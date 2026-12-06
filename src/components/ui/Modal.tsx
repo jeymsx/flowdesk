@@ -1,8 +1,22 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import IconButton from './IconButton';
 import CloseIcon from './CloseIcon';
+
+interface ModalProps {
+  open?: boolean;
+  onClose?: () => void;
+  children?: ReactNode;
+  label?: string;
+  labelledBy?: string;
+  describedBy?: string;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  closeOnOverlay?: boolean;
+  zIndex?: string;
+  overlayClassName?: string;
+  className?: string;
+}
 
 /**
  * Modal shell: portal + scrim + centered panel.
@@ -30,8 +44,8 @@ export default function Modal({
   zIndex = 'z-modal',
   overlayClassName = 'bg-scrim/50 backdrop-blur-sm',
   className = 'max-w-md',
-}) {
-  const panelRef = useRef(null);
+}: ModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
   const downOnOverlay = useRef(false);
   useDialog(panelRef, { open, onClose, initialFocusRef });
 
@@ -69,7 +83,17 @@ export default function Modal({
  *   desc:  text-xs text-fg-subtle mt-0.5
  * Pass `titleId` and give the same id to <Modal labelledBy>.
  */
-export function ModalHeader({ title, description, titleId, descriptionId, onClose, closeLabel = 'Close', className = 'mb-5' }) {
+interface ModalHeaderProps {
+  title: ReactNode;
+  description?: ReactNode;
+  titleId?: string;
+  descriptionId?: string;
+  onClose?: () => void;
+  closeLabel?: string;
+  className?: string;
+}
+
+export function ModalHeader({ title, description, titleId, descriptionId, onClose, closeLabel = 'Close', className = 'mb-5' }: ModalHeaderProps) {
   return (
     <div className={`flex items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0">

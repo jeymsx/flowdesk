@@ -1,9 +1,8 @@
-// @ts-check
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 
 // Open dialogs, newest last. Only the top one reacts to Escape / traps Tab, so
 // a confirm dialog opened over another dialog closes alone.
-const stack = [];
+const stack: string[] = [];
 
 export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), ' +
@@ -17,11 +16,17 @@ export const FOCUSABLE =
  *
  * Give the panel role="dialog", aria-modal="true", tabIndex={-1} and a name.
  */
-/**
- * @param {{ current: HTMLElement | null }} panelRef
- * @param {{ open?: boolean, onClose?: () => void, initialFocusRef?: { current: HTMLElement | null }, trap?: boolean }} [options]
- */
-export function useDialog(panelRef, { open = true, onClose, initialFocusRef, trap = true } = {}) {
+export interface DialogOptions {
+  open?: boolean;
+  onClose?: () => void;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  trap?: boolean;
+}
+
+export function useDialog(
+  panelRef: RefObject<HTMLElement | null>,
+  { open = true, onClose, initialFocusRef, trap = true }: DialogOptions = {},
+): void {
   const id = useId();
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; });
@@ -34,12 +39,12 @@ export function useDialog(panelRef, { open = true, onClose, initialFocusRef, tra
 
     const target =
       initialFocusRef?.current ||
-      /** @type {HTMLElement | null | undefined} */ (panel?.querySelector('[autofocus]')) ||
-      /** @type {HTMLElement | null | undefined} */ (panel?.querySelector(FOCUSABLE)) ||
+      panel?.querySelector<HTMLElement>('[autofocus]') ||
+      panel?.querySelector<HTMLElement>(FOCUSABLE) ||
       panel;
     target?.focus({ preventScroll: true });
 
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent) => {
       if (stack[stack.length - 1] !== id) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -47,7 +52,7 @@ export function useDialog(panelRef, { open = true, onClose, initialFocusRef, tra
         return;
       }
       if (!trap || e.key !== 'Tab' || !panel) return;
-      const items = /** @type {HTMLElement[]} */ ([...panel.querySelectorAll(FOCUSABLE)]).filter((el) => el.offsetParent !== null);
+      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
       if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
       const first = items[0];
       const last = items[items.length - 1];

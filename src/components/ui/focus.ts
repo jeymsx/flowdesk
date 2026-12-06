@@ -1,4 +1,3 @@
-// @ts-check
 // Shared interaction classes. Import these instead of redefining them per file.
 
 // Keyboard focus ring. index.css also gives every focusable element a default

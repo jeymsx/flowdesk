@@ -1,7 +1,8 @@
 {
-  // Type checking for the JS codebase, without a build step: `npm run typecheck`.
-  // Files opt in with a `// @ts-check` first line (services, stores, lib, hooks
-  // and UI tokens so far). New files should opt in; .ts/.tsx files are checked always.
+  // Type checking without a build step (Vite strips types): `npm run typecheck`.
+  // .ts/.tsx files are always checked. allowJs keeps the remaining .js/.jsx
+  // files importable while the codebase moves to TypeScript; JS files that
+  // still start with `// @ts-check` are checked too.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

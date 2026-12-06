@@ -26,7 +26,7 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// Per-tag palette pairs (data colors, see components/ui/colors.js).
+// Per-tag palette pairs (data colors, see components/ui/colors.ts).
 const TAG_COLORS = NOTE_TAG_CLASSES;
 
 function getTagColor(tag) {
