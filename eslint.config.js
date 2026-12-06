@@ -38,6 +38,14 @@ export default [
           selector: 'TemplateElement[value.raw=/(^|\\s)([a-z0-9-]+:)*text-\\[\\d/]',
           message: 'Use a type-scale size (text-xs … text-10xl); text-xs (12px) is the minimum.',
         },
+        {
+          selector: 'Literal[value=/(^|\\s)([a-z0-9-]+:)*-?z-(\\d|\\[)/]',
+          message: 'Use a named layer from src/components/ui/layers.js (z-raised … z-toast).',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/(^|\\s)([a-z0-9-]+:)*-?z-(\\d|\\[)/]',
+          message: 'Use a named layer from src/components/ui/layers.js (z-raised … z-toast).',
+        },
       ],
     },
   },

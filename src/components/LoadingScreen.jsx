@@ -35,7 +35,7 @@ export default function LoadingScreen() {
   return (
     <div
       role="status"
-      className={`fixed inset-0 bg-canvas flex flex-col items-center justify-center z-50 gap-8 transition-opacity duration-200 ease-out ${
+      className={`fixed inset-0 bg-canvas flex flex-col items-center justify-center z-modal gap-8 transition-opacity duration-200 ease-out ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
@@ -73,7 +73,7 @@ export default function LoadingScreen() {
 
         {/* Logo icon */}
         <motion.div
-          className="w-12 h-12 bg-accent-500 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/30 z-10"
+          className="w-12 h-12 bg-accent-500 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/30 z-raised"
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
         >

@@ -413,7 +413,7 @@ function HeroTasksCard() {
                   {task.tag && !task.done && (
                     <span
                       className="text-xs font-semibold px-1.5 py-0.5 rounded-full leading-none"
-                      style={{ backgroundColor: TAG_COLORS[task.tag] + '22', color: TAG_COLORS[task.tag] }}
+                      style={{ backgroundColor: TAG_COLORS[task.tag] + '22', color: `color-mix(in srgb, ${TAG_COLORS[task.tag]} 55%, rgb(var(--fg)))` }}
                     >
                       {task.tag}
                     </span>
@@ -655,7 +655,7 @@ function HeroXPToast() {
           animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
           exit={{ opacity: 0, y: -4, scale: 0.9, x: 12 }}
           transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-          className="absolute bottom-3 right-3 bg-surface border border-line-subtle rounded-xl px-2.5 py-2 shadow-xl shadow-black/[0.08] flex items-center gap-2 pointer-events-none z-20"
+          className="absolute bottom-3 right-3 bg-surface border border-line-subtle rounded-xl px-2.5 py-2 shadow-xl shadow-black/[0.08] flex items-center gap-2 pointer-events-none z-sticky"
         >
           <div className="w-6 h-6 rounded-full bg-accent-500/15 flex items-center justify-center shrink-0" aria-hidden="true">
             <span className="text-xs">⚡</span>
@@ -734,7 +734,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-canvas text-fg flex flex-col font-sans antialiased transition-colors">
 
       {/* ── Nav ── */}
-      <header className="border-b border-line-subtle/50 sticky top-0 bg-canvas/80 backdrop-blur-md z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <header className="border-b border-line-subtle/50 sticky top-0 bg-canvas/80 backdrop-blur-md z-nav" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className={`${CONTAINER.page} ${GUTTER} h-16 flex items-center justify-between`}>
           <Link to="/" className={`flex items-center gap-3 group rounded-md ${FOCUS_NO_OFFSET}`}>
             <div className="w-8 h-8 bg-accent-500 rounded-md flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm">
@@ -882,7 +882,7 @@ export default function LandingPage() {
 
         {/* Text content */}
         <motion.div
-          className={`${CONTAINER.prose} text-center relative z-10`}
+          className={`${CONTAINER.prose} text-center relative z-raised`}
           initial="hidden"
           animate="visible"
           variants={staggerContainer}
@@ -963,7 +963,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: DURATION.entrance, delay: 0.32, ease: EASE_OUT }}
-          className={`mt-20 ${CONTAINER.content} relative z-10`}
+          className={`mt-20 ${CONTAINER.content} relative z-raised`}
         >
           {/* Ambient glow */}
           <div className="absolute -inset-x-10 -top-10 bottom-0 pointer-events-none" aria-hidden="true">
@@ -1262,7 +1262,7 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-            className="max-w-2xl mx-auto text-center relative z-10"
+            className="max-w-2xl mx-auto text-center relative z-raised"
           >
             <h2 className="text-4xl font-light text-white mb-4 tracking-tight">Ready to finally have a system?</h2>
             <p className="text-white font-light mb-10 text-lg">

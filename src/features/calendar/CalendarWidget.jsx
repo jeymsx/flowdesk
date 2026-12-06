@@ -281,7 +281,7 @@ function CalendarGrid({ weeks, events, onDayClick }) {
                 aria-current={tod ? 'date' : undefined}
                 onClick={(e) => { e.stopPropagation(); if (current) onDayClick(date, e.currentTarget); }}
                 className={`flex flex-col items-center justify-center cursor-pointer rounded-lg transition-colors gap-0.5 ${FOCUS_RING} ${
-                  current ? 'hover:bg-surface-muted dark:hover:bg-surface-muted/60' : 'opacity-20 pointer-events-none'
+                  current ? 'hover:bg-surface-muted dark:hover:bg-surface-muted/60' : 'opacity-40 pointer-events-none'
                 }`}
               >
                 <span className={`text-sm font-medium flex items-center justify-center rounded-full w-8 h-8 ${
@@ -499,7 +499,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                         onClick={() => { if (current) { setSelectedDate(date); titleInputRef.current?.focus(); } }}
                         className={`rounded-xl border p-2 flex flex-col text-left cursor-pointer transition-colors overflow-hidden ${FOCUS_RING} ${
                           !current
-                            ? 'opacity-20 pointer-events-none border-line-subtle'
+                            ? 'opacity-40 pointer-events-none border-line-subtle'
                             : sel
                               ? 'border-accent-500/40 bg-accent-500/5 dark:bg-accent-500/10'
                               : tod

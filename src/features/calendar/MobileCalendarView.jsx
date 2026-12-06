@@ -117,7 +117,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
           onCancel={() => setConfirmEvt(null)}
         />
       )}
-      <BottomSheet open={open} onClose={onClose} maxHeight="80vh">
+      <BottomSheet open={open} onClose={onClose} label="Day events" maxHeight="80vh">
         <div className="px-5 pt-2 pb-4">
           {/* Date header */}
           <div className="mb-4">
@@ -442,7 +442,7 @@ export default function MobileCalendarView() {
                     onClick={() => { if (current) setSelectedDate(date); }}
                     className={`flex flex-col p-0.5 rounded-xl transition-colors overflow-hidden min-h-0 ${FOCUS_RING} ${
                       !current
-                        ? 'opacity-20 pointer-events-none'
+                        ? 'opacity-40 pointer-events-none'
                         : sel
                           ? 'bg-accent-500/10'
                           : 'active:bg-surface-subtle'

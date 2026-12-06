@@ -375,7 +375,7 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="Sidebar"
-      className={`fixed top-0 left-0 h-full z-30 flex flex-col border-r transition-[width] duration-200 ease-out bg-gradient-to-b from-surface to-surface-well/70 dark:to-surface-well border-line/80 dark:border-line ${
+      className={`fixed top-0 left-0 h-full z-sidebar flex flex-col border-r transition-[width] duration-200 ease-out bg-gradient-to-b from-surface to-surface-well/70 dark:to-surface-well border-line/80 dark:border-line ${
         sidebarOpen ? 'w-60' : 'w-16'
       }`}
     >
@@ -419,7 +419,7 @@ export default function Sidebar() {
                   : 'M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z'}
                 />
               </button>
-              <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-50 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity duration-150">
+              <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-sticky opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity duration-150">
                 <div className="bg-tooltip text-white text-xs font-medium rounded-lg px-2.5 py-1.5 whitespace-nowrap shadow-lg">
                   {layoutLocked ? 'Unlock widgets' : 'Lock widgets in place'}
                   <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-tooltip rotate-45" />
@@ -811,7 +811,7 @@ export default function Sidebar() {
                 {isDemo && (
                   <button
                     type="button"
-                    className={`absolute inset-0 w-full z-10 rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-overlay/30 dark:bg-overlay/50 backdrop-blur-[1px] ${FOCUS}`}
+                    className={`absolute inset-0 w-full z-raised rounded-xl cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-overlay/30 dark:bg-overlay/50 backdrop-blur-[1px] ${FOCUS}`}
                     onClick={() => setShowDemoPrompt(true)}
                   >
                     <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center" aria-hidden="true">

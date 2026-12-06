@@ -5,6 +5,7 @@
 export const LAYERS = {
   raised: 10,          // in-flow overlap inside a card
   sticky: 20,          // sticky headers inside scroll areas
+  sidebar: 30,         // desktop sidebar
   nav: 9800,           // phone bottom nav
   sheet: 9900,         // phone bottom sheet
   fullscreen: 9980,    // expanded calendar
