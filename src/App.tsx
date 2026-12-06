@@ -46,7 +46,7 @@ function ErrorToastManager() {
 
 // Non-critical pages — code-split so authenticated dashboard users never
 // download bundles they won't visit.
-const LandingPage    = lazy(() => import('./components/LandingPage'));
+const LandingPage    = lazy(() => import('./components/landing'));
 const Login          = lazy(() => import('./components/Login'));
 const Signup         = lazy(() => import('./components/Signup'));
 const TermsPage      = lazy(() => import('./components/TermsPage'));
