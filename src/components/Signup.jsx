@@ -19,7 +19,7 @@ function getStrength(pw) {
 
 const STRENGTH_LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong'];
 const STRENGTH_COLOR = ['', 'bg-danger', 'bg-strength-fair', 'bg-strength-good', 'bg-accent-500'];
-const STRENGTH_TEXT  = ['', 'text-danger', 'text-strength-fair', 'text-strength-good-fg', 'text-accent-500'];
+const STRENGTH_TEXT  = ['', 'text-danger', 'text-strength-fair', 'text-strength-good-fg', 'text-accent-fg'];
 
 export default function Signup() {
   const [email, setEmail] = useState('');
@@ -134,14 +134,14 @@ export default function Signup() {
                     ].map(({ key, label }) => (
                       <span
                         key={key}
-                        className={`text-[10px] font-medium transition-colors ${checks[key] ? 'text-accent-500' : 'text-fg-subtle'}`}
+                        className={`text-xs font-medium transition-colors ${checks[key] ? 'text-accent-fg' : 'text-fg-subtle'}`}
                       >
                         <span aria-hidden="true">{checks[key] ? '✓' : '·'}</span> {label}
                         <span className="sr-only">{checks[key] ? ' (met)' : ' (missing)'}</span>
                       </span>
                     ))}
                   </div>
-                  <span className={`text-[10px] font-semibold ${STRENGTH_TEXT[score]}`}>
+                  <span className={`text-xs font-semibold ${STRENGTH_TEXT[score]}`}>
                     {STRENGTH_LABEL[score]}
                   </span>
                 </div>
@@ -175,7 +175,7 @@ export default function Signup() {
               <p id="signup-confirm-status" className="mt-1 text-xs text-danger">Passwords do not match</p>
             )}
             {passwordsMatch && (
-              <p id="signup-confirm-status" className="mt-1 text-xs text-accent-500"><span aria-hidden="true">✓</span> Passwords match</p>
+              <p id="signup-confirm-status" className="mt-1 text-xs text-accent-fg"><span aria-hidden="true">✓</span> Passwords match</p>
             )}
           </div>
 
@@ -206,7 +206,7 @@ export default function Signup() {
 
         <p className="text-center text-sm text-fg-muted">
           Already have an account?{' '}
-          <Link to="/login" className="rounded-sm text-accent-500 hover:text-accent-400 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
+          <Link to="/login" className="rounded-sm text-accent-fg hover:underline underline-offset-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
             Sign in
           </Link>
         </p>

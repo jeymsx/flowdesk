@@ -47,7 +47,7 @@ export default function FeedbackModal({ onClose }) {
         {sent ? (
           <div className="text-center py-6" role="status">
             <div className="w-12 h-12 rounded-full bg-accent-500/10 flex items-center justify-center mx-auto mb-3" aria-hidden="true">
-              <svg className="w-6 h-6 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-6 h-6 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -56,7 +56,7 @@ export default function FeedbackModal({ onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-4 px-5 py-2 bg-accent-500 hover:bg-accent-600 text-white text-sm font-medium rounded-xl transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="mt-4 px-5 py-2 bg-accent-500 hover:bg-accent-600 text-on-accent text-sm font-medium rounded-xl transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               Done
             </button>
@@ -96,7 +96,7 @@ export default function FeedbackModal({ onClose }) {
             )}
 
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] text-fg-dim">Submitted directly to the developer</p>
+              <p className="text-xs text-fg-dim">Submitted directly to the developer</p>
               <Button type="submit" disabled={loading || !message.trim()}>
                 {loading ? 'Sending…' : 'Send'}
               </Button>

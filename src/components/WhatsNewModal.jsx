@@ -53,7 +53,7 @@ export default function WhatsNewModal({ onClose }) {
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent-500">What&apos;s New</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-fg">What&apos;s New</p>
               <h2 id={titleId} className="mt-1 text-lg font-bold text-fg">
                 FlowDesk {LATEST_RELEASE.version}
               </h2>
@@ -103,7 +103,7 @@ export default function WhatsNewModal({ onClose }) {
                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${DOT_MAP[activeSection.color]}`} />
                 {activeSection.title}
               </span>
-              <span className="text-[11px] font-medium text-fg-subtle tabular-nums shrink-0">
+              <span className="text-xs font-medium text-fg-subtle tabular-nums shrink-0">
                 {step + 1} / {sections.length}
               </span>
             </div>
@@ -111,7 +111,7 @@ export default function WhatsNewModal({ onClose }) {
             <ul className="space-y-2.5 flex-1">
               {activeSection.items.map((item, index) => (
                 <li key={index} className="flex items-start gap-2.5 text-sm leading-relaxed text-fg-body">
-                  <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                  <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                   {item}
@@ -141,7 +141,7 @@ export default function WhatsNewModal({ onClose }) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                  className="px-4 py-2 rounded-xl bg-accent-500 hover:bg-accent-600 text-on-accent text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                 >
                   Done
                 </button>

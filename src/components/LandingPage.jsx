@@ -150,9 +150,9 @@ function MiniAnalogClock({ hours, minutes, seconds }) {
       })}
       <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-clock-hand" />
       <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-clock-hand-minute" />
-      <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-500" />
+      <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-fg" />
       <circle cx={100} cy={100} r={5} fill="currentColor" className="text-clock-hand" />
-      <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-500" />
+      <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-fg" />
     </svg>
   );
 }
@@ -195,12 +195,12 @@ function HeroFocusCard() {
       {/* Header */}
       <div className="flex items-center justify-between mb-3 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Focus Timer
         </h3>
-        <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-lg bg-accent-500/15 text-accent-fg">Auto break</span>
+        <span className="px-1.5 py-0.5 text-xs font-semibold rounded-lg bg-accent-500/15 text-accent-fg">Auto break</span>
       </div>
 
       {/* Mode selector — named presets with ratios */}
@@ -217,8 +217,8 @@ function HeroFocusCard() {
                 : 'bg-surface-subtle text-fg-muted'
             }`}
           >
-            <span className="text-[10px] font-semibold leading-tight">{label}</span>
-            <span className={`text-[9px] leading-tight mt-0.5 ${activeKey === key ? 'text-accent-500/70 dark:text-accent-400/60' : 'text-fg-dim'}`}>{sub}</span>
+            <span className="text-xs font-semibold leading-tight">{label}</span>
+            <span className={`text-xs leading-tight mt-0.5 ${activeKey === key ? 'text-accent-fg' : 'text-fg-dim'}`}>{sub}</span>
           </button>
         ))}
       </div>
@@ -233,13 +233,13 @@ function HeroFocusCard() {
               strokeLinecap="round"
               strokeDasharray={circ}
               strokeDashoffset={circ * (1 - pct)}
-              className="text-accent-500"
+              className="text-accent-fg"
               style={{ transition: 'stroke-dashoffset 1s linear' }}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[18px] sm:text-[20px] font-bold tabular-nums leading-none text-fg" aria-hidden="true">{fmtSecs(t)}</span>
-            <span className="text-[10px] sm:text-[11px] font-semibold text-accent-500 mt-0.5">{preset.label}</span>
+            <span className="text-lg sm:text-xl font-bold tabular-nums leading-none text-fg" aria-hidden="true">{fmtSecs(t)}</span>
+            <span className="text-xs font-semibold text-accent-fg mt-0.5">{preset.label}</span>
           </div>
         </div>
 
@@ -254,7 +254,7 @@ function HeroFocusCard() {
             type="button"
             onClick={() => setRunning((v) => !v)}
             aria-label={running ? 'Pause' : 'Start'}
-            className={`w-14 h-14 flex items-center justify-center rounded-full text-white shadow-lg bg-accent-500 hover:bg-accent-600 shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}
+            className={`w-14 h-14 flex items-center justify-center rounded-full text-on-accent shadow-lg bg-accent-500 hover:bg-accent-600 shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}
           >
             {running
               ? <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
@@ -275,7 +275,7 @@ function HeroFocusCard() {
               <div key={i} className={`w-2 h-2 rounded-full transition-[background-color,transform] duration-200 ease-out ${i < 2 ? 'bg-accent-500 scale-110' : 'bg-surface-strong'}`} />
             ))}
           </div>
-          <span className="text-[10px] text-fg-subtle font-medium">2 sessions today</span>
+          <span className="text-xs text-fg-subtle font-medium">2 sessions today</span>
         </div>
       </div>
     </div>
@@ -311,13 +311,13 @@ function HeroTasksCard() {
       {/* Header — matches TasksWidget */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           Tasks
         </h3>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-semibold tabular-nums text-fg-subtle">{done}/{tasks.length} done</span>
+          <span className="text-xs font-semibold tabular-nums text-fg-subtle">{done}/{tasks.length} done</span>
           <div className="p-1 rounded-lg text-fg-icon" aria-hidden="true">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -331,9 +331,9 @@ function HeroTasksCard() {
         {['Today', 'Upcoming', 'Past', 'All'].map((f) => (
           <span
             key={f}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
               f === 'Today'
-                ? 'bg-accent-500 text-white'
+                ? 'bg-accent-500 text-on-accent'
                 : 'bg-surface-subtle text-fg-muted'
             }`}
           >
@@ -388,7 +388,7 @@ function HeroTasksCard() {
                 transition={{ duration: 0.25 }}
               >
                 {task.done && (
-                  <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                  <svg className="w-2.5 h-2.5 text-on-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 )}
@@ -408,10 +408,10 @@ function HeroTasksCard() {
                   {task.text}
                 </p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[9px] text-fg-subtle">{task.date}</span>
+                  <span className="text-xs text-fg-subtle">{task.date}</span>
                   {task.tag && !task.done && (
                     <span
-                      className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none"
+                      className="text-xs font-semibold px-1.5 py-0.5 rounded-full leading-none"
                       style={{ backgroundColor: TAG_COLORS[task.tag] + '22', color: TAG_COLORS[task.tag] }}
                     >
                       {task.tag}
@@ -431,8 +431,8 @@ function HeroTasksCard() {
             <svg className="w-3 h-3 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
             </svg>
-            <span className="text-[11px] font-semibold text-fg-subtle">Tags</span>
-            <span className="text-[10px] text-fg-dim">(2)</span>
+            <span className="text-xs font-semibold text-fg-subtle">Tags</span>
+            <span className="text-xs text-fg-dim">(2)</span>
           </div>
           <svg className="w-3 h-3 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -470,12 +470,12 @@ function HeroClockCard() {
       {/* Header — same as real ClockWidget */}
       <div className="flex items-center justify-between shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Clock
         </h3>
-        <div className="p-1 rounded-lg bg-accent-500/15 text-accent-500" aria-hidden="true">
+        <div className="p-1 rounded-lg bg-accent-500/15 text-accent-fg" aria-hidden="true">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
           </svg>
@@ -498,8 +498,8 @@ function HeroClockCard() {
         <p className="text-base font-bold tabular-nums tracking-tight text-fg leading-none">
           {digitalTime}
         </p>
-        <p className="text-[10px] text-fg-muted">{dateStr}</p>
-        <p className="text-[9px] text-fg-subtle truncate">{tzCity} · {utcOffset}</p>
+        <p className="text-xs text-fg-muted">{dateStr}</p>
+        <p className="text-xs text-fg-subtle truncate">{tzCity} · {utcOffset}</p>
       </div>
     </div>
   );
@@ -531,7 +531,7 @@ function HeroStreakCard() {
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           Consistency
@@ -543,7 +543,7 @@ function HeroStreakCard() {
         <div className="flex flex-col items-center">
           <div className="flex items-end gap-1">
             <motion.span
-              className="text-3xl font-extrabold tabular-nums text-accent-500 leading-none"
+              className="text-3xl font-extrabold tabular-nums text-accent-fg leading-none"
               initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.7, type: 'spring', stiffness: 220, damping: 14 }}
@@ -552,7 +552,7 @@ function HeroStreakCard() {
             </motion.span>
             <span className="text-lg leading-none mb-0.5" aria-hidden="true">🔥</span>
           </div>
-          <span className="text-[10px] text-fg-subtle mt-0.5">current streak</span>
+          <span className="text-xs text-fg-subtle mt-0.5">current streak</span>
         </div>
         <div className="w-px h-8 bg-surface-subtle shrink-0" aria-hidden="true" />
         <div className="flex flex-col items-center">
@@ -560,7 +560,7 @@ function HeroStreakCard() {
             <span className="text-xl font-extrabold tabular-nums text-fg-faint leading-none">{bestStreak}</span>
             <span className="text-sm leading-none mb-0.5" aria-hidden="true">🏆</span>
           </div>
-          <span className="text-[10px] text-fg-subtle mt-0.5">personal best</span>
+          <span className="text-xs text-fg-subtle mt-0.5">personal best</span>
         </div>
       </div>
 
@@ -569,10 +569,10 @@ function HeroStreakCard() {
         <div className="flex items-center gap-1" aria-hidden="true">
           {/* 7d — reached */}
           <div className="flex flex-col items-center gap-0.5 shrink-0">
-            <div className="w-5 h-5 rounded-full bg-streak-milestone flex items-center justify-center shadow-sm shadow-streak-milestone/40">
-              <span className="text-[8px] font-bold text-white">7</span>
+            <div className="w-7 h-7 rounded-full bg-streak-milestone flex items-center justify-center shadow-sm shadow-streak-milestone/40">
+              <span className="text-xs font-bold text-on-accent">7</span>
             </div>
-            <span className="text-[8px] font-semibold text-streak-milestone-fg">🏅</span>
+            <span className="text-xs font-semibold text-streak-milestone-fg">🏅</span>
           </div>
           {/* Track 7 → 30 */}
           <div className="flex-1 h-1 bg-surface-subtle rounded-full overflow-hidden">
@@ -585,29 +585,29 @@ function HeroStreakCard() {
           </div>
           {/* 30d — next target */}
           <div className="flex flex-col items-center gap-0.5 shrink-0">
-            <div className="w-5 h-5 rounded-full bg-surface border-2 border-dashed border-line-heavy flex items-center justify-center">
-              <span className="text-[7px] font-bold text-fg-icon">30</span>
+            <div className="w-7 h-7 rounded-full bg-surface border-2 border-dashed border-line-heavy flex items-center justify-center">
+              <span className="text-xs font-bold text-fg-icon">30</span>
             </div>
-            <span className="text-[8px] text-fg-icon">d</span>
+            <span className="text-xs text-fg-icon">d</span>
           </div>
           {/* Track 30 → 100 */}
           <div className="flex-1 h-1 bg-surface-subtle rounded-full" />
           {/* 100d — locked */}
           <div className="flex flex-col items-center gap-0.5 shrink-0">
-            <div className="w-5 h-5 rounded-full bg-surface border-2 border-dashed border-line-strong flex items-center justify-center">
-              <span className="text-[6px] font-bold text-fg-faint">100</span>
+            <div className="w-7 h-7 rounded-full bg-surface border-2 border-dashed border-line-strong flex items-center justify-center">
+              <span className="text-xs font-bold text-fg-faint">100</span>
             </div>
-            <span className="text-[8px] text-streak-idle-fg">d</span>
+            <span className="text-xs text-streak-idle-fg">d</span>
           </div>
         </div>
-        <p className="text-[10px] text-accent-fg font-semibold text-center mt-1.5">
+        <p className="text-xs text-accent-fg font-semibold text-center mt-1.5">
           {daysToNext} more days to 30-day badge <span aria-hidden="true">🏅</span>
         </p>
       </div>
 
       {/* Last 7 days */}
       <div className="shrink-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-1.5">Last 7 Days</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle mb-1.5">Last 7 Days</p>
         <div className="flex gap-1">
           {HERO_LAST7.map(({ day, done, hasTasks, isToday }, i) => (
             <div
@@ -622,9 +622,9 @@ function HeroStreakCard() {
                   : 'bg-surface-hover-soft'
               }`}
             >
-              <span className="text-[9px] font-semibold text-fg-subtle uppercase leading-none">{day}</span>
-              <span className={`text-[11px] font-bold leading-none mt-0.5 ${
-                done ? 'text-accent-500' : hasTasks ? 'text-streak-miss-fg' : 'text-streak-idle-fg'
+              <span className="text-xs font-semibold text-fg-subtle uppercase leading-none">{day}</span>
+              <span className={`text-xs font-bold leading-none mt-0.5 ${
+                done ? 'text-accent-fg' : hasTasks ? 'text-streak-miss-fg' : 'text-streak-idle-fg'
               }`} aria-hidden="true">
                 {done ? '✔' : hasTasks ? '✖' : '·'}
               </span>
@@ -657,11 +657,11 @@ function HeroXPToast() {
           className="absolute bottom-3 right-3 bg-surface border border-line-subtle rounded-xl px-2.5 py-2 shadow-xl shadow-black/[0.08] flex items-center gap-2 pointer-events-none z-20"
         >
           <div className="w-6 h-6 rounded-full bg-accent-500/15 flex items-center justify-center shrink-0" aria-hidden="true">
-            <span className="text-[11px]">⚡</span>
+            <span className="text-xs">⚡</span>
           </div>
           <div>
-            <p className="text-[10px] font-bold text-fg leading-tight">+25 XP earned</p>
-            <p className="text-[9px] text-fg-icon leading-tight">Focus session complete</p>
+            <p className="text-xs font-bold text-fg leading-tight">+25 XP earned</p>
+            <p className="text-xs text-fg-icon leading-tight">Focus session complete</p>
           </div>
         </motion.div>
       )}
@@ -767,7 +767,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => navigate('/app')}
-                className={`ml-1 px-5 py-2 text-sm font-medium text-white bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 rounded-lg shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}
+                className={`ml-1 px-5 py-2 text-sm font-medium text-on-accent bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 rounded-lg shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}
               >
                 Open dashboard
               </button>
@@ -776,7 +776,7 @@ export default function LandingPage() {
                 <Link to="/login" className={`hidden sm:inline px-4 py-2 rounded-lg text-sm text-fg-body hover:text-fg dark:hover:text-fg-body transition-colors ${FOCUS_NO_OFFSET}`}>
                   Sign in
                 </Link>
-                <Link to="/signup" className={`px-4 sm:px-5 py-1.5 sm:py-2 text-sm font-medium text-white bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 rounded-lg shadow-sm hover:shadow transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}>
+                <Link to="/signup" className={`px-4 sm:px-5 py-1.5 sm:py-2 text-sm font-medium text-on-accent bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 rounded-lg shadow-sm hover:shadow transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS}`}>
                   Get started
                 </Link>
               </>
@@ -817,7 +817,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <p className="text-xs font-bold text-fg leading-tight">14-day streak!</p>
-                <p className="text-[10px] text-fg-icon leading-tight">Keep it going</p>
+                <p className="text-xs text-fg-icon leading-tight">Keep it going</p>
               </div>
             </motion.div>
           </motion.div>
@@ -839,7 +839,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <p className="text-xs font-bold text-fg leading-tight">+25 XP earned</p>
-                <p className="text-[10px] text-fg-icon leading-tight">Focus session complete</p>
+                <p className="text-xs text-fg-icon leading-tight">Focus session complete</p>
               </div>
             </motion.div>
           </motion.div>
@@ -857,7 +857,7 @@ export default function LandingPage() {
               className="flex items-center gap-2 bg-surface border border-line rounded-2xl px-3 py-2 shadow-lg shadow-black/[0.06]"
             >
               <span className="text-sm leading-none">🎯</span>
-              <span className="text-[11px] font-semibold text-fg-label whitespace-nowrap">Daily challenge done!</span>
+              <span className="text-xs font-semibold text-fg-label whitespace-nowrap">Daily challenge done!</span>
             </motion.div>
           </motion.div>
 
@@ -874,7 +874,7 @@ export default function LandingPage() {
               className="flex items-center gap-2 bg-surface border border-line rounded-2xl px-3 py-2 shadow-lg shadow-black/[0.06]"
             >
               <span className="text-sm leading-none">🏆</span>
-              <span className="text-[11px] font-semibold text-fg-label whitespace-nowrap">Lv. 12 · Focused</span>
+              <span className="text-xs font-semibold text-fg-label whitespace-nowrap">Lv. 12 · Focused</span>
             </motion.div>
           </motion.div>
         </div>
@@ -899,7 +899,7 @@ export default function LandingPage() {
           <motion.h1 variants={fadeUp} className="text-5xl sm:text-6xl md:text-7xl font-light text-fg leading-[1.15] tracking-tight mb-6 text-balance">
             Stop juggling tabs.{' '}
             <motion.span
-              className="text-accent-500 font-medium"
+              className="text-accent-600 dark:text-accent-400 font-medium"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.85, duration: 0.3, ease: EASE_OUT }}
@@ -919,7 +919,7 @@ export default function LandingPage() {
               'XP, streaks, and challenges that actually motivate',
             ].map((item) => (
               <div key={item} className="flex items-center gap-2 text-sm text-fg-muted font-light">
-                <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
                 {item}
@@ -932,7 +932,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => navigate('/app')}
-                className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-white text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
+                className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
               >
                 Go to your dashboard &rarr;
               </button>
@@ -941,7 +941,7 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/signup')}
-                  className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-white text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
+                  className={`w-full sm:w-auto px-8 py-3 bg-gradient-to-b from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-on-accent text-sm font-medium rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-150 ease-out ${FOCUS}`}
                 >
                   Get started — it's free
                 </button>
@@ -984,7 +984,7 @@ export default function LandingPage() {
                   <svg className="w-2.5 h-2.5 text-fg-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
-                  <span className="text-[10px] text-fg-icon font-mono">go-flowdesk.vercel.app</span>
+                  <span className="text-xs text-fg-icon font-mono whitespace-nowrap">go-flowdesk.vercel.app</span>
                 </div>
               </div>
             </div>
@@ -999,7 +999,7 @@ export default function LandingPage() {
                 </div>
                 {SIDEBAR_ICONS.map(({ d, active }, i) => (
                   <div key={i} className={`w-7 h-7 rounded-lg flex items-center justify-center ${active ? 'bg-accent-500/10' : ''}`}>
-                    <svg className={`w-3.5 h-3.5 ${active ? 'text-accent-500' : 'text-fg-faint'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <svg className={`w-3.5 h-3.5 ${active ? 'text-accent-fg' : 'text-fg-faint'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
                     </svg>
                   </div>
@@ -1084,7 +1084,7 @@ export default function LandingPage() {
               },
             ].map((item) => (
               <motion.div key={item.step} variants={fadeUp} className="flex flex-col items-center text-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-feature-tile dark:bg-feature-tile/20 border border-feature-tile-line dark:border-feature-tile-line/50 flex items-center justify-center text-accent-500 shrink-0" aria-hidden="true">
+                <div className="w-12 h-12 rounded-2xl bg-feature-tile dark:bg-feature-tile/20 border border-feature-tile-line dark:border-feature-tile-line/50 flex items-center justify-center text-accent-fg shrink-0" aria-hidden="true">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                     <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
                   </svg>
@@ -1181,8 +1181,8 @@ export default function LandingPage() {
                     transition={{ delay, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                     className="flex items-center gap-1.5 bg-surface-muted dark:bg-surface-muted/60 rounded-lg px-2.5 py-1.5"
                   >
-                    <span className="text-[11px] font-bold text-accent-500">{xp}</span>
-                    <span className="text-[11px] text-fg-icon">{note}</span>
+                    <span className="text-xs font-bold text-accent-fg">{xp}</span>
+                    <span className="text-xs text-fg-icon">{note}</span>
                   </motion.div>
                 ))}
               </div>
@@ -1271,7 +1271,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => navigate('/signup')}
-                className="w-full sm:w-auto px-8 py-3.5 bg-white text-accent-600 text-sm font-semibold rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-accent-500"
+                className="w-full sm:w-auto px-8 py-3.5 bg-white text-accent-700 text-sm font-semibold rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-[box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-accent-500"
               >
                 Get started — it's free
               </button>

@@ -70,16 +70,16 @@ export default function WeeklyRecapModal({ onClose }) {
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-accent-500/15 flex items-center justify-center" aria-hidden="true">
-                  <svg className="w-4 h-4 text-accent-500" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-accent-fg" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </div>
                 <div>
                   <p className="text-sm font-bold text-fg leading-none">Level {level}</p>
-                  <p className="text-[10px] text-fg-subtle">{levelTitle}</p>
+                  <p className="text-xs text-fg-subtle">{levelTitle}</p>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-accent-500 tabular-nums">{xp.toLocaleString()} XP total</span>
+              <span className="text-xs font-semibold text-accent-fg tabular-nums">{xp.toLocaleString()} XP total</span>
             </div>
             <div className="h-1.5 rounded-full bg-surface-strong overflow-hidden">
               <div
@@ -87,7 +87,7 @@ export default function WeeklyRecapModal({ onClose }) {
                 style={{ width: `${(xpInLevel / xpToNext) * 100}%` }}
               />
             </div>
-            <p className="text-[10px] text-fg-subtle mt-1 text-right tabular-nums">
+            <p className="text-xs text-fg-subtle mt-1 text-right tabular-nums">
               {xpInLevel}/{xpToNext} XP to Level {level + 1}
             </p>
           </div>
@@ -96,21 +96,21 @@ export default function WeeklyRecapModal({ onClose }) {
           <div className="grid grid-cols-3 gap-2 mb-4">
             <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{totalDoneWeek}</p>
-              <p className="text-[9px] text-fg-subtle mt-1 font-medium">Tasks done</p>
+              <p className="text-xs text-fg-subtle mt-1 font-medium">Tasks done</p>
             </div>
             <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{streak}</p>
-              <p className="text-[9px] text-fg-subtle mt-1 font-medium">Day streak</p>
+              <p className="text-xs text-fg-subtle mt-1 font-medium">Day streak</p>
             </div>
             <div className="bg-surface-muted dark:bg-surface-muted/60 rounded-xl p-2.5 text-center">
               <p className="text-xl font-extrabold text-fg tabular-nums leading-none">{activeDays}</p>
-              <p className="text-[9px] text-fg-subtle mt-1 font-medium">Active days</p>
+              <p className="text-xs text-fg-subtle mt-1 font-medium">Active days</p>
             </div>
           </div>
 
           {/* 7-day bar chart */}
           <div className="mb-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-2">Tasks per day</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle mb-2">Tasks per day</p>
             <div className="flex items-end gap-1 h-16">
               {last7.map(({ date, dayName, done, isToday }) => (
                 <div key={date} className="flex-1 flex flex-col items-center gap-1">
@@ -126,7 +126,7 @@ export default function WeeklyRecapModal({ onClose }) {
                       style={{ height: `${Math.max((done / maxDone) * 100, done === 0 ? 8 : 15)}%` }}
                     />
                   </div>
-                  <span className={`text-[9px] font-semibold ${isToday ? 'text-accent-500' : 'text-fg-subtle'}`}>
+                  <span className={`text-xs font-semibold ${isToday ? 'text-accent-fg' : 'text-fg-subtle'}`}>
                     {dayName}
                   </span>
                 </div>
@@ -136,8 +136,8 @@ export default function WeeklyRecapModal({ onClose }) {
 
           {/* Today's challenges */}
           <div className="mb-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle mb-2">
-              Today&apos;s challenges <span className="text-accent-500">{challengesDoneToday}/{todayChallenges.length}</span>
+            <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle mb-2">
+              Today&apos;s challenges <span className="text-accent-fg">{challengesDoneToday}/{todayChallenges.length}</span>
             </p>
             <div className="flex gap-2">
               {todayChallenges.map((c) => {
@@ -153,7 +153,7 @@ export default function WeeklyRecapModal({ onClose }) {
                     <div aria-hidden="true" className={`text-base mb-0.5 ${done ? 'grayscale-0' : 'grayscale opacity-40'}`}>
                       {done ? '⭐' : '○'}
                     </div>
-                    <p className={`text-[9px] font-medium leading-tight ${done ? 'text-accent-fg' : 'text-fg-subtle'}`}>
+                    <p className={`text-xs font-medium leading-tight ${done ? 'text-accent-fg' : 'text-fg-subtle'}`}>
                       +{poolDef?.xp ?? 25} XP{done && <span className="sr-only"> (completed)</span>}
                     </p>
                   </div>

@@ -1,14 +1,12 @@
 import { Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { FOCUS_RING_OFFSET_APP as FOCUS_RING } from './ui/focus';
 
 // Shared shell for the static public pages (Terms, Privacy, FAQ, Changelog).
 
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-app';
 
 const BACK_CLASS =
-  'inline-flex items-center gap-2 text-sm text-accent-500 hover:text-accent-400 mb-8 rounded-md ' +
+  'inline-flex items-center gap-2 text-sm text-accent-fg hover:underline underline-offset-2 mb-8 rounded-md ' +
   'transition-[color,transform] duration-150 ease-out active:scale-[0.97] ' + FOCUS_RING;
 
 const FOOTER_LINK = 'rounded-sm hover:text-accent-500 transition-colors ' + FOCUS_RING;
@@ -64,7 +62,7 @@ export function PublicFooter() {
           </Fragment>
         ))}
       </nav>
-      <p className="mt-6 text-[10px] font-medium text-fg-ghost uppercase tracking-[0.2em]">
+      <p className="mt-6 text-xs font-medium text-fg-ghost uppercase tracking-[0.2em]">
         © 2026 FlowDesk · Built for focus
       </p>
     </footer>

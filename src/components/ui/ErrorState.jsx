@@ -3,7 +3,7 @@
  *   wrapper: h-full flex flex-col items-center justify-center gap-2 p-4 text-center
  *   icon:    w-5 h-5 text-fg-faint (warning triangle)
  *   message: text-xs text-fg-subtle
- *   retry:   text-xs text-accent-500 hover:text-accent-400 font-medium
+ *   retry:   text-xs text-accent-fg hover:underline underline-offset-2 font-medium
  *
  * Announced to screen readers (role="alert"). Omit onRetry to hide the button.
  */
@@ -18,7 +18,7 @@ export default function ErrorState({ message = 'Something went wrong', onRetry, 
         <button
           type="button"
           onClick={onRetry}
-          className="text-xs text-accent-500 hover:text-accent-400 font-medium rounded transition-colors duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+          className="text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-colors duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         >
           {retryLabel}
         </button>

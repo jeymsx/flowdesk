@@ -55,7 +55,7 @@ export default function MobileWidgetsSheet() {
                 }`}
               >
                 <svg
-                  className={`w-5 h-5 shrink-0 ${visible ? 'text-accent-500' : ''}`}
+                  className={`w-5 h-5 shrink-0 ${visible ? 'text-accent-fg' : ''}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

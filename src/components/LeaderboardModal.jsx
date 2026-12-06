@@ -85,7 +85,7 @@ export default function LeaderboardModal({ onClose }) {
                   <button
                     type="button"
                     onClick={() => fetchEntries(true)}
-                    className="mt-1 text-[11px] font-semibold text-accent-500 hover:text-accent-400 rounded transition-[color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                    className="mt-1 text-xs font-semibold text-accent-fg hover:underline underline-offset-2 rounded transition-[color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                   >
                     Retry
                   </button>
@@ -93,7 +93,7 @@ export default function LeaderboardModal({ onClose }) {
               ) : (
                 <>
                   <p className="text-sm font-medium text-fg-muted">No rankings yet</p>
-                  <p className="text-[11px] text-fg-subtle mt-1 text-center px-4">
+                  <p className="text-xs text-fg-subtle mt-1 text-center px-4">
                     Complete tasks to earn XP and appear here!
                   </p>
                 </>
@@ -123,21 +123,21 @@ export default function LeaderboardModal({ onClose }) {
                           <span className="sr-only">Rank {i + 1}</span>
                         </>
                       ) : (
-                        <span className="text-[10px] font-bold text-fg-icon/80 tabular-nums">#{i + 1}</span>
+                        <span className="text-xs font-bold text-fg-icon/80 tabular-nums">#{i + 1}</span>
                       )}
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className={`text-sm font-bold flex items-center gap-1.5 min-w-0 ${isMe ? 'text-accent-fg' : 'text-fg-soft'}`}>
                         <span className="truncate" title={entry.username}>{entry.username}</span>
-                        {isMe && <span className="shrink-0 text-[9px] font-black uppercase bg-accent-500 text-white px-1 rounded-sm tracking-tighter">You</span>}
+                        {isMe && <span className="shrink-0 text-xs font-black uppercase bg-accent-500 text-on-accent px-1 rounded-sm tracking-tighter">You</span>}
                       </p>
-                      <p className="text-[10px] text-fg-subtle font-medium truncate">Lv. {level} · {title}</p>
+                      <p className="text-xs text-fg-subtle font-medium truncate">Lv. {level} · {title}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className={`text-xs font-black tabular-nums ${isMe ? 'text-accent-500' : 'text-fg-secondary'}`}>
+                      <span className={`text-xs font-black tabular-nums ${isMe ? 'text-accent-fg' : 'text-fg-secondary'}`}>
                         {entry.xp.toLocaleString()}
                       </span>
-                      <span className="text-[9px] font-bold text-fg-dim block leading-none">XP</span>
+                      <span className="text-xs font-bold text-fg-dim block leading-none">XP</span>
                     </div>
                   </li>
                 );
@@ -154,7 +154,7 @@ export default function LeaderboardModal({ onClose }) {
                   <button
                     type="button"
                     onClick={() => fetchEntries(false)}
-                    className="w-full py-2 text-[11px] font-bold text-fg-icon hover:text-accent-500 rounded-lg transition-colors uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                    className="w-full py-2 text-xs font-bold text-fg-icon hover:text-accent-500 rounded-lg transition-colors uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                   >
                     {error ? 'Retry' : 'Load More'}
                   </button>

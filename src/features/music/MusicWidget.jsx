@@ -5,6 +5,7 @@ import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { STATIONS } from './stations';
 import AnchoredPopover from './AnchoredPopover';
+import { FOCUS_RING } from '../../components/ui/focus';
 
 function parseYouTubeUrl(url) {
   try {
@@ -92,7 +93,6 @@ const SPOTIFY_HELPER_TEXT =
   'Spotify embeds may require an active Spotify web session and can still be preview-limited.';
 
 const MAX_LABEL_LENGTH = 60;
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 function buildSpotifyShareUrl({ spotifyType, spotifyId }) {
   if (!spotifyType || !spotifyId) return null;
@@ -348,7 +348,7 @@ export default function MusicWidget() {
     <div className="h-full flex flex-col p-3 gap-3 overflow-hidden">
       <div className="flex items-center justify-between shrink-0 gap-2">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
+          <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
           </svg>
           Music
@@ -364,7 +364,7 @@ export default function MusicWidget() {
                   type="button"
                   onClick={() => handleProviderChange(entry)}
                   aria-pressed={active}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
                     active
                       ? 'bg-surface text-fg shadow-sm'
                       : 'text-fg-muted hover:text-fg'
@@ -411,7 +411,7 @@ export default function MusicWidget() {
             aria-expanded={showCustomInput}
             className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
               showCustomInput
-                ? 'bg-accent-500/15 text-accent-500'
+                ? 'bg-accent-500/15 text-accent-fg'
                 : 'text-fg-icon hover:text-fg-icon-hover hover:bg-surface-subtle'
             }`}
           >
@@ -451,12 +451,12 @@ export default function MusicWidget() {
                 }`}
               />
               {inputHint && (
-                <p aria-live="polite" className={`text-[10px] mt-1 font-medium ${inputHint.type === 'error' ? 'text-danger' : 'text-accent-500'}`}>
+                <p aria-live="polite" className={`text-xs mt-1 font-medium ${inputHint.type === 'error' ? 'text-danger' : 'text-accent-fg'}`}>
                   {inputHint.text}
                 </p>
               )}
               {!isYouTube && (
-                <p className="text-[10px] mt-1 text-fg-subtle">
+                <p className="text-xs mt-1 text-fg-subtle">
                   {SPOTIFY_HELPER_TEXT}
                 </p>
               )}
@@ -479,7 +479,7 @@ export default function MusicWidget() {
                 type="button"
                 onClick={handlePlay}
                 disabled={!hasContent}
-                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
+                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
               >
                 Play
               </button>
@@ -508,7 +508,7 @@ export default function MusicWidget() {
 
           {hasSaved && (
             <div className="mt-4 pt-3 border-t border-line-subtle">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-fg-subtle mb-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-fg-subtle mb-2">
                 Saved {isYouTube ? 'YouTube' : 'Spotify'}
               </p>
               <div className="space-y-0.5 max-h-40 overflow-y-auto">
@@ -526,7 +526,7 @@ export default function MusicWidget() {
                       onClick={() => playLink(link)}
                       title="Play"
                       aria-label={`Play ${link.label}`}
-                      className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-1 rounded text-accent-500 hover:bg-accent-500/10 transition-[opacity,background-color,color] ${FOCUS_RING}`}
+                      className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 p-1 rounded text-accent-fg hover:bg-accent-500/10 transition-[opacity,background-color,color] ${FOCUS_RING}`}
                     >
                       <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M8 5v14l11-7z" />
@@ -564,7 +564,7 @@ export default function MusicWidget() {
               {isYouTube ? 'Select a station or paste a URL to start' : 'Paste a Spotify link to start an embed'}
             </p>
             {!isYouTube && (
-              <p className="text-[10px] mt-1 text-video-fg">
+              <p className="text-xs mt-1 text-video-fg">
                 {SPOTIFY_HELPER_TEXT}
               </p>
             )}
@@ -621,8 +621,8 @@ export default function MusicWidget() {
         </div>
       ) : (
         <div className="shrink-0 rounded-xl border border-line bg-surface-well dark:bg-surface-well/60 px-3 py-2">
-          <p className="text-[11px] font-semibold text-fg-secondary">Spotify embed mode</p>
-          <p className="text-[10px] text-fg-neutral mt-1">
+          <p className="text-xs font-semibold text-fg-secondary">Spotify embed mode</p>
+          <p className="text-xs text-fg-neutral mt-1">
             Sign in to Spotify on the web for the best chance of full playback, but some embeds may still stay preview-limited.
           </p>
         </div>

@@ -5,8 +5,8 @@ import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
 import { IconButton, SectionLabel, ErrorState } from '../../components/ui';
+import { FOCUS_RING } from '../../components/ui/focus';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 // Filled buttons: offset the ring so it doesn't sit on the fill.
 const FOCUS_RING_OFFSET = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`;
 const PRESS = 'transition-[color,background-color,border-color,transform] duration-150 ease-out enabled:active:scale-[0.97] motion-reduce:transform-none';
@@ -107,17 +107,17 @@ function BookmarkRow({ b, isEditing, onStartEdit, onDelete, onToggleFavorite }) 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className={`text-xs font-medium text-fg-heading hover:text-accent-500 dark:hover:text-accent-400 truncate rounded transition-colors ${FOCUS_RING}`}>
+            className={`text-xs font-medium text-fg-heading hover:text-accent-fg truncate rounded transition-colors ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
           {b.favorite && <StarIcon filled size="w-3 h-3" />}
         </div>
-        <p className="text-[10px] text-fg-subtle truncate">{getDomain(b.url)}</p>
+        <p className="text-xs text-fg-subtle truncate">{getDomain(b.url)}</p>
         {b.annotation && (
-          <p className="text-[10px] text-fg-muted truncate mt-0.5 italic">{b.annotation}</p>
+          <p className="text-xs text-fg-muted truncate mt-0.5 italic">{b.annotation}</p>
         )}
         {b.folder && (
-          <span className="inline-block max-w-full truncate align-bottom text-[9px] px-1.5 py-0.5 mt-1 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>
+          <span className="inline-block max-w-full truncate align-bottom text-xs px-1.5 py-0.5 mt-1 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>
             {b.folder}
           </span>
         )}
@@ -161,19 +161,19 @@ function BookmarkCard({ b, isEditing, onStartEdit, onDelete, onToggleFavorite })
         <Favicon url={b.url} size={18} />
         <div className="flex-1 min-w-0">
           <a href={b.url} target="_blank" rel="noopener noreferrer"
-            className={`text-xs font-semibold text-fg-heading hover:text-accent-500 dark:hover:text-accent-400 line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
+            className={`text-xs font-semibold text-fg-heading hover:text-accent-fg line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
-          <p className="text-[10px] text-fg-icon truncate mt-0.5">{getDomain(b.url)}</p>
+          <p className="text-xs text-fg-icon truncate mt-0.5">{getDomain(b.url)}</p>
         </div>
       </div>
       {b.annotation && (
-        <p className="text-[10px] text-fg-muted line-clamp-2 italic leading-relaxed break-words [overflow-wrap:anywhere]">{b.annotation}</p>
+        <p className="text-xs text-fg-muted line-clamp-2 italic leading-relaxed break-words [overflow-wrap:anywhere]">{b.annotation}</p>
       )}
       <div className="flex items-center justify-between pt-0.5">
         <div className="min-w-0">
           {b.folder
-            ? <span className="inline-block max-w-full truncate align-bottom text-[9px] px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>{b.folder}</span>
+            ? <span className="inline-block max-w-full truncate align-bottom text-xs px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-fg font-medium" title={b.folder}>{b.folder}</span>
             : <span />}
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
@@ -371,21 +371,21 @@ export default function BookmarksWidget() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
           Bookmarks
         </h3>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setView('list')}
-            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-500' : 'text-fg-icon hover:text-fg-control'}`}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'list' ? 'text-accent-fg' : 'text-fg-icon hover:text-fg-control'}`}
             title="List view" aria-label="List view" aria-pressed={view === 'list'}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
           </button>
           <button type="button" onClick={() => setView('card')}
-            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'card' ? 'text-accent-500' : 'text-fg-icon hover:text-fg-control'}`}
+            className={`p-1 rounded ${PRESS} ${FOCUS_RING} ${view === 'card' ? 'text-accent-fg' : 'text-fg-icon hover:text-fg-control'}`}
             title="Card view" aria-label="Card view" aria-pressed={view === 'card'}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -473,7 +473,7 @@ export default function BookmarksWidget() {
                 <button
                   type="submit"
                   disabled={addSaving || !addUrl.trim()}
-                  className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                  className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                 >
                   {addSaving ? 'Saving…' : 'Add Bookmark'}
                 </button>
@@ -518,7 +518,7 @@ export default function BookmarksWidget() {
                 {editError && (
                   <p role="alert" className="text-xs text-danger text-center">{editError}</p>
                 )}
-                <button type="submit" disabled={editSaving || !editForm.url.trim()} className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}>
+                <button type="submit" disabled={editSaving || !editForm.url.trim()} className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}>
                   {editSaving ? 'Saving…' : 'Save Changes'}
                 </button>
               </form>
@@ -535,9 +535,9 @@ export default function BookmarksWidget() {
             <button type="button" key={f} onClick={() => setActiveFolder(f)}
               aria-pressed={currentFolder === f}
               title={f === 'all' ? undefined : f}
-              className={`shrink-0 max-w-[10rem] truncate px-2.5 py-0.5 rounded-full text-[10px] font-medium ${PRESS} ${FOCUS_RING} ${
+              className={`shrink-0 max-w-[10rem] truncate px-2.5 py-0.5 rounded-full text-xs font-medium ${PRESS} ${FOCUS_RING} ${
                 currentFolder === f
-                  ? 'bg-accent-500 text-white'
+                  ? 'bg-accent-500 text-on-accent'
                   : 'bg-surface-subtle text-fg-muted hover:bg-surface-strong'
               }`}>
               {f === 'all' ? 'All' : f}
@@ -568,7 +568,7 @@ export default function BookmarksWidget() {
               {currentFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
             </p>
             {currentFolder === 'all' && (
-              <p className="text-[10px] text-fg-dim mt-0.5">Click + to save your first link</p>
+              <p className="text-xs text-fg-dim mt-0.5">Click + to save your first link</p>
             )}
           </div>
         ) : view === 'list' ? (
@@ -576,7 +576,7 @@ export default function BookmarksWidget() {
             {/* Starred section */}
             {favorites.length > 0 && (
               <>
-                <p className="px-2.5 pt-1.5 pb-1 text-[9px] font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1">
+                <p className="px-2.5 pt-1.5 pb-1 text-xs font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1">
                   <StarIcon filled size="w-3 h-3" /> Starred
                 </p>
                 {favorites.map((b) => <BookmarkRow key={b.id} {...rowProps(b)} />)}
@@ -596,7 +596,7 @@ export default function BookmarksWidget() {
           <div className="p-2 space-y-2">
             {favorites.length > 0 && (
               <div>
-                <p className="pb-1 pt-0.5 text-[9px] font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1 px-1">
+                <p className="pb-1 pt-0.5 text-xs font-bold text-favorite-fg uppercase tracking-widest flex items-center gap-1 px-1">
                   <StarIcon filled size="w-3 h-3" /> Starred
                 </p>
                 <div className="grid grid-cols-2 gap-2">

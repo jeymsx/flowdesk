@@ -34,9 +34,9 @@ function AnalogClock({ hours, minutes, seconds }) {
       })}
       <line x1={100} y1={100} x2={hour.x} y2={hour.y} stroke="currentColor" strokeWidth={5} strokeLinecap="round" className="text-clock-hand" />
       <line x1={100} y1={100} x2={min.x} y2={min.y} stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" className="text-clock-hand-minute" />
-      <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-500" />
+      <line x1={secTail.x} y1={secTail.y} x2={sec.x} y2={sec.y} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="text-accent-fg" />
       <circle cx={100} cy={100} r={5} fill="currentColor" className="text-clock-hand" />
-      <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-500" />
+      <circle cx={100} cy={100} r={2.5} fill="currentColor" className="text-accent-fg" />
     </svg>
   );
 }
@@ -91,7 +91,7 @@ export default function ClockWidget() {
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
+          <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Clock
@@ -104,7 +104,7 @@ export default function ClockWidget() {
           aria-pressed={showAnalog}
           className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
             showAnalog
-              ? 'bg-accent-500/15 text-accent-500'
+              ? 'bg-accent-500/15 text-accent-fg'
               : 'hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover'
           }`}
         >
@@ -135,7 +135,7 @@ export default function ClockWidget() {
           {digitalTime}
         </p>
         <p className="text-xs text-fg-muted mt-1">{dateStr}</p>
-        <p className="text-[10px] text-fg-subtle truncate max-w-full" title={timezone}>{tzCity} · {utcOffset}</p>
+        <p className="text-xs text-fg-subtle truncate max-w-full" title={timezone}>{tzCity} · {utcOffset}</p>
       </div>
     </div>
   );

@@ -41,7 +41,7 @@ export default function ChangelogPage() {
                     <ul className="space-y-1.5 pl-1">
                       {section.items.map((item, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-sm text-fg-body">
-                          <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                          <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                           </svg>
                           <span className="min-w-0 break-words">{item}</span>

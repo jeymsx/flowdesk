@@ -17,7 +17,8 @@
   --accent-700: 21 128 61;   /* #15803d */
   --accent-800: 22 101 52;   /* #166534 */
   --accent-900: 20 83 45;    /* #14532d */
-  --accent-fg: 22 163 74;    /* text-accent-600 */
+  --accent-fg: 21 128 61;    /* accent-700 — accent text/links/icons: 5.0:1 on white */
+  --on-accent: 5 46 22;      /* green-950 — text/icons on accent or success fills: 6.5:1 on accent-500 */
 
   /* Backgrounds */
   --app-bg: 249 250 251;          /* gray-50  — app shell, safe areas, theme-color */
@@ -39,12 +40,12 @@
   --fg: 17 24 39;              /* gray-900 */
   --fg-soft: 31 41 55;         /* gray-800 */
   --fg-secondary: 55 65 81;    /* gray-700 */
-  --fg-muted: 107 114 128;     /* gray-500 */
-  --fg-subtle: 156 163 175;    /* gray-400 */
-  --fg-dim: 156 163 175;       /* gray-400 (gray-600 in dark) */
-  --fg-faint: 209 213 219;     /* gray-300 */
-  --fg-placeholder: 156 163 175; /* gray-400 both themes */
-  --fg-icon: 156 163 175;        /* gray-400 both themes — idle icon buttons */
+  --fg-muted: 85 91 104;       /* secondary text: 6.6:1 on white */
+  --fg-subtle: 100 106 120;    /* meta text: 5.4:1 on white, 4.9:1 on surface-subtle */
+  --fg-dim: 100 106 120;       /* = fg-subtle (was gray-400, 2.5:1) */
+  --fg-faint: 107 114 128;     /* gray-500 — quietest text allowed: 4.8:1 on white */
+  --fg-placeholder: 107 114 128; /* gray-500 — placeholders count as text */
+  --fg-icon: 120 126 140;        /* idle icons: 4.0:1 on white (3:1 needed) */
   --fg-icon-hover: 55 65 81;     /* gray-700 (white in dark) */
 
   /* Status */
@@ -90,7 +91,7 @@
   --grabber: 209 213 219;             /* gray-300 — bottom-sheet handle */
   --video: 17 24 39;                  /* gray-900 — empty video frame */
   --video-icon: 75 85 99;             /* gray-600 */
-  --video-fg: 107 114 128;            /* gray-500 */
+  --video-fg: 85 91 104;              /* = fg-muted */
   --player: 3 7 18;                   /* gray-950 both — always-dark mini player */
 
   /* Lines */
@@ -140,7 +141,7 @@
   /* Streak, XP and rewards */
   --streak-miss: 239 68 68;           /* red-500 both — missed day tile */
   --streak-miss-fg: 248 113 113;      /* red-400 both */
-  --streak-idle-fg: 209 213 219;      /* gray-300 — no-task day */
+  --streak-idle-fg: 107 114 128;     /* = fg-faint — no-task day */
   --streak-milestone: 250 204 21;     /* yellow-400 both — reached medal */
   --streak-milestone-fg: 234 179 8;   /* yellow-500 both */
   --streak-risk: 249 115 22;          /* orange-500 both */
@@ -197,10 +198,11 @@ html.dark {
   --fg: 255 255 255;             /* white */
   --fg-soft: 229 231 235;        /* gray-200 */
   --fg-secondary: 209 213 219;   /* gray-300 */
-  --fg-muted: 156 163 175;       /* gray-400 */
-  --fg-subtle: 107 114 128;      /* gray-500 */
-  --fg-dim: 75 85 99;            /* gray-600 */
-  --fg-faint: 75 85 99;          /* gray-600 */
+  --fg-muted: 156 163 175;       /* gray-400: 6.9:1 on gray-900 */
+  --fg-subtle: 139 147 160;      /* 5.4:1 on gray-900, 4.6:1 on gray-800 */
+  --fg-dim: 139 147 160;         /* = fg-subtle */
+  --fg-faint: 128 136 150;       /* 4.7:1 on gray-900 */
+  --fg-placeholder: 128 136 150;
   --fg-icon-hover: 255 255 255;  /* white */
 
   --danger-fg: 248 113 113;      /* red-400 */
@@ -235,7 +237,7 @@ html.dark {
   --grabber: 55 65 81;                /* gray-700 */
   --video: 0 0 0;                     /* black */
   --video-icon: 55 65 81;             /* gray-700 */
-  --video-fg: 75 85 99;               /* gray-600 */
+  --video-fg: 139 147 160;            /* = fg-subtle */
 
   --line-soft: 55 65 81;              /* gray-700 */
   --line-faint: 31 41 55;             /* gray-800 */
@@ -271,7 +273,7 @@ html.dark {
   --timer-meta: 255 255 255;          /* white (used at /30, /40) */
   --timer-meta-hover: 255 255 255;    /* white (used at /80) */
 
-  --streak-idle-fg: 55 65 81;         /* gray-700 */
+  --streak-idle-fg: 128 136 150;      /* = fg-faint */
   --streak-risk-fg: 251 146 60;       /* orange-400 */
   --streak-risk-soft: 249 115 22;     /* orange-500 (used at /10) */
   --reward-line: 133 77 14;           /* yellow-800 */
@@ -348,6 +350,34 @@ body {
 
 /* Reduced motion: collapse animations and transitions to near-instant.
    Spinners keep turning (they communicate state) but slower. */
+/* Default keyboard focus for every focusable element. Components that draw
+   their own ring (FOCUS_RING in components/ui/focus.js) set outline-none,
+   which overrides this; everything else still gets a visible indicator. */
+@layer base {
+  :where(a[href], button, input, select, textarea, summary, [tabindex], [role='button'], [role='tab'], [role='switch'], [role='checkbox']):focus-visible {
+    outline: 2px solid rgb(var(--accent-500));
+    outline-offset: 2px;
+  }
+}
+
+/* Touch hit areas: on coarse pointers every control gets an invisible box of at
+   least 44x44px centred on it, so small icon buttons and inline links stay
+   tappable without changing how they look. :where() keeps specificity at 0,
+   so a positioned element (absolute/fixed/sticky classes) keeps its position. */
+@media (pointer: coarse) {
+  :where(button, a[href], [role='button'], [role='tab'], [role='switch'], [role='checkbox']) {
+    position: relative;
+  }
+  :where(button, a[href], [role='button'], [role='tab'], [role='switch'], [role='checkbox'])::before {
+    content: '';
+    position: absolute;
+    top: min(0px, calc((100% - 44px) / 2));
+    bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2));
+    right: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

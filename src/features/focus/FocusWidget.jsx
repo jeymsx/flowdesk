@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useFocusStore, BUILTIN_PRESETS } from '../../store/focusStore';
 import { IconButton } from '../../components/ui';
+import { FOCUS_RING } from '../../components/ui/focus';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 const RING_TRANSITION = { transition: 'stroke-dashoffset 0.25s cubic-bezier(0.23, 1, 0.32, 1)' };
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 const PRESS = 'active:scale-[0.97]';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -110,7 +110,7 @@ function FullscreenTimerOverlay({ onClose }) {
 
       {/* Mode + sessions */}
       <div className="flex items-center gap-3 mb-10">
-        <span className={`text-sm font-bold uppercase tracking-[0.18em] ${isBreak ? 'text-success-fg' : 'text-accent-500 dark:text-accent-400'}`}>
+        <span className={`text-sm font-bold uppercase tracking-[0.18em] ${isBreak ? 'text-success-fg' : 'text-accent-fg'}`}>
           {label}
         </span>
         {sessions > 0 && (
@@ -131,7 +131,7 @@ function FullscreenTimerOverlay({ onClose }) {
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={circ * (1 - pct)}
-            className={isBreak ? 'text-timer-break' : 'text-accent-500'}
+            className={isBreak ? 'text-timer-break' : 'text-accent-fg'}
             style={RING_TRANSITION}
           />
         </svg>
@@ -148,7 +148,7 @@ function FullscreenTimerOverlay({ onClose }) {
         {flash && (
           <motion.p
             aria-hidden="true"
-            className={`mt-6 text-sm font-semibold ${flash === 'break' ? 'text-success-fg' : 'text-accent-500 dark:text-accent-400'}`}
+            className={`mt-6 text-sm font-semibold ${flash === 'break' ? 'text-success-fg' : 'text-accent-fg'}`}
             initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -176,7 +176,7 @@ function FullscreenTimerOverlay({ onClose }) {
           type="button"
           onClick={togglePlay}
           aria-label={running ? 'Pause timer' : 'Start timer'}
-          className={`w-20 h-20 flex items-center justify-center rounded-full text-white shadow-2xl transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
+          className={`w-20 h-20 flex items-center justify-center rounded-full text-on-accent shadow-2xl transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
             isBreak
               ? 'bg-success hover:bg-timer-break shadow-success/25'
               : 'bg-accent-500 hover:bg-accent-400 shadow-accent-500/25'
@@ -199,13 +199,13 @@ function FullscreenTimerOverlay({ onClose }) {
       {/* Keyboard hints */}
       <div className="absolute bottom-8 flex items-center gap-3 px-4 py-1.5 rounded-full bg-surface-subtle border border-line-strong">
         <span className="flex items-center gap-1.5">
-          <kbd className="text-[11px] font-bold text-fg-label font-mono">Space</kbd>
-          <span className="text-[11px] text-fg-icon">pause / play</span>
+          <kbd className="text-xs font-bold text-fg-label font-mono">Space</kbd>
+          <span className="text-xs text-fg-icon">pause / play</span>
         </span>
         <span className="w-px h-3 bg-line-heavy" aria-hidden="true" />
         <span className="flex items-center gap-1.5">
-          <kbd className="text-[11px] font-bold text-fg-label font-mono">ESC</kbd>
-          <span className="text-[11px] text-fg-icon">exit fullscreen</span>
+          <kbd className="text-xs font-bold text-fg-label font-mono">ESC</kbd>
+          <span className="text-xs text-fg-icon">exit fullscreen</span>
         </span>
       </div>
     </motion.div>
@@ -228,7 +228,7 @@ function SessionDots({ sessions }) {
         ))}
       </div>
       {cycle > 0 && (
-        <span className="text-[10px] text-fg-subtle font-medium">×{cycle + 1}</span>
+        <span className="text-xs text-fg-subtle font-medium">×{cycle + 1}</span>
       )}
     </div>
   );
@@ -254,7 +254,7 @@ function DurationInput({ label, value, max, onCommit }) {
 
   return (
     <label className="flex-1">
-      <span className="block text-[10px] text-fg-icon mb-0.5 font-medium uppercase tracking-wide">{label}</span>
+      <span className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">{label}</span>
       <input
         type="number" min={1} max={max} value={draft}
         onChange={(e) => setDraft(e.target.value)}
@@ -278,8 +278,8 @@ function PresetTab({ active, onClick, label, sub }) {
           : 'bg-surface-subtle text-fg-muted hover:bg-surface-strong'
       }`}
     >
-      <span className="text-[10px] font-semibold leading-tight">{label}</span>
-      <span className={`text-[9px] leading-tight mt-0.5 ${active ? 'text-accent-500/70 dark:text-accent-400/60' : 'text-fg-dim'}`}>{sub}</span>
+      <span className="text-xs font-semibold leading-tight">{label}</span>
+      <span className={`text-xs leading-tight mt-0.5 ${active ? 'text-accent-fg' : 'text-fg-dim'}`}>{sub}</span>
     </button>
   );
 }
@@ -338,14 +338,14 @@ export default function FocusWidget() {
   }, [preset]);
 
   const timeFontSize  = Math.round(Math.max(18, ringSize * 0.21));
-  const labelFontSize = Math.round(Math.max(11, ringSize * 0.1));
+  const labelFontSize = Math.round(Math.max(12, ringSize * 0.1));
 
   return (
     <div ref={containerRef} className="h-full flex flex-col p-4 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-3 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
+          <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true" focusable="false">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Focus Timer
@@ -357,7 +357,7 @@ export default function FocusWidget() {
             onClick={() => setAutoContinue(!autoContinue)}
             title={autoContinue ? 'Auto-continue on' : 'Auto-continue off'}
             aria-pressed={autoContinue}
-            className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} text-[10px] font-semibold px-1.5 ${
+            className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} text-xs font-semibold px-1.5 ${
               autoContinue
                 ? 'bg-accent-500/15 text-accent-fg'
                 : 'text-fg-subtle hover:bg-surface-subtle'
@@ -385,7 +385,7 @@ export default function FocusWidget() {
             aria-pressed={isPopped}
             className={`p-1 rounded-lg transition-[background-color,color,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} ${
               isPopped
-                ? 'bg-accent-500/15 text-accent-500'
+                ? 'bg-accent-500/15 text-accent-fg'
                 : 'hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover'
             }`}
           >
@@ -425,7 +425,7 @@ export default function FocusWidget() {
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress / 100)}
-              className={isBreak ? 'text-timer-break' : 'text-accent-500'}
+              className={isBreak ? 'text-timer-break' : 'text-accent-fg'}
               style={RING_TRANSITION}
             />
           </svg>
@@ -433,7 +433,7 @@ export default function FocusWidget() {
             <span style={{ fontSize: timeFontSize }} className="font-bold text-fg tabular-nums leading-none">
               {formatTime(timeLeft)}
             </span>
-            <span style={{ fontSize: labelFontSize }} className={`mt-1 font-semibold ${isBreak ? 'text-success' : 'text-accent-500'}`}>
+            <span style={{ fontSize: labelFontSize }} className={`mt-1 font-semibold ${isBreak ? 'text-success' : 'text-accent-fg'}`}>
               {isBreak ? 'Break' : (preset === 'custom' ? 'Custom' : BUILTIN_PRESETS[preset].label)}
             </span>
           </div>
@@ -442,7 +442,7 @@ export default function FocusWidget() {
         {/* Phase flash (announced via the sr-only live region; the overlay announces while open) */}
         <span className="sr-only" aria-live="polite">{flash && !isFullscreen ? flashText(flash) : ''}</span>
         {flash && (
-          <p aria-hidden="true" className={`text-[11px] font-semibold text-center leading-none ${flash === 'break' ? 'text-success' : 'text-accent-500'}`}>
+          <p aria-hidden="true" className={`text-xs font-semibold text-center leading-none ${flash === 'break' ? 'text-success' : 'text-accent-fg'}`}>
             {flashText(flash)}
           </p>
         )}
@@ -463,7 +463,7 @@ export default function FocusWidget() {
             type="button"
             onClick={togglePlay}
             aria-label={running ? 'Pause timer' : 'Start timer'}
-            className={`w-14 h-14 flex items-center justify-center rounded-full text-white shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+            className={`w-14 h-14 flex items-center justify-center rounded-full text-on-accent shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out ${PRESS} ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
               isBreak ? 'bg-success hover:bg-success-hover shadow-success/30' : 'bg-accent-500 hover:bg-accent-600 shadow-accent-500/30'
             }`}
           >
@@ -485,7 +485,7 @@ export default function FocusWidget() {
         <div className="flex items-center gap-3 shrink-0">
           <SessionDots sessions={sessions} />
           {sessions > 0 && (
-            <span className="text-[10px] text-fg-subtle">
+            <span className="text-xs text-fg-subtle">
               {sessions} session{sessions !== 1 ? 's' : ''} today
             </span>
           )}

@@ -3,8 +3,8 @@ import { useNotesStore } from '../../store/notesStore';
 import { NotesSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';
 import { IconButton, EmptyState, ErrorState, NOTE_TAG_CLASSES } from '../../components/ui';
+import { FOCUS_RING } from '../../components/ui/focus';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 function formatRelative(dateStr) {
   if (!dateStr) return '';
@@ -37,7 +37,7 @@ function getTagColor(tag) {
 
 function TagChip({ tag, onRemove }) {
   return (
-    <span className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-full text-[10px] font-semibold ${getTagColor(tag)}`}>
+    <span className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-full text-xs font-semibold ${getTagColor(tag)}`}>
       <span className="truncate max-w-[8rem]" title={tag}>#{tag}</span>
       {onRemove && (
         <button
@@ -178,8 +178,8 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
           )}
           <span
             aria-live="polite"
-            className={`min-w-[3.25rem] text-right text-[10px] font-medium shrink-0 transition-opacity duration-150 ease-out motion-reduce:transition-none ${
-              isSaving ? 'text-fg-icon opacity-100' : saveError ? 'text-danger opacity-100' : savedRecently ? 'text-accent-500 opacity-100' : 'opacity-0'
+            className={`min-w-[3.25rem] text-right text-xs font-medium shrink-0 transition-opacity duration-150 ease-out motion-reduce:transition-none ${
+              isSaving ? 'text-fg-icon opacity-100' : saveError ? 'text-danger opacity-100' : savedRecently ? 'text-accent-fg opacity-100' : 'opacity-0'
             }`}
           >
             {isSaving ? 'Saving...' : saveError ? 'Not saved' : 'Saved'}
@@ -187,11 +187,11 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
         </div>
 
         <div className="px-3 py-1.5 flex items-center gap-3 shrink-0">
-          <span className="text-[10px] text-fg-subtle">
+          <span className="text-xs text-fg-subtle">
             Created {formatDate(activeNote.created_at)}
           </span>
-          <span className="text-[10px] text-fg-ghost" aria-hidden="true">|</span>
-          <span className="text-[10px] text-fg-subtle">
+          <span className="text-xs text-fg-ghost" aria-hidden="true">|</span>
+          <span className="text-xs text-fg-subtle">
             Edited {formatRelative(activeNote.updated_at)}
           </span>
         </div>
@@ -208,7 +208,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               onKeyDown={handleTagKeyDown}
               placeholder={draftTags.length === 0 ? 'Add tags (Enter to confirm)' : ''}
               aria-label="Add tag"
-              className="flex-1 min-w-[80px] bg-transparent text-[11px] text-fg-body placeholder-fg-dim focus:outline-none"
+              className="flex-1 min-w-[80px] bg-transparent text-xs text-fg-body placeholder-fg-dim focus:outline-none"
             />
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
           </svg>
           Notes
           {notes.length > 0 && (
-            <span className="text-[10px] font-semibold text-fg-icon bg-surface-subtle px-1.5 py-0.5 rounded-full">
+            <span className="text-xs font-semibold text-fg-icon bg-surface-subtle px-1.5 py-0.5 rounded-full">
               {filteredNotes.length}{filteredNotes.length !== notes.length && `/${notes.length}`}
             </span>
           )}
@@ -310,7 +310,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
               aria-pressed={activeTag === tag}
               title={tag}
-              className={`max-w-[10rem] truncate px-2 py-0.5 rounded-full text-[10px] font-semibold transition-[color,background-color,opacity,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
+              className={`max-w-[10rem] truncate px-2 py-0.5 rounded-full text-xs font-semibold transition-[color,background-color,opacity,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} ${
                 activeTag === tag
                   ? `${getTagColor(tag)} ring-2 ring-offset-1 ring-offset-surface ring-current`
                   : `${getTagColor(tag)} opacity-60 hover:opacity-100`
@@ -340,7 +340,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
                 type="button"
                 onClick={handleCreate}
                 disabled={creating}
-                className={`text-xs text-accent-500 hover:text-accent-400 font-medium rounded transition-[color,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-40 ${FOCUS_RING}`}
+                className={`text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-[color,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-40 ${FOCUS_RING}`}
               >
                 Create your first note
               </button>
@@ -355,7 +355,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
             <button
               type="button"
               onClick={() => { setSearch(''); setActiveTag(''); }}
-              className={`mt-1.5 text-xs text-accent-500 hover:text-accent-400 font-medium rounded transition-[color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
+              className={`mt-1.5 text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-[color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
             >
               Clear filters
             </button>
@@ -399,7 +399,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               )}
 
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-[10px] text-fg-dim shrink-0">
+                <span className="text-xs text-fg-dim shrink-0">
                   {formatRelative(note.updated_at)}
                 </span>
                 {(note.tags || []).map((tag) => (

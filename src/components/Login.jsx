@@ -94,7 +94,7 @@ export default function Login() {
 
         <p className="text-center text-sm text-fg-muted">
           Don't have an account?{' '}
-          <Link to="/signup" className="rounded-sm text-accent-500 hover:text-accent-400 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
+          <Link to="/signup" className="rounded-sm text-accent-fg hover:underline underline-offset-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500">
             Sign up
           </Link>
         </p>

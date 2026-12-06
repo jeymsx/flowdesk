@@ -12,6 +12,13 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // Type scale: Tailwind's steps (xs 12 · sm 14 · base 16 · lg 18 · xl 20 ·
+      // 2xl 24 · 3xl 30 · 4xl 36 · 5xl 48 · 6xl 60 · 7xl 72 · 8xl 96 · 9xl 128)
+      // plus one display size. 12px (text-xs) is the floor; arbitrary
+      // text-[Npx] sizes are blocked by ESLint (eslint.config.js).
+      fontSize: {
+        '10xl': ['10rem', { lineHeight: '1' }],
+      },
       colors: {
         // Brand accent (green). Hex values unchanged; also mirrored as
         // --accent-* variables in index.css for raw CSS.
@@ -23,8 +30,9 @@ export default {
           700: '#15803d',
           800: '#166534',
           900: '#14532d',
-          fg: v('accent-fg'), // text-accent-600 dark:text-accent-400
+          fg: v('accent-fg'), // accent-700 light / accent-400 dark: accent text, links, icons
         },
+        'on-accent': v('on-accent'), // text on accent/success fills
 
         app: v('app-bg'), // bg-gray-50 dark:bg-gray-950
         canvas: v('canvas'), // bg-white dark:bg-gray-950

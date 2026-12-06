@@ -104,7 +104,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
                 <span
                   key={name}
                   title={name}
-                  className="max-w-[8rem] truncate px-1.5 py-0.5 rounded-full text-[10px] font-semibold leading-none"
+                  className="max-w-[8rem] truncate px-1.5 py-0.5 rounded-full text-xs font-semibold leading-none"
                   style={{ backgroundColor: c + '25', color: c }}
                 >
                   {name}
@@ -112,7 +112,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
               );
             })}
             {selected.length > 3 && (
-              <span className="text-[10px] text-fg-icon font-medium">+{selected.length - 3}</span>
+              <span className="text-xs text-fg-icon font-medium">+{selected.length - 3}</span>
             )}
           </div>
         )}
@@ -139,7 +139,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
           {/* Tag pills */}
           <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
             {tags.length === 0 && !showInput && (
-              <p className="text-[11px] text-fg-subtle py-1">No tags yet</p>
+              <p className="text-xs text-fg-subtle py-1">No tags yet</p>
             )}
             {tags.map((tag) => {
               const active = selected.includes(tag.name);
@@ -151,7 +151,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
                   aria-pressed={active}
                   title={tag.name}
                   onClick={() => toggle(tag.name)}
-                  className="max-w-full flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                  className="max-w-full flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                   style={
                     active
                       ? { backgroundColor: c, color: ON_COLOR.light }
@@ -179,13 +179,13 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
                 onKeyDown={handleCreate}
                 onBlur={() => { setInput(''); setShowInput(false); }}
                 placeholder="Tag name…"
-                className="px-2.5 py-1 rounded-full text-[11px] bg-surface-subtle text-fg-secondary placeholder-fg-placeholder focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
+                className="px-2.5 py-1 rounded-full text-xs bg-surface-subtle text-fg-secondary placeholder-fg-placeholder focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
               />
             ) : (
               <button
                 type="button"
                 onClick={() => setShowInput(true)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="px-2.5 py-1 rounded-full text-xs font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 + New
               </button>
@@ -195,11 +195,11 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
           {/* Selected summary at bottom */}
           {selected.length > 0 && (
             <div className="mt-2 pt-2 border-t border-line-subtle flex items-center justify-between">
-              <span className="text-[10px] text-fg-icon tabular-nums">{selected.length} selected</span>
+              <span className="text-xs text-fg-icon tabular-nums">{selected.length} selected</span>
               <button
                 type="button"
                 onClick={() => onChange([])}
-                className="text-[10px] text-danger-subtle hover:text-danger rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="text-xs text-danger-subtle hover:text-danger rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 Clear all
               </button>

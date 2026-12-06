@@ -488,7 +488,7 @@ export default function TasksWidget() {
                     type="button"
                     onClick={() => saveEdit(editEvt)}
                     disabled={editSaving || !editTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {editSaving ? 'Saving…' : 'Save'}
                   </button>
@@ -510,14 +510,14 @@ export default function TasksWidget() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           Tasks
         </h3>
         <div className="flex items-center gap-2">
           {filtered.length > 0 && (
-            <span className="text-[10px] font-semibold text-fg-subtle">
+            <span className="text-xs font-semibold text-fg-subtle">
               {doneCount}/{filtered.length} done
             </span>
           )}
@@ -582,7 +582,7 @@ export default function TasksWidget() {
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={addStartId} className="block text-[10px] text-fg-icon mb-1 font-medium">Start date (optional)</label>
+                    <label htmlFor={addStartId} className="block text-xs text-fg-icon mb-1 font-medium">Start date (optional)</label>
                     <input
                       id={addStartId}
                       type="date"
@@ -595,7 +595,7 @@ export default function TasksWidget() {
                     />
                   </div>
                   <div>
-                    <label htmlFor={addEndId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
+                    <label htmlFor={addEndId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
                     <input
                       id={addEndId}
                       type="date"
@@ -624,7 +624,7 @@ export default function TasksWidget() {
                   <button
                     type="submit"
                     disabled={addLoading || !addTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {addLoading ? '…' : '+ Add'}
                   </button>
@@ -651,9 +651,9 @@ export default function TasksWidget() {
             key={key}
             onClick={() => setFilter(key)}
             aria-pressed={filter === key}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${PRESS} ${FOCUS_RING} ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${PRESS} ${FOCUS_RING} ${
               filter === key
-                ? 'bg-accent-500 text-white'
+                ? 'bg-accent-500 text-on-accent'
                 : 'bg-surface-subtle text-fg-muted hover:bg-surface-strong'
             }`}
           >
@@ -661,7 +661,7 @@ export default function TasksWidget() {
           </button>
         ))}
         {dateOverride && (
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-accent-500 text-white">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-500 text-on-accent">
             {activeLabel}
           </span>
         )}
@@ -673,7 +673,7 @@ export default function TasksWidget() {
           <label
             className={`flex items-center justify-center w-7 h-7 rounded-lg cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-500 ${
               dateOverride
-                ? 'bg-accent-500/15 text-accent-500'
+                ? 'bg-accent-500/15 text-accent-fg'
                 : 'hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover'
             }`}
             title="Filter by specific date"
@@ -804,7 +804,7 @@ export default function TasksWidget() {
                     }`}
                   >
                     {evt.completed && (
-                      <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                      <svg className="w-2.5 h-2.5 text-on-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
                     )}
@@ -830,11 +830,11 @@ export default function TasksWidget() {
                       <p className="text-xs text-fg-subtle mt-0.5 truncate">{evt.description}</p>
                     )}
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <p className={`text-[10px] ${evt.completed ? 'text-fg-dim' : 'text-fg-subtle'}`}>
+                      <p className={`text-xs ${evt.completed ? 'text-fg-dim' : 'text-fg-subtle'}`}>
                         {formatDateRange(evt)}
                       </p>
                       {isOverdue(evt) && (
-                        <span className="text-[9px] font-semibold uppercase tracking-wide text-danger-fg bg-overdue-badge dark:bg-overdue-badge/15 px-1.5 py-0.5 rounded-full leading-none">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-danger-fg bg-overdue-badge dark:bg-overdue-badge/15 px-1.5 py-0.5 rounded-full leading-none">
                           Overdue
                         </span>
                       )}
@@ -847,7 +847,7 @@ export default function TasksWidget() {
                             <span
                               key={tagName}
                               title={tagName}
-                              className={`max-w-[8rem] truncate text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none ${
+                              className={`max-w-[8rem] truncate text-xs font-semibold px-1.5 py-0.5 rounded-full leading-none ${
                                 evt.completed ? 'bg-surface-subtle text-fg-subtle' : ''
                               }`}
                               style={evt.completed ? undefined : { backgroundColor: c + '22', color: c }}
@@ -895,7 +895,7 @@ export default function TasksWidget() {
           <button
             type="button"
             onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-            className={`w-full mt-1 py-2 text-xs font-semibold text-fg-muted hover:text-accent-500 dark:hover:text-accent-400 hover:bg-surface-hover-soft rounded-xl ${PRESS} ${FOCUS_RING}`}
+            className={`w-full mt-1 py-2 text-xs font-semibold text-fg-muted hover:text-accent-fg hover:bg-surface-hover-soft rounded-xl ${PRESS} ${FOCUS_RING}`}
           >
             Load more · {sorted.length - visibleCount} remaining
           </button>
@@ -914,9 +914,9 @@ export default function TasksWidget() {
             <svg className="w-3 h-3 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
             </svg>
-            <span className="text-[11px] font-semibold text-fg-subtle">Tags</span>
+            <span className="text-xs font-semibold text-fg-subtle">Tags</span>
             {tags.length > 0 && (
-              <span className="text-[10px] text-fg-dim">({tags.length})</span>
+              <span className="text-xs text-fg-dim">({tags.length})</span>
             )}
           </div>
           <svg
@@ -960,12 +960,12 @@ export default function TasksWidget() {
                         }
                       }}
                       onBlur={() => commitRename(tag, editingTag.name)}
-                      className="text-[11px] font-medium bg-transparent border-b border-accent-400 text-fg-label focus:outline-none w-16 leading-none"
+                      className="text-xs font-medium bg-transparent border-b border-accent-400 text-fg-label focus:outline-none w-16 leading-none"
                     />
                   ) : (
                     <button
                       type="button"
-                      className={`text-[11px] font-medium text-left text-fg-label max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 dark:hover:text-fg-label rounded transition-colors ${FOCUS_RING}`}
+                      className={`text-xs font-medium text-left text-fg-label max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 dark:hover:text-fg-label rounded transition-colors ${FOCUS_RING}`}
                       onClick={() => setEditingTag({ id: tag.id, name: tag.name })}
                       title="Click to rename"
                       aria-label={`Rename tag ${tag.name}`}
@@ -1007,13 +1007,13 @@ export default function TasksWidget() {
                 onBlur={() => { setNewTagInput(''); setShowNewTag(false); }}
                 placeholder="Tag name…"
                 aria-label="New tag name"
-                className="px-2.5 py-0.5 rounded-full text-[11px] bg-surface-subtle border border-line-strong text-fg-secondary placeholder-fg-placeholder focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
+                className="px-2.5 py-0.5 rounded-full text-xs bg-surface-subtle border border-line-strong text-fg-secondary placeholder-fg-placeholder focus:outline-none focus:ring-1 focus:ring-accent-500 w-28"
               />
             ) : (
               <button
                 type="button"
                 onClick={() => setShowNewTag(true)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 ${PRESS} ${FOCUS_RING}`}
+                className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 ${PRESS} ${FOCUS_RING}`}
               >
                 <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

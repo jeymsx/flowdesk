@@ -40,7 +40,7 @@ export default function NotFoundPage() {
               style={{ rotate }}
               className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2 shadow-sm"
             >
-              <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                 <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
               </svg>
               <span className="text-xs font-semibold text-fg-muted whitespace-nowrap">{label}</span>
@@ -58,7 +58,7 @@ export default function NotFoundPage() {
       >
         {/* 404 number */}
         <motion.p
-          className="text-[120px] sm:text-[160px] font-black leading-none select-none tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-accent-400 to-accent-600"
+          className="text-9xl sm:text-10xl font-black leading-none select-none tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-accent-400 to-accent-600"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.1 }}
@@ -95,7 +95,7 @@ export default function NotFoundPage() {
         >
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-white text-sm font-bold rounded-2xl shadow-lg shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-app"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent-500 hover:bg-accent-600 active:bg-accent-700 text-on-accent text-sm font-bold rounded-2xl shadow-lg shadow-accent-500/30 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-app"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -106,7 +106,7 @@ export default function NotFoundPage() {
             to="/demo"
             className="inline-flex items-center gap-2 px-6 py-3 bg-surface hover:bg-surface-subtle border border-line-strong text-fg-secondary text-sm font-semibold rounded-2xl transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-app"
           >
-            <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>

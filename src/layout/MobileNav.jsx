@@ -109,10 +109,10 @@ export default function MobileNav() {
                   isActive ? 'bg-accent-500/10' : 'active:bg-surface-subtle dark:active:bg-surface-subtle/60'
                 }`}
               >
-                <span className={isActive ? 'text-accent-500' : 'text-fg-subtle'} aria-hidden="true">
+                <span className={isActive ? 'text-accent-fg' : 'text-fg-subtle'} aria-hidden="true">
                   <Icon active={isActive} />
                 </span>
-                <span className={`text-[9px] font-semibold leading-none ${isActive ? 'text-accent-500' : 'text-fg-subtle'}`}>
+                <span className={`text-xs font-semibold leading-none ${isActive ? 'text-accent-fg' : 'text-fg-subtle'}`}>
                   {label}
                 </span>
               </button>

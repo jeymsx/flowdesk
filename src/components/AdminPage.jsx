@@ -44,7 +44,7 @@ function StatCard({ label, value, sub, icon, bar, index }) {
       className="bg-surface rounded-2xl border border-line p-5"
     >
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{label}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{label}</p>
         {icon && (
           <div className="w-7 h-7 rounded-lg bg-accent-500/10 flex items-center justify-center shrink-0" aria-hidden="true">
             {icon}
@@ -193,7 +193,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => navigate('/app')}
-            className={`inline-flex items-center gap-2 text-sm text-accent-500 hover:text-accent-400 mb-8 rounded transition-colors ${FOCUS}`}
+            className={`inline-flex items-center gap-2 text-sm text-accent-fg hover:underline underline-offset-2 mb-8 rounded transition-colors ${FOCUS}`}
           >
             <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -206,7 +206,7 @@ export default function AdminPage() {
                 <h1 className="text-3xl font-bold text-fg">Admin</h1>
                 <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent-500/10 border border-accent-500/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-500 motion-safe:animate-pulse" aria-hidden="true" />
-                  <span className="text-[10px] font-semibold text-accent-fg">Live</span>
+                  <span className="text-xs font-semibold text-accent-fg">Live</span>
                 </span>
               </div>
               <p className="text-sm text-fg-muted">FlowDesk dashboard overview</p>
@@ -273,23 +273,23 @@ export default function AdminPage() {
                   <StatCard
                     index={0} label="Total users" value={userStats.totalUsers.toLocaleString()}
                     sub={`${userStats.usersWithUsername} with usernames`}
-                    icon={<svg className="w-3.5 h-3.5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+                    icon={<svg className="w-3.5 h-3.5 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
                   />
                   <StatCard
                     index={1} label="Active users" value={userStats.activeUsers.toLocaleString()}
                     sub={`${Math.round((userStats.activeUsers / userStats.totalUsers) * 100) || 0}% engagement`}
                     bar={userStats.activeUsers / userStats.totalUsers}
-                    icon={<svg className="w-3.5 h-3.5 text-accent-500" fill="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}
+                    icon={<svg className="w-3.5 h-3.5 text-accent-fg" fill="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}
                   />
                   <StatCard
                     index={2} label="Total XP" value={userStats.totalXP.toLocaleString()}
                     sub={`avg ${Number(userStats.avgXP || 0).toLocaleString()} per user`}
-                    icon={<svg className="w-3.5 h-3.5 text-accent-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>}
+                    icon={<svg className="w-3.5 h-3.5 text-accent-fg" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>}
                   />
                   <StatCard
                     index={3} label="Feedback" value={feedbackStats.entries.length}
                     sub={`${feedbackStats.bugCount} bugs · ${feedbackStats.suggestionCount} ideas`}
-                    icon={<svg className="w-3.5 h-3.5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>}
+                    icon={<svg className="w-3.5 h-3.5 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>}
                   />
                 </div>
 
@@ -309,7 +309,7 @@ export default function AdminPage() {
                           </svg>
                           <div>
                             <p className={`text-base font-bold tabular-nums ${color}`}>{(userStats.milestones[days] || 0).toLocaleString()}</p>
-                            <p className="text-[10px] text-fg-subtle">{label}</p>
+                            <p className="text-xs text-fg-subtle">{label}</p>
                           </div>
                         </div>
                       ))}
@@ -325,8 +325,8 @@ export default function AdminPage() {
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={levelChartData} barSize={24} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-line-subtle" vertical={false} />
-                          <XAxis dataKey="level" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
-                          <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} />
+                          <XAxis dataKey="level" tick={{ fontSize: 12, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
+                          <YAxis tick={{ fontSize: 12, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} />
                           <Tooltip content={<CustomTooltip />} cursor={{ fill: CHART.cursor }} />
                           <Bar dataKey="count" name="Users" fill={CHART.accent} radius={[6, 6, 0, 0]} />
                         </BarChart>
@@ -382,8 +382,8 @@ export default function AdminPage() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="4 4" stroke="currentColor" className="text-line-subtle" vertical={false} />
-                        <XAxis dataKey="label" tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
-                        <YAxis tick={{ fontSize: 10, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} width={24} />
+                        <XAxis dataKey="label" tick={{ fontSize: 12, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} dy={8} />
+                        <YAxis tick={{ fontSize: 12, fontWeight: 600, fill: CHART.axis }} axisLine={false} tickLine={false} width={24} />
                         <Tooltip content={<CustomTooltip />} />
                         <Area type="monotone" dataKey="count" name="Activity" stroke={CHART.accent} strokeWidth={2} fill="url(#feedGrad)" dot={{ fill: CHART.accent, r: 4, strokeWidth: 0 }} />
                       </AreaChart>
@@ -429,9 +429,9 @@ export default function AdminPage() {
                             </td>
                             <td className="py-3.5 px-6">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div aria-hidden="true" className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                                <div aria-hidden="true" className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                                   i < 3 ? RANK_AVATAR_CLASSES[i]
-                                  : 'bg-accent-500/10 text-accent-600 dark:text-accent-400'
+                                  : 'bg-accent-500/10 text-accent-fg'
                                 }`}>
                                   {u.username.charAt(0).toUpperCase()}
                                 </div>
@@ -469,8 +469,8 @@ export default function AdminPage() {
                             <span className="text-xs text-fg-subtle shrink-0 ml-2">{timeAgo(u.updated_at)}</span>
                           </div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[10px] font-semibold text-accent-500">Lv {level}</span>
-                            <span className="text-[10px] text-fg-subtle tabular-nums">{u.xp.toLocaleString()} XP</span>
+                            <span className="text-xs font-semibold text-accent-fg">Lv {level}</span>
+                            <span className="text-xs text-fg-subtle tabular-nums">{u.xp.toLocaleString()} XP</span>
                           </div>
                           <div className="h-1 rounded-full bg-surface-strong overflow-hidden" aria-hidden="true">
                             <div
@@ -508,7 +508,7 @@ export default function AdminPage() {
                       }`}
                     >
                       {label}
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
+                      <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
                         feedbackFilter === key
                           ? 'bg-accent-500/10 text-accent-fg'
                           : 'bg-surface-strong text-fg-subtle'
@@ -585,7 +585,7 @@ export default function AdminPage() {
             <span aria-hidden="true">•</span>
             <Link to="/privacy" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Privacy</Link>
           </nav>
-          <p className="mt-6 text-[10px] font-medium text-fg-ghost uppercase tracking-[0.2em]">
+          <p className="mt-6 text-xs font-medium text-fg-ghost uppercase tracking-[0.2em]">
             © 2026 FlowDesk · Built for focus
           </p>
         </footer>

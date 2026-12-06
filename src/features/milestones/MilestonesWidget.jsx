@@ -6,9 +6,9 @@ import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
 import { Button, EmptyState, ErrorState, IconButton, Input } from '../../components/ui';
 import AnchoredPopover from '../music/AnchoredPopover';
+import { FOCUS_RING } from '../../components/ui/focus';
 
 const MAX_DATE = '9999-12-31';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 function toDateStr(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -95,7 +95,7 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
   }, [menuOpen]);
 
   const dayDisplay = isPast ? 'Passed' : daysLeft === 0 ? 'Today' : String(daysLeft);
-  const dayColor = isPast ? 'text-fg-subtle' : daysLeft === 0 ? 'text-accent-500' : daysLeft <= 7 ? 'text-deadline-soon' : 'text-fg';
+  const dayColor = isPast ? 'text-fg-subtle' : daysLeft === 0 ? 'text-accent-fg' : daysLeft <= 7 ? 'text-deadline-soon' : 'text-fg';
   // Far-future dates give 5+ digit counts; shrink those so they fit narrow cards.
   const daySize = dayDisplay.length > 4 ? 'text-3xl' : 'text-5xl';
 
@@ -109,7 +109,7 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
     }`}>
       {/* Top row: title + menu */}
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-bold text-fg-label truncate">
+        <span className="text-xs font-bold text-fg-label truncate">
           {m.title}
         </span>
         <div ref={menuRef} className="relative shrink-0">
@@ -248,7 +248,7 @@ function EditCard({ m, onSave, onCancel, saving, error }) {
           type="submit"
           disabled={saving || !title.trim() || !date}
           aria-busy={saving || undefined}
-          className={`px-3 py-1.5 text-xs font-bold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white rounded-lg transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
+          className={`px-3 py-1.5 text-xs font-bold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent rounded-lg transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
         >
           {saving ? '…' : 'Save'}
         </button>
@@ -358,7 +358,7 @@ export default function MilestonesWidget() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
         <h3 className="font-semibold text-fg flex items-center gap-2 text-sm">
-          <FlagIcon className="w-4 h-4 text-accent-500" />
+          <FlagIcon className="w-4 h-4 text-accent-fg" />
           Milestones
         </h3>
         <IconButton
@@ -460,7 +460,7 @@ export default function MilestonesWidget() {
             {past.length > 0 && (
               <>
                 {upcoming.length > 0 && <div className="border-t border-line-subtle my-1" />}
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-fg-faint px-1">Passed</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-fg-faint px-1">Passed</p>
                 {past.map((m) =>
                   editingId === m.id ? (
                     <EditCard

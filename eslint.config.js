@@ -27,6 +27,18 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-unused-vars': ['error', { varsIgnorePattern: '^_', argsIgnorePattern: '^_', caughtErrors: 'none' }],
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // Design-system guards: sizes come from the type scale, not one-off values.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/(^|\\s)([a-z0-9-]+:)*text-\\[\\d/]',
+          message: 'Use a type-scale size (text-xs … text-10xl); text-xs (12px) is the minimum.',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/(^|\\s)([a-z0-9-]+:)*text-\\[\\d/]',
+          message: 'Use a type-scale size (text-xs … text-10xl); text-xs (12px) is the minimum.',
+        },
+      ],
     },
   },
 ];

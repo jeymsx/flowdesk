@@ -66,7 +66,7 @@ export default function LoadingScreen() {
             fill="none" stroke="currentColor" strokeWidth={3.5}
             strokeLinecap="round"
             strokeDasharray={`${circ * 0.28} ${circ * 0.72}`}
-            className="text-accent-500"
+            className="text-accent-fg"
           />
         </svg>
 

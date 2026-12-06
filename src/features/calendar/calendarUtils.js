@@ -7,9 +7,7 @@ export { EVENT_COLORS };
 export const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // Shared interaction classes for buttons in these features.
-export const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
-// Filled buttons: offset the ring so it doesn't sit on the fill.
-export const FOCUS_RING_OFFSET = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`;
+export { FOCUS_RING, FOCUS_RING_OFFSET } from '../../components/ui/focus';
 export const PRESS =
   'transition-[color,background-color,border-color,transform] duration-150 ease-out enabled:active:scale-[0.97] motion-reduce:transform-none';
 export const SWATCH_MOTION =

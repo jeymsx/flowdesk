@@ -23,7 +23,9 @@ export async function saveDaily(daily) {
 // awards each challenge once per day and each milestone once, and returns 0 for
 // a duplicate. Returns the amount awarded, or throws on failure.
 export async function awardXPRemote(reason, localDate) {
-  const { data, error } = await supabase.rpc('award_xp', { p_reason: reason, p_local_date: localDate });
+  let { data, error } = await supabase.rpc('award_xp', { p_reason: reason, p_local_date: localDate });
+  // PGRST202: the database still has the one-argument award_xp.
+  if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('award_xp', { p_reason: reason }));
   if (error) throw error;
   return data ?? 0;
 }

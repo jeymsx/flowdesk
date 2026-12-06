@@ -157,7 +157,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
                 {date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
               {dayEvents.length > 0 && (
-                <p className="text-[10px] text-fg-subtle mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {dayEvents.length} task{dayEvents.length !== 1 ? 's' : ''}
                 </p>
               )}
@@ -221,7 +221,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={endDateId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={endDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
               <input
                 id={endDateId}
                 type="date"
@@ -249,7 +249,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {saving ? '…' : '+ Add'}
               </button>
@@ -296,7 +296,7 @@ function CalendarGrid({ weeks, events, onDayClick }) {
               >
                 <span className={`text-sm font-medium flex items-center justify-center rounded-full w-8 h-8 ${
                   tod
-                    ? 'bg-accent-500 text-white font-bold'
+                    ? 'bg-accent-500 text-on-accent font-bold'
                     : current
                       ? 'text-fg-soft'
                       : 'text-fg-dim'
@@ -485,7 +485,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 shrink-0">
             <div className="flex items-center gap-3">
-              <svg className="w-5 h-5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <svg className="w-5 h-5 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <h2 id={headingId} className="text-xl font-bold text-fg">{monthLabel}</h2>
@@ -556,7 +556,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                       >
                         {/* Day number */}
                         <div className={`text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full shrink-0 ${
-                          tod ? 'bg-accent-500 text-white' : 'text-fg-secondary'
+                          tod ? 'bg-accent-500 text-on-accent' : 'text-fg-secondary'
                         }`}>
                           {date.getDate()}
                         </div>
@@ -566,7 +566,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                           {dayEvts.slice(0, 3).map((evt) => (
                             <span
                               key={evt.id}
-                              className="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded-md truncate leading-tight"
+                              className="w-full text-left text-xs font-semibold px-1.5 py-0.5 rounded-md truncate leading-tight"
                               style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR, color: isLightColor(evt.color || DEFAULT_ITEM_COLOR) ? ON_COLOR.dark : ON_COLOR.light }}
                               title={evt.title}
                             >
@@ -574,7 +574,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                             </span>
                           ))}
                           {dayEvts.length > 3 && (
-                            <span className="text-[10px] text-fg-icon pl-1">+{dayEvts.length - 3} more</span>
+                            <span className="text-xs text-fg-icon pl-1">+{dayEvts.length - 3} more</span>
                           )}
                         </div>
                       </button>
@@ -590,7 +590,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
         <div className="w-72 shrink-0 border-l border-line-subtle flex flex-col overflow-hidden">
           {/* Panel header */}
           <div className="px-5 py-4 shrink-0 border-b border-line-subtle">
-            <p className="text-[10px] text-fg-subtle uppercase tracking-widest font-semibold mb-1">Adding events for</p>
+            <p className="text-xs text-fg-subtle uppercase tracking-widest font-semibold mb-1">Adding events for</p>
             <p className="text-base font-bold text-fg leading-tight">
               {selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
@@ -623,7 +623,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={addEndDateId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={addEndDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
               <input
                 id={addEndDateId}
                 type="date"
@@ -651,7 +651,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
               <button
                 type="submit"
                 disabled={adding || !addTitle.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {adding ? '…' : '+ Add'}
               </button>
@@ -692,7 +692,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor={editStartId} className="block text-[10px] text-fg-icon mb-0.5 font-medium">Start date</label>
+                          <label htmlFor={editStartId} className="block text-xs text-fg-icon mb-0.5 font-medium">Start date</label>
                           <input
                             id={editStartId}
                             type="date"
@@ -705,7 +705,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                           />
                         </div>
                         <div>
-                          <label htmlFor={editEndId} className="block text-[10px] text-fg-icon mb-0.5 font-medium">End date</label>
+                          <label htmlFor={editEndId} className="block text-xs text-fg-icon mb-0.5 font-medium">End date</label>
                           <input
                             id={editEndId}
                             type="date"
@@ -735,7 +735,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                           type="button"
                           onClick={() => saveEdit(evt)}
                           disabled={editSaving || !editTitle.trim()}
-                          className={`flex-1 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-xs font-bold rounded-lg ${PRESS} ${FOCUS_RING_OFFSET}`}
+                          className={`flex-1 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-xs font-bold rounded-lg ${PRESS} ${FOCUS_RING_OFFSET}`}
                         >
                           {editSaving ? 'Saving…' : 'Save'}
                         </button>
@@ -757,7 +757,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                         {evt.description && (
                           <p className="text-xs text-fg-muted mt-0.5 break-words [overflow-wrap:anywhere]">{evt.description}</p>
                         )}
-                        <p className="text-[10px] text-fg-icon mt-0.5">
+                        <p className="text-xs text-fg-icon mt-0.5">
                           {parseLocal(evt.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           {evt.end_date && evt.end_date !== evt.start_date && (
                             <> – {parseLocal(evt.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</>
@@ -891,7 +891,7 @@ export default function CalendarWidget() {
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-2 shrink-0">
           <h3 className="font-semibold text-fg flex items-center gap-1.5 text-sm">
-            <svg className="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <svg className="w-4 h-4 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             Calendar
@@ -902,7 +902,7 @@ export default function CalendarWidget() {
               <button
                 type="button"
                 onClick={goToToday}
-                className={`px-1.5 py-0.5 text-[10px] font-medium rounded bg-accent-500/15 text-accent-fg hover:bg-accent-500/25 mr-0.5 ${PRESS} ${FOCUS_RING}`}
+                className={`px-1.5 py-0.5 text-xs font-medium rounded bg-accent-500/15 text-accent-fg hover:bg-accent-500/25 mr-0.5 ${PRESS} ${FOCUS_RING}`}
               >
                 Today
               </button>
@@ -937,7 +937,7 @@ export default function CalendarWidget() {
         {/* Day labels */}
         <div className="grid grid-cols-7 px-2 shrink-0 border-b border-line-subtle py-1.5" aria-hidden="true">
           {DAY_LABELS.map((d) => (
-            <div key={d} className="text-center text-[10px] font-bold text-fg-dim uppercase tracking-wide">
+            <div key={d} className="text-center text-xs font-bold text-fg-dim uppercase tracking-wide">
               {d}
             </div>
           ))}

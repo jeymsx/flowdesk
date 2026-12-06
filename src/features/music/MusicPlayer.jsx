@@ -249,7 +249,7 @@ export default function MusicPlayer() {
         <span
           style={{
             flex: 1,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 700,
             letterSpacing: '0.01em',
             color: MINI_PLAYER.title,

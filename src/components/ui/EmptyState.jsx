@@ -4,8 +4,8 @@
  *   wrapper: flex flex-col items-center justify-center h-full text-center py-6
  *   icon:    w-8 h-8 text-fg-faint mb-2
  *   title:   text-xs text-fg-subtle
- *   hint:    text-[11px] text-fg-faint mt-0.5
- *   action:  mt-2 text-xs text-accent-500 hover:text-accent-400 font-medium
+ *   hint:    text-xs text-fg-faint mt-0.5
+ *   action:  mt-2 text-xs text-accent-fg hover:underline underline-offset-2 font-medium
  *
  * icon: an <svg> (sized w-8 h-8 automatically) or an emoji string. Always
  * decorative (aria-hidden).
@@ -20,12 +20,12 @@ export default function EmptyState({ icon, title, description, action, className
         </span>
       )}
       {title && <p className="text-xs text-fg-subtle">{title}</p>}
-      {description && <p className="text-[11px] text-fg-faint mt-0.5">{description}</p>}
+      {description && <p className="text-xs text-fg-faint mt-0.5">{description}</p>}
       {action && (action.label ? (
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-2 text-xs text-accent-500 hover:text-accent-400 font-medium rounded transition-colors duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+          className="mt-2 text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-colors duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         >
           {action.label}
         </button>

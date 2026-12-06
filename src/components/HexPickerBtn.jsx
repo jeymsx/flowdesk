@@ -113,7 +113,7 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
               value={hex}
               onChange={handleHexInput}
               maxLength={7}
-              className="flex-1 min-w-0 px-2 py-1 text-[11px] font-mono bg-surface-muted border border-line-strong rounded-lg text-fg-secondary focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
+              className="flex-1 min-w-0 px-2 py-1 text-xs font-mono bg-surface-muted border border-line-strong rounded-lg text-fg-secondary focus:outline-none focus:ring-1 focus:ring-accent-500 uppercase"
               placeholder={HEX_PLACEHOLDER}
             />
           </div>

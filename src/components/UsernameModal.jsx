@@ -84,7 +84,7 @@ export default function UsernameModal() {
         {/* Header */}
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="w-14 h-14 rounded-2xl bg-accent-500/10 flex items-center justify-center" aria-hidden="true">
-            <svg className="w-7 h-7 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-7 h-7 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </div>
@@ -138,7 +138,7 @@ export default function UsernameModal() {
               />
               {/* Valid check icon */}
               {isValid && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-accent-500" aria-hidden="true">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-accent-fg" aria-hidden="true">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -154,12 +154,12 @@ export default function UsernameModal() {
               )}
             </div>
             <div className="flex items-center justify-between px-1">
-              <p id={hintId} className="text-[11px] text-fg-subtle">
+              <p id={hintId} className="text-xs text-fg-subtle">
                 {showInvalid
                   ? <span className="text-danger-subtle">{status}</span>
                   : RULE_HINT}
               </p>
-              <p className={`text-[11px] tabular-nums ${username.length >= USERNAME_MAX ? 'text-danger-subtle' : 'text-fg-subtle'}`}>
+              <p className={`text-xs tabular-nums ${username.length >= USERNAME_MAX ? 'text-danger-subtle' : 'text-fg-subtle'}`}>
                 {username.length}/{USERNAME_MAX}
               </p>
             </div>
@@ -168,7 +168,7 @@ export default function UsernameModal() {
           <button
             type="submit"
             disabled={loading || !isValid}
-            className="w-full py-3 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="w-full py-3 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed text-on-accent font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             {loading ? (
               <>

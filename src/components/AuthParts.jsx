@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import LogoIcon from './LogoIcon';
 import { BRAND } from './ui/colors';
+import { FOCUS_RING_OFFSET_APP as FOCUS_RING } from './ui/focus';
 
 // Pieces shared by Login and Signup.
 
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-app';
 
 /** Text input look for the auth forms (white card inputs, not the in-app Input primitive). */
 export const AUTH_INPUT_CLASS =
@@ -16,7 +14,7 @@ export const AUTH_INPUT_CLASS =
 export const AUTH_LABEL_CLASS = 'block text-sm font-medium text-fg-secondary mb-1.5';
 
 export const AUTH_SUBMIT_CLASS =
-  'w-full py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white font-semibold rounded-lg ' +
+  'w-full py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent font-semibold rounded-lg ' +
   'transition-[background-color,opacity,transform] duration-150 ease-out enabled:active:scale-[0.97] ' + FOCUS_RING;
 
 export function AuthLogoLink() {

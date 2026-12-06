@@ -91,7 +91,7 @@ function MenuRow({ iconD, label, onClick, danger = false, hasChevron = false, ba
       </svg>
       <span className="flex-1 text-left">{label}</span>
       {badge && (
-        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-accent-500 text-white leading-none">{badge}</span>
+        <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-accent-500 text-on-accent leading-none">{badge}</span>
       )}
       {hasChevron && (
         <svg className={`w-3.5 h-3.5 text-fg-icon transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -383,12 +383,12 @@ export default function Sidebar() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
               </div>
-              <span className="text-base font-medium text-fg tracking-tight group-hover:text-accent-500 dark:group-hover:text-accent-400 transition-colors">
+              <span className="text-base font-medium text-fg tracking-tight group-hover:text-accent-fg transition-colors">
                 FlowDesk
               </span>
             </button>
             {isDemo && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-500 font-semibold border border-accent-500/20 leading-none">
+              <span className="text-xs px-1.5 py-0.5 rounded-full bg-accent-500/10 text-accent-fg font-semibold border border-accent-500/20 leading-none">
                 Demo
               </span>
             )}
@@ -404,7 +404,7 @@ export default function Sidebar() {
                 aria-pressed={layoutLocked}
                 className={`p-1.5 rounded-lg ${PRESS} ${FOCUS} ${
                   layoutLocked
-                    ? 'bg-accent-500/15 text-accent-500'
+                    ? 'bg-accent-500/15 text-accent-fg'
                     : 'text-fg-icon hover:bg-surface-subtle hover:text-fg-icon-hover'
                 }`}
               >
@@ -414,7 +414,7 @@ export default function Sidebar() {
                 />
               </button>
               <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-50 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity duration-150">
-                <div className="bg-tooltip text-white text-[11px] font-medium rounded-lg px-2.5 py-1.5 whitespace-nowrap shadow-lg">
+                <div className="bg-tooltip text-white text-xs font-medium rounded-lg px-2.5 py-1.5 whitespace-nowrap shadow-lg">
                   {layoutLocked ? 'Unlock widgets' : 'Lock widgets in place'}
                   <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-tooltip rotate-45" />
                 </div>
@@ -502,7 +502,7 @@ export default function Sidebar() {
                 />
                 <TagSelector selected={quickTags} onChange={setQuickTags} tags={tags} onCreateTag={(name) => addTag(user.id, name)} />
                 <div>
-                  <label htmlFor={ids.endDate} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
+                  <label htmlFor={ids.endDate} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
                   <input
                     id={ids.endDate}
                     type="date" value={quickEndDate} min={today}
@@ -694,10 +694,10 @@ export default function Sidebar() {
                         placeholder="Layout name…"
                         className="flex-1 text-xs px-1.5 py-0.5 rounded border border-line-heavy bg-surface-raised text-fg placeholder-fg-placeholder outline-none focus:border-accent-400 min-w-0"
                       />
-                      <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-white disabled:opacity-40 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
+                      <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-on-accent disabled:opacity-40 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
                     </form>
                   ) : (
-                    <button type="button" onClick={() => setShowSaveInput(true)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-500 hover:bg-accent-500/10 transition-colors ${FOCUS}`}>
+                    <button type="button" onClick={() => setShowSaveInput(true)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-fg hover:bg-accent-500/10 transition-colors ${FOCUS}`}>
                       <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
                       Save current layout
                     </button>
@@ -755,10 +755,10 @@ export default function Sidebar() {
                         <svg className="w-3 h-3 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                         </svg>
-                        <span className="text-[10px] font-bold text-fg-label shrink-0">Level {isDemo ? 3 : level}</span>
-                        <span className="text-[9px] text-fg-subtle truncate min-w-0">{isDemo ? getLevelTitle(3) : levelTitle}</span>
+                        <span className="text-xs font-bold text-fg-label shrink-0">Level {isDemo ? 3 : level}</span>
+                        <span className="text-xs text-fg-subtle truncate min-w-0">{isDemo ? getLevelTitle(3) : levelTitle}</span>
                       </div>
-                      <span className="text-[10px] font-semibold text-accent-500 tabular-nums shrink-0">{(isDemo ? 240 : xp).toLocaleString()} XP</span>
+                      <span className="text-xs font-semibold text-accent-fg tabular-nums shrink-0">{(isDemo ? 240 : xp).toLocaleString()} XP</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-surface-subtle dark:bg-surface-subtle/80">
                       <div className="h-full rounded-full bg-gradient-to-r from-accent-400 to-accent-500 transition-[width] duration-200 ease-out"
@@ -771,7 +771,7 @@ export default function Sidebar() {
                       {(isDemo || streak > 0) && (
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-fg-muted">
-                            <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                            <svg className="w-3.5 h-3.5 text-accent-fg shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                             <span className="text-xs">Streak</span>
                           </div>
                           <span className="text-xs font-semibold text-fg-label tabular-nums">{isDemo ? '5 days' : `${streak} day${streak !== 1 ? 's' : ''}`}</span>
@@ -780,7 +780,7 @@ export default function Sidebar() {
                       {(isDemo || todayTotal > 0) && (
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5 text-fg-muted">
-                            <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                            <svg className="w-3.5 h-3.5 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                             <span className="text-xs">Tasks done</span>
                           </div>
                           <span className="text-xs font-semibold text-fg-label tabular-nums">{isDemo ? '3/5' : `${todayDone}/${todayTotal}`}</span>
@@ -792,7 +792,7 @@ export default function Sidebar() {
                   {!isDemo && <DailyChallenges />}
                   {isDemo && (
                     <div className="px-1 mt-2 space-y-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">Daily Challenges</span>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Daily Challenges</span>
                       {[
                         { label: 'Complete 3 tasks', xp: '+10 XP' },
                         { label: 'Finish a focus session', xp: '+15 XP' },
@@ -800,8 +800,8 @@ export default function Sidebar() {
                       ].map((c, i) => (
                         <div key={i} className="flex items-center gap-2">
                           <div className="w-3.5 h-3.5 rounded border border-line-strong shrink-0" />
-                          <span className="text-[11px] text-fg-muted flex-1">{c.label}</span>
-                          <span className="text-[10px] font-semibold text-accent-500">{c.xp}</span>
+                          <span className="text-xs text-fg-muted flex-1">{c.label}</span>
+                          <span className="text-xs font-semibold text-accent-fg">{c.xp}</span>
                         </div>
                       ))}
                     </div>
@@ -820,7 +820,7 @@ export default function Sidebar() {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                     </div>
-                    <span className="text-[10px] font-medium text-white/80">Sign up to unlock</span>
+                    <span className="text-xs font-medium text-white/80">Sign up to unlock</span>
                   </button>
                 )}
 
@@ -832,7 +832,7 @@ export default function Sidebar() {
                     className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-chip dark:hover:bg-surface-chip/60 transition-colors ${FOCUS}`}
                   >
                     <div className="flex items-center gap-1.5 text-fg-muted">
-                      <svg className="w-3.5 h-3.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                      <svg className="w-3.5 h-3.5 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                       </svg>
                       <span className="text-xs">Leaderboard</span>
@@ -862,7 +862,7 @@ export default function Sidebar() {
             />
             <button type="button" onClick={() => navigate('/signup')} title={!sidebarOpen ? 'Sign up free' : undefined}
               aria-label={!sidebarOpen ? 'Sign up free' : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold bg-accent-500 hover:bg-accent-600 text-white ${PRESS} ${FOCUS} ${!sidebarOpen ? 'justify-center' : ''}`}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold bg-accent-500 hover:bg-accent-600 text-on-accent ${PRESS} ${FOCUS} ${!sidebarOpen ? 'justify-center' : ''}`}
             >
               <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -881,14 +881,14 @@ export default function Sidebar() {
             aria-expanded={showUserMenu}
             className={`w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-surface-subtle transition-colors ${FOCUS}`}
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-white text-sm font-bold shrink-0" aria-hidden="true">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-on-accent text-sm font-bold shrink-0" aria-hidden="true">
               {initial}
             </div>
             {sidebarOpen && (
               <>
                 <div className="flex-1 text-left min-w-0">
                   <p className="text-sm font-medium text-fg truncate">{displayName}</p>
-                  {user?.email && <p className="text-[10px] text-fg-subtle truncate">{user.email}</p>}
+                  {user?.email && <p className="text-xs text-fg-subtle truncate">{user.email}</p>}
                 </div>
                 <svg className={`w-4 h-4 text-fg-icon transition-transform duration-200 shrink-0 ${showUserMenu ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -915,12 +915,12 @@ export default function Sidebar() {
             {/* User header */}
             <div className="px-4 py-3 border-b border-line-subtle">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-white text-sm font-bold shrink-0" aria-hidden="true">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-on-accent text-sm font-bold shrink-0" aria-hidden="true">
                   {initial}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-fg truncate">{displayName}</p>
-                  <p className="text-[11px] text-fg-subtle truncate">{user?.email}</p>
+                  <p className="text-xs text-fg-subtle truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
@@ -1076,19 +1076,19 @@ export default function Sidebar() {
             <div className="overflow-y-auto custom-scrollbar">
               {/* User info */}
               <div className="flex items-center gap-4 px-5 py-5 border-b border-line-subtle">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-white text-lg font-bold shrink-0" aria-hidden="true">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-on-accent text-lg font-bold shrink-0" aria-hidden="true">
                   {initial}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-fg truncate">{displayName}</p>
                   <p className="text-xs text-fg-subtle truncate">{user?.email}</p>
-                  {memberSince && <p className="text-[10px] text-fg-subtle mt-0.5">Member since {memberSince}</p>}
+                  {memberSince && <p className="text-xs text-fg-subtle mt-0.5">Member since {memberSince}</p>}
                 </div>
               </div>
 
               {/* Progress */}
               <div className="px-5 py-4 border-b border-line-subtle">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-3">Progress</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle mb-3">Progress</p>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <svg className="w-3.5 h-3.5 text-xp shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -1097,7 +1097,7 @@ export default function Sidebar() {
                     <span className="text-sm font-semibold text-fg shrink-0">Level {level}</span>
                     <span className="text-xs text-fg-subtle truncate min-w-0">{levelTitle}</span>
                   </div>
-                  <span className="text-sm font-semibold text-accent-500 tabular-nums shrink-0">{xp.toLocaleString()} XP</span>
+                  <span className="text-sm font-semibold text-accent-fg tabular-nums shrink-0">{xp.toLocaleString()} XP</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-surface-subtle mb-3">
                   <motion.div
@@ -1110,13 +1110,13 @@ export default function Sidebar() {
                 </div>
                 <div className="flex gap-4">
                   <div className="flex items-center gap-1.5">
-                    <svg className="w-4 h-4 text-accent-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-4 h-4 text-accent-fg shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span className="text-sm font-medium text-fg-secondary tabular-nums">{streak}d streak</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                    <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                     <span className="text-sm font-medium text-fg-secondary tabular-nums">{todayDone}/{todayTotal} tasks today</span>
@@ -1126,14 +1126,14 @@ export default function Sidebar() {
 
               {/* Account */}
               <div className="px-5 py-4 border-b border-line-subtle space-y-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Account</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle">Account</p>
 
                 {/* Username */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs text-fg-muted">Username</span>
                     {!editingUsername && (
-                      <button type="button" onClick={openUsernameEdit} className={`text-xs font-medium text-accent-500 hover:text-accent-600 rounded transition-colors ${FOCUS}`}>
+                      <button type="button" onClick={openUsernameEdit} className={`text-xs font-medium text-accent-fg hover:underline underline-offset-2 rounded transition-colors ${FOCUS}`}>
                         Change
                       </button>
                     )}
@@ -1174,7 +1174,7 @@ export default function Sidebar() {
                           <button
                             type="submit"
                             disabled={savingUsername || usernameStatus !== 'available'}
-                            className={`px-3 py-1.5 bg-accent-500 text-white text-xs font-medium rounded-lg disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS}`}
+                            className={`px-3 py-1.5 bg-accent-500 text-on-accent text-xs font-medium rounded-lg disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS}`}
                           >
                             Save
                           </button>
@@ -1192,11 +1192,11 @@ export default function Sidebar() {
                 {/* Member since + Tasks */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Member Since</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Member Since</span>
                     <span className="text-sm font-medium text-fg-secondary">{memberSince || '—'}</span>
                   </div>
                   <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Tasks Today</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Tasks Today</span>
                     <span className="text-sm font-medium text-fg-secondary tabular-nums">{todayDone} / {todayTotal}</span>
                   </div>
                 </div>
@@ -1221,7 +1221,7 @@ export default function Sidebar() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-line-subtle shrink-0">
               <div>
                 <h2 id={ids.changelogTitle} className="text-sm font-bold text-fg">Changelog</h2>
-                <p className="text-[11px] text-fg-subtle mt-0.5">Every update shipped to FlowDesk</p>
+                <p className="text-xs text-fg-subtle mt-0.5">Every update shipped to FlowDesk</p>
               </div>
               <IconButton label="Close" onClick={() => setShowChangelog(false)}>
                 <CloseIcon />
@@ -1236,21 +1236,21 @@ export default function Sidebar() {
                       <div aria-hidden="true" className={`absolute left-0 w-3 h-3 rounded-full bg-accent-500 ring-4 ring-surface ${idx > 0 ? 'top-[33px]' : 'top-1'}`} />
                       <div className="flex flex-wrap items-baseline gap-2 mb-0.5">
                         <span className="text-sm font-bold text-fg">v{release.version}</span>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-accent-500/10 text-accent-fg border border-accent-500/20">{release.label}</span>
+                        <span className="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-accent-500/10 text-accent-fg border border-accent-500/20">{release.label}</span>
                       </div>
-                      <p className="text-[10px] text-fg-subtle mb-2">{release.date}</p>
+                      <p className="text-xs text-fg-subtle mb-2">{release.date}</p>
                       <p className="text-xs text-fg-muted mb-4 leading-relaxed">{release.description}</p>
                       <div className="space-y-4">
                         {release.sections.map((section) => (
                           <div key={section.title}>
-                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border mb-2 ${COLOR_MAP[section.color]}`}>
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border mb-2 ${COLOR_MAP[section.color]}`}>
                               <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${DOT_MAP[section.color]}`} />
                               {section.title}
                             </span>
                             <ul className="space-y-1.5 pl-0.5">
                               {section.items.map((item, i) => (
                                 <li key={i} className="flex items-start gap-2 text-xs text-fg-body">
-                                  <svg className="w-3 h-3 mt-0.5 shrink-0 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                                  <svg className="w-3 h-3 mt-0.5 shrink-0 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                   </svg>
                                   {item}

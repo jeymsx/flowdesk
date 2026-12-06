@@ -9,8 +9,8 @@ const BASE =
   'focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
 const VARIANTS = {
-  // bg-accent-500 hover:bg-accent-600 text-white font-semibold
-  primary: 'bg-accent-500 hover:bg-accent-600 text-white font-semibold',
+  // bg-accent-500 hover:bg-accent-600 text-on-accent font-semibold
+  primary: 'bg-accent-500 hover:bg-accent-600 text-on-accent font-semibold',
   // border (gray-200|gray-700), text gray-700|gray-300,
   // hover bg gray-50|gray-800, font-medium
   secondary: 'border border-line-strong text-fg-secondary hover:bg-surface-muted font-medium',
@@ -32,7 +32,7 @@ const SIZES = {
 
 /**
  * Text button. The default (primary, lg) reproduces the app's dominant
- * `py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white
+ * `py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent
  * text-sm font-semibold rounded-xl` button. Use className for width
  * (`w-full`, `flex-1`) and one-off spacing.
  */

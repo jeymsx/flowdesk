@@ -121,7 +121,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
         <div className="px-5 pt-2 pb-4">
           {/* Date header */}
           <div className="mb-4">
-            <p className="text-[10px] text-fg-subtle uppercase tracking-widest font-semibold">Selected</p>
+            <p className="text-xs text-fg-subtle uppercase tracking-widest font-semibold">Selected</p>
             <p className="text-lg font-bold text-fg leading-tight">{dateLabel}</p>
           </div>
 
@@ -150,7 +150,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={endDateId} className="block text-[10px] text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={endDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
               <input
                 id={endDateId}
                 type="date"
@@ -178,7 +178,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-40 text-white text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {saving ? '…' : '+ Add'}
               </button>
@@ -225,7 +225,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor={editStartId} className="block text-[10px] text-fg-icon mb-0.5 font-medium uppercase tracking-wide">Start date</label>
+                          <label htmlFor={editStartId} className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">Start date</label>
                           <input
                             id={editStartId}
                             type="date"
@@ -238,7 +238,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           />
                         </div>
                         <div>
-                          <label htmlFor={editEndId} className="block text-[10px] text-fg-icon mb-0.5 font-medium uppercase tracking-wide">End date</label>
+                          <label htmlFor={editEndId} className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">End date</label>
                           <input
                             id={editEndId}
                             type="date"
@@ -268,7 +268,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           type="button"
                           onClick={() => handleSaveEdit(evt)}
                           disabled={editSaving || !editTitle.trim()}
-                          className={`flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white text-sm font-bold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                          className={`flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-bold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                         >
                           {editSaving ? 'Saving…' : 'Save'}
                         </button>
@@ -292,7 +292,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           <p className="text-xs text-fg-subtle mt-0.5 break-words [overflow-wrap:anywhere]">{evt.description}</p>
                         )}
                         {evt.end_date && evt.end_date !== evt.start_date && (
-                          <p className="text-[10px] text-fg-icon mt-0.5">Until {evt.end_date}</p>
+                          <p className="text-xs text-fg-icon mt-0.5">Until {evt.end_date}</p>
                         )}
                       </div>
                       <div className="flex gap-1 shrink-0">
@@ -378,7 +378,7 @@ export default function MobileCalendarView() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b border-line-subtle">
         <div className="flex items-center gap-2">
-          <svg className="w-5 h-5 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+          <svg className="w-5 h-5 text-accent-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span className="text-lg font-bold text-fg">{monthLabel}</span>
@@ -452,7 +452,7 @@ export default function MobileCalendarView() {
                     {/* Day number */}
                     <span className={`text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full shrink-0 mx-auto ${
                       tod
-                        ? 'bg-accent-500 text-white font-bold'
+                        ? 'bg-accent-500 text-on-accent font-bold'
                         : sel
                           ? 'text-accent-fg font-bold'
                           : 'text-fg-soft'
@@ -465,14 +465,14 @@ export default function MobileCalendarView() {
                         {dayEvts.slice(0, 2).map((evt) => (
                           <div
                             key={evt.id}
-                            className="text-[8px] font-bold px-1 py-px rounded-sm truncate leading-tight w-full"
+                            className="text-xs font-bold px-1 py-px rounded-sm truncate leading-tight w-full"
                             style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR, color: isLightColor(evt.color || DEFAULT_ITEM_COLOR) ? ON_COLOR.dark : ON_COLOR.light }}
                           >
                             {evt.title}
                           </div>
                         ))}
                         {dayEvts.length > 2 && (
-                          <span className="text-[8px] text-fg-subtle pl-0.5 leading-tight">
+                          <span className="text-xs text-fg-subtle pl-0.5 leading-tight">
                             +{dayEvts.length - 2}
                           </span>
                         )}

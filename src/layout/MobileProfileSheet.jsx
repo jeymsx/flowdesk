@@ -97,13 +97,13 @@ export default function MobileProfileSheet() {
         <div className="px-4 py-3 space-y-1 pb-8">
           {/* User info */}
           <div className="flex items-center gap-4 px-4 py-4 mb-2">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-white text-xl font-bold shrink-0" aria-hidden="true">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-accent-400 to-accent-600 flex items-center justify-center text-on-accent text-xl font-bold shrink-0" aria-hidden="true">
               {initial}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-base font-bold text-fg truncate">{displayName}</p>
               {user?.email && <p className="text-xs text-fg-subtle truncate">{user.email}</p>}
-              {memberSince && <p className="text-[10px] text-fg-subtle mt-0.5">Member since {memberSince}</p>}
+              {memberSince && <p className="text-xs text-fg-subtle mt-0.5">Member since {memberSince}</p>}
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export default function MobileProfileSheet() {
           {user && !gamLoaded && (
             // Same height as the block's heading + XP row, so nothing below jumps when it loads.
             <div className="px-1" aria-busy="true">
-              <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Progress</p>
+              <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-subtle">Progress</p>
               <div className="px-3 py-3" aria-hidden="true">
                 <div className="flex items-center justify-between mb-2">
                   <SkeletonLine className="h-5 w-28" />
@@ -139,7 +139,7 @@ export default function MobileProfileSheet() {
           )}
           {gamLoaded && (
             <div className="px-1">
-              <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Progress</p>
+              <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-subtle">Progress</p>
 
               {/* XP bar */}
               <button
@@ -156,7 +156,7 @@ export default function MobileProfileSheet() {
                     <span className="text-sm font-bold text-fg shrink-0">Level {level}</span>
                     <span className="text-xs text-fg-subtle truncate min-w-0">{levelTitle}</span>
                   </div>
-                  <span className="text-sm font-semibold text-accent-500 tabular-nums shrink-0">{xp.toLocaleString()} XP</span>
+                  <span className="text-sm font-semibold text-accent-fg tabular-nums shrink-0">{xp.toLocaleString()} XP</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-surface-subtle">
                   <div
@@ -164,7 +164,7 @@ export default function MobileProfileSheet() {
                     style={{ width: `${(xpInLevel / xpToNext) * 100}%`, boxShadow: `0 0 6px ${ACCENT_GLOW.strong}` }}
                   />
                 </div>
-                <p className="text-[10px] text-fg-icon mt-1 opacity-0 group-hover:opacity-100 transition-opacity">View weekly recap →</p>
+                <p className="text-xs text-fg-icon mt-1 opacity-0 group-hover:opacity-100 transition-opacity">View weekly recap →</p>
               </button>
 
               {/* Streak + tasks */}
@@ -172,7 +172,7 @@ export default function MobileProfileSheet() {
                 <div className="px-3 py-1 flex gap-4">
                   {streak > 0 && (
                     <div className="flex items-center gap-1.5 text-fg-muted">
-                      <svg className="w-4 h-4 text-accent-500 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <svg className="w-4 h-4 text-accent-fg shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
                       <span className="text-sm font-semibold text-fg-label tabular-nums">{streak}d streak</span>
@@ -180,7 +180,7 @@ export default function MobileProfileSheet() {
                   )}
                   {todayTotal > 0 && (
                     <div className="flex items-center gap-1.5 text-fg-muted">
-                      <svg className="w-4 h-4 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+                      <svg className="w-4 h-4 text-accent-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
                       <span className="text-sm font-semibold text-fg-label tabular-nums">{todayDone}/{todayTotal} tasks</span>
@@ -214,7 +214,7 @@ export default function MobileProfileSheet() {
 
           {/* Saved layouts */}
           <div className="px-1">
-            <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Saved Layouts</p>
+            <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-fg-subtle">Saved Layouts</p>
             {savedLayouts.map((sl) => (
               <div key={sl.id} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl hover:bg-surface-muted">
                 {editingId === sl.id ? (
@@ -302,7 +302,7 @@ export default function MobileProfileSheet() {
                 <button
                   type="submit"
                   disabled={!savingName.trim()}
-                  className="px-3 py-2 text-sm rounded-xl bg-accent-500 text-white disabled:opacity-40 transition-transform duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="px-3 py-2 text-sm rounded-xl bg-accent-500 text-on-accent disabled:opacity-40 transition-transform duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                   Save
                 </button>
@@ -311,7 +311,7 @@ export default function MobileProfileSheet() {
               <button
                 type="button"
                 onClick={() => setShowSaveInput(true)}
-                className={`w-full flex items-center gap-3 px-3 py-3 rounded-2xl text-sm font-medium text-accent-500 hover:bg-accent-500/10 transition-colors ${ROW_FOCUS}`}
+                className={`w-full flex items-center gap-3 px-3 py-3 rounded-2xl text-sm font-medium text-accent-fg hover:bg-accent-500/10 transition-colors ${ROW_FOCUS}`}
               >
                 <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -333,7 +333,7 @@ export default function MobileProfileSheet() {
             className={ROW}
           >
             <svg
-              className={`w-5 h-5 shrink-0 ${layoutLocked ? 'text-accent-500' : 'text-fg-icon'}`}
+              className={`w-5 h-5 shrink-0 ${layoutLocked ? 'text-accent-fg' : 'text-fg-icon'}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"

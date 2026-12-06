@@ -34,7 +34,7 @@ function ErrorToastManager() {
       {errorToasts.map((t) => (
         <div key={t.id} className="fd-error-toast" style={{
           background: TOAST.errorBg, color: TOAST.text, borderRadius: 12,
-          padding: '9px 18px', fontSize: 13, fontWeight: 600,
+          padding: '9px 18px', fontSize: 14, fontWeight: 600,
           boxShadow: TOAST.shadow, backdropFilter: 'blur(12px)',
           border: `1px solid ${TOAST.border}`,
           animation: 'fdToastIn 0.2s cubic-bezier(0.23, 1, 0.32, 1)',

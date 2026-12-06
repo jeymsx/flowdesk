@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { useFocusStore, BUILTIN_PRESETS } from '../../store/focusStore';
 import { useUIStore } from '../../store/uiStore';
+import { FOCUS_RING } from '../../components/ui/focus';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 const RING_TRANSITION = { transition: 'stroke-dashoffset 0.25s cubic-bezier(0.23, 1, 0.32, 1)' };
 const MINI_W = 224;
 const MINI_H = 210;
@@ -37,7 +37,7 @@ function MiniTimerContent({ onClose }) {
     <div className="w-full h-full bg-surface text-fg flex flex-col p-3 gap-2 select-none">
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
-        <span className={`text-[11px] font-semibold uppercase tracking-wider ${isBreak ? 'text-success' : 'text-accent-500'}`}>
+        <span className={`text-xs font-semibold uppercase tracking-wider ${isBreak ? 'text-success' : 'text-accent-fg'}`}>
           {isBreak ? 'Break' : 'Focus'}
         </span>
         <button
@@ -63,14 +63,14 @@ function MiniTimerContent({ onClose }) {
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress / 100)}
-              className={isBreak ? 'text-timer-break' : 'text-accent-500'}
+              className={isBreak ? 'text-timer-break' : 'text-accent-fg'}
               style={RING_TRANSITION}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
-            <span className="text-[17px] font-bold tabular-nums leading-none">{formatTime(timeLeft)}</span>
+            <span className="text-lg font-bold tabular-nums leading-none">{formatTime(timeLeft)}</span>
             {sessions > 0 && (
-              <span className="text-[9px] text-fg-subtle">{sessions}× today</span>
+              <span className="text-xs text-fg-subtle">{sessions}× today</span>
             )}
           </div>
         </div>
@@ -79,7 +79,7 @@ function MiniTimerContent({ onClose }) {
       {/* Flash message */}
       <span className="sr-only" aria-live="polite">{flash ? flashText : ''}</span>
       {flash && (
-        <p aria-hidden="true" className={`text-[10px] font-semibold text-center leading-none shrink-0 ${flash === 'break' ? 'text-success' : 'text-accent-500'}`}>
+        <p aria-hidden="true" className={`text-xs font-semibold text-center leading-none shrink-0 ${flash === 'break' ? 'text-success' : 'text-accent-fg'}`}>
           {flashText}
         </p>
       )}
@@ -102,7 +102,7 @@ function MiniTimerContent({ onClose }) {
           type="button"
           onClick={togglePlay}
           aria-label={running ? 'Pause timer' : 'Start timer'}
-          className={`w-12 h-12 flex items-center justify-center rounded-full text-white shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+          className={`w-12 h-12 flex items-center justify-center rounded-full text-on-accent shadow-lg transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
             isBreak
               ? 'bg-success hover:bg-success-hover shadow-success/25'
               : 'bg-accent-500 hover:bg-accent-600 shadow-accent-500/25'
