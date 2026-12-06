@@ -1,7 +1,7 @@
-import type { RefObject } from 'react';
 import { PRESS } from './constants';
 import { FOCUS_RING } from '../../components/ui/focus';
 import { Icon } from './SidebarPrimitives';
+import type { RefObject } from 'react';
 
 interface SidebarBtnProps {
   icon: string;

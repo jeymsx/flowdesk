@@ -37,9 +37,6 @@ export const ON_COLOR = {
   light: '#ffffff', // for dark backgrounds
 };
 
-/** Chip shown for a tag that no longer exists / is disabled (TasksWidget). */
-export const MUTED_CHIP = { backgroundColor: '#f3f4f6', color: '#9ca3af' }; // gray-100 / gray-400
-
 /** Placeholder text inside hex inputs. */
 export const HEX_PLACEHOLDER = '#000000';
 

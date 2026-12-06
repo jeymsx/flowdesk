@@ -1,6 +1,6 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
-import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
+import { useDialog } from '../../hooks/useDialog';
 import IconButton from './IconButton';
 import CloseIcon from './CloseIcon';
 

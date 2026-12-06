@@ -1,5 +1,5 @@
-import type { Variants } from 'framer-motion';
 import { DURATION, EASE_OUT } from '../ui/motion';
+import type { Variants } from 'framer-motion';
 
 export interface Feature {
   icon: string;

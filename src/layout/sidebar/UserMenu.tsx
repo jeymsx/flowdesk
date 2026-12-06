@@ -1,8 +1,8 @@
-import type { AriaAttributes, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { LATEST_RELEASE } from '../../data/changelog';
 import { FOCUS_RING } from '../../components/ui/focus';
+import type { AriaAttributes, RefObject } from 'react';
 
 // Row used inside the user menu popover
 interface MenuRowProps {

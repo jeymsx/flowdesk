@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import type { AuthResponse, Session, Subscription, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured, BACKEND_UNAVAILABLE_MESSAGE } from '../services/supabase';
 import { useWidgetStore } from './widgetStore';
 import { useEventsStore } from './eventsStore';
@@ -11,6 +10,7 @@ import { useGamificationStore } from './gamificationStore';
 import { useFocusStore } from './focusStore';
 import { useMusicStore } from './musicStore';
 import { useNotesStore } from './notesStore';
+import type { AuthResponse, Session, Subscription, User } from '@supabase/supabase-js';
 
 interface AuthState {
   user: User | null;

@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from '../../components/ui';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
 
 interface BookmarkPopoverProps {
   panelRef: RefObject<HTMLDivElement>;

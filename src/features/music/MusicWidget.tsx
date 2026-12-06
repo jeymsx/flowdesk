@@ -1,6 +1,6 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useMusicStore } from '../../store/musicStore';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';

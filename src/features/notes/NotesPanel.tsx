@@ -1,5 +1,5 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, type KeyboardEvent, type MouseEvent } from 'react';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useNotesStore } from '../../store/notesStore';
 import { NotesSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';

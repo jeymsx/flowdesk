@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { User } from '@supabase/supabase-js';
 import { useUIStore } from '../../store/uiStore';
 import { checkIsAdmin, getAdminUserStats, getAdminFeedbackStats, type AdminUserStats, type AdminFeedbackStats } from '../../services/admin';
 import { deleteFeedback } from '../../services/feedback';
+import type { User } from '@supabase/supabase-js';
 
 export interface AdminData {
   /** null while the admin check is in flight. */

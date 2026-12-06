@@ -1,5 +1,5 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect } from 'react';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useWidgetStore } from '../../store/widgetStore';
 
 // ── Analog clock face ─────────────────────────────────────────────────────────

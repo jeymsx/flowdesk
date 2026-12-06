@@ -1,6 +1,6 @@
-import type { ComponentType } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useUIStore, type MobileTab } from '../store/uiStore';
+import type { ComponentType } from 'react';
 
 interface NavIconProps {
   active: boolean;

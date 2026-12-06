@@ -1,8 +1,8 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import LogoIcon from './LogoIcon';
 import { BRAND } from './ui/colors';
 import { FOCUS_RING_OFFSET_APP as FOCUS_RING } from './ui/focus';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 // Pieces shared by Login and Signup.
 

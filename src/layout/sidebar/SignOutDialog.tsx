@@ -1,6 +1,6 @@
 import { useId, type RefObject } from 'react';
-import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
 import { Button } from '../../components/ui';
 import { DURATION } from '../../components/ui/motion';
 import { PRESS } from './constants';

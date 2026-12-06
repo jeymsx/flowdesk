@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import TagSelector from '../../components/TagSelector';
 import HexPickerBtn from '../../components/HexPickerBtn';
 import { Button, IconButton, Input, Textarea, EVENT_COLORS } from '../../components/ui';
-import type { Tag } from '../../types/domain';
 import { PRESS } from './constants';
 import { FOCUS_RING } from '../../components/ui/focus';
+import type { Tag } from '../../types/domain';
 import type { QuickAddState } from './useQuickAdd';
 
 interface QuickAddButtonProps {

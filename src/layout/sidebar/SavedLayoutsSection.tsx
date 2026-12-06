@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
-import type { SavedLayout } from '../../types/domain';
 import { PRESS, SECTION_TOGGLE_CLS, chevronCls } from './constants';
 import { FOCUS_RING } from '../../components/ui/focus';
 import { Collapsible, Icon } from './SidebarPrimitives';
+import type { SavedLayout } from '../../types/domain';
 
 interface SavedLayoutsSectionProps {
   isDemo: boolean;

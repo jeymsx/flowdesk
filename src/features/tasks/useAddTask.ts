@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import type { useEventsStore } from '../../store/eventsStore';
 import { EVENT_COLORS, toDateStr } from '../calendar/calendarUtils';
 import { pushError } from '../../store/uiStore';
+import type { useEventsStore } from '../../store/eventsStore';
 
 type AddEvent = ReturnType<typeof useEventsStore.getState>['addEvent'];
 

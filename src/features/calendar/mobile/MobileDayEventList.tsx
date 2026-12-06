@@ -1,7 +1,7 @@
 import { IconButton, DEFAULT_ITEM_COLOR } from '../../../components/ui';
-import type { UpdateEventHandler } from '../calendarUtils';
 import { useMobileEventEditor } from './useMobileEventEditor';
 import MobileEventEditForm from './MobileEventEditForm';
+import type { UpdateEventHandler } from '../calendarUtils';
 import type { CalendarEvent, Tag } from '../../../types/domain';
 
 export interface MobileDayEventListProps {

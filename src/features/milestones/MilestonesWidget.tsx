@@ -1,5 +1,5 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useState, useEffect, useRef, type FormEvent } from 'react';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useAuthStore } from '../../store/authStore';
 import { useMilestonesStore } from '../../store/milestonesStore';
 import { useWidgetStore } from '../../store/widgetStore';

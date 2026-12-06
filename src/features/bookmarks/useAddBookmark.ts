@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, type Dispatch, type FormEvent, type RefObject, type SetStateAction } from 'react';
-import type { User } from '@supabase/supabase-js';
 import { normalizeUrl, isValidUrl, getDomain } from './bookmarkUtils';
+import type { User } from '@supabase/supabase-js';
 import type { BookmarkFields } from '../../types/domain';
 
 interface UseAddBookmarkParams {

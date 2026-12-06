@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useUIStore } from '../../store/uiStore';
-import type { useEventsStore } from '../../store/eventsStore';
 import { EVENT_COLORS } from '../../components/ui';
+import type { useEventsStore } from '../../store/eventsStore';
 
 type AddEvent = ReturnType<typeof useEventsStore.getState>['addEvent'];
 

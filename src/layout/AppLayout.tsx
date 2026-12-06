@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import Sidebar from './sidebar';
 import MobileNav from './MobileNav';
 import MobileWidgetsSheet from './MobileWidgetsSheet';
@@ -9,7 +10,6 @@ import FocusTimerEngine from '../features/focus/FocusTimerEngine';
 import FloatingTimer from '../features/focus/FloatingTimer';
 import FloatingNote from '../features/notes/FloatingNote';
 import WhatsNewModal from '../components/WhatsNewModal';
-import { useShallow } from 'zustand/react/shallow';
 import { useUIStore } from '../store/uiStore';
 import { useAuthStore } from '../store/authStore';
 import { useMediaQuery } from '../hooks/useMediaQuery';

@@ -1,5 +1,5 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useAuthStore } from '../../store/authStore';
 import { useEventsStore } from '../../store/eventsStore';
 import { useWidgetStore } from '../../store/widgetStore';

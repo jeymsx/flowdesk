@@ -1,7 +1,7 @@
-import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useIsPresent, useReducedMotion } from 'framer-motion';
+import WidgetTitle from '../../components/ui/WidgetTitle';
 import { useFocusStore, BUILTIN_PRESETS, type BuiltinPreset, type FocusFlash } from '../../store/focusStore';
 import { IconButton } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';

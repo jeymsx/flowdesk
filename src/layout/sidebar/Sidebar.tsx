@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { useProfileStore } from '../../store/profileStore';
@@ -9,7 +10,6 @@ import { useTagsStore } from '../../store/tagsStore';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useDialog } from '../../hooks/useDialog';
-import { useShallow } from 'zustand/react/shallow';
 import { checkIsAdmin } from '../../services/admin';
 import { toDateStr } from '../../lib/dates';
 import ConfirmModal from '../../components/ConfirmModal';

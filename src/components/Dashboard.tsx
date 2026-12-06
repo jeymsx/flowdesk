@@ -17,10 +17,10 @@ import MilestonesWidget from '../features/milestones/MilestonesWidget';
 import BookmarksWidget from '../features/bookmarks/BookmarksWidget';
 import ErrorBoundary from './ErrorBoundary';
 import { SkeletonBlock } from './Skeleton';
-import 'react-grid-layout/css/styles.css';
-import 'react-resizable/css/styles.css';
 import { BELOW_MD } from './ui/breakpoints';
 import type { WidgetType } from '../types/domain';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 

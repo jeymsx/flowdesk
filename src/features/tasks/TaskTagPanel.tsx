@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
-import type { useTagsStore } from '../../store/tagsStore';
 import ColorPickerButton from '../../components/ColorPickerButton';
 import { DEFAULT_ITEM_COLOR } from '../../components/ui';
 import { FOCUS_RING, PRESS } from '../calendar/calendarUtils';
 import { pushError } from '../../store/uiStore';
+import type { useTagsStore } from '../../store/tagsStore';
 import type { Tag } from '../../types/domain';
 
 type TagsActions = ReturnType<typeof useTagsStore.getState>;

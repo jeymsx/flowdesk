@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { ICON_SIZE, type IconSize } from './constants';
+import type { ReactNode } from 'react';
 
 interface IconProps {
   d: string;

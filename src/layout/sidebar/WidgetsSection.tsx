@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import type { WidgetDef } from '../../types/domain';
 import { WIDGET_ICONS } from '../widgetIcons';
 import { SECTION_TOGGLE_CLS, chevronCls } from './constants';
 import { FOCUS_RING } from '../../components/ui/focus';
 import { Collapsible, Icon } from './SidebarPrimitives';
+import type { WidgetDef } from '../../types/domain';
 
 interface WidgetsSectionProps {
   sidebarOpen: boolean;

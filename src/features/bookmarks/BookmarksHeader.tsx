@@ -1,8 +1,8 @@
 import WidgetTitle from '../../components/ui/WidgetTitle';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { IconButton } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
 import { PRESS, type BookmarksView } from './bookmarkUtils';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
 
 interface BookmarksHeaderProps {
   view: BookmarksView;

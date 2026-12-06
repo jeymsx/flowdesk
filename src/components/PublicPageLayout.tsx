@@ -57,7 +57,7 @@ const FOOTER_LINKS = [
   { to: '/privacy', label: 'Privacy' },
 ];
 
-export function PublicFooter() {
+function PublicFooter() {
   return (
     <footer className="mt-20 pt-8 border-t border-line text-center">
       <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-widest text-fg-subtle">
