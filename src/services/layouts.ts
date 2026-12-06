@@ -1,7 +1,7 @@
-// @ts-check
 import { supabase } from './supabase';
+import type { LayoutRow, Layouts, SavedLayout } from '../types/domain';
 
-export async function fetchLayout(userId) {
+export async function fetchLayout(userId: string): Promise<LayoutRow | null> {
   const { data, error } = await supabase
     .from('layouts')
     .select('*')
@@ -11,7 +11,12 @@ export async function fetchLayout(userId) {
   return data;
 }
 
-export async function saveLayout(userId, layoutData, widgets, activeSavedLayoutId = null) {
+export async function saveLayout(
+  userId: string,
+  layoutData: Layouts,
+  widgets: string[],
+  activeSavedLayoutId: string | null = null,
+): Promise<void> {
   const { error } = await supabase
     .from('layouts')
     .upsert(
@@ -27,7 +32,7 @@ export async function saveLayout(userId, layoutData, widgets, activeSavedLayoutI
   if (error) throw error;
 }
 
-export async function persistSavedLayouts(userId, savedLayouts) {
+export async function persistSavedLayouts(userId: string, savedLayouts: SavedLayout[]): Promise<void> {
   const { error } = await supabase
     .from('layouts')
     .upsert(
@@ -37,7 +42,7 @@ export async function persistSavedLayouts(userId, savedLayouts) {
   if (error) throw error;
 }
 
-export async function persistTaskOrder(userId, taskOrder) {
+export async function persistTaskOrder(userId: string, taskOrder: string[]): Promise<void> {
   const { error } = await supabase
     .from('layouts')
     .upsert(

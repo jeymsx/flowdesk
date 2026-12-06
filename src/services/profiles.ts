@@ -1,7 +1,7 @@
-// @ts-check
 import { supabase } from './supabase';
+import type { Profile, UsernameProblem } from '../types/domain';
 
-export async function getProfile(userId) {
+export async function getProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
@@ -22,7 +22,7 @@ const USERNAME_RE = /^[A-Za-z0-9_]+$/;
  * Returns null when valid, otherwise a reason code:
  * 'short' | 'long' | 'chars'. Each editor maps the code to its own copy.
  */
-export function validateUsername(value) {
+export function validateUsername(value: string | null | undefined): UsernameProblem | null {
   const name = (value ?? '').trim();
   if (name.length < USERNAME_MIN) return 'short';
   if (name.length > USERNAME_MAX) return 'long';
@@ -30,7 +30,7 @@ export function validateUsername(value) {
   return null;
 }
 
-export async function checkUsernameAvailable(username, userId) {
+export async function checkUsernameAvailable(username: string, userId: string): Promise<boolean> {
   // SECURITY DEFINER RPC: other users' profiles aren't readable directly.
   const { data, error } = await supabase.rpc('check_username_available', {
     p_username: username.trim().toLowerCase(),
@@ -40,7 +40,7 @@ export async function checkUsernameAvailable(username, userId) {
   return data === true;
 }
 
-export async function upsertProfile(userId, updates) {
+export async function upsertProfile(userId: string, updates: { username?: string | null }): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
     .upsert({ id: userId, ...updates, updated_at: new Date().toISOString() })

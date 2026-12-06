@@ -1,8 +1,8 @@
-// @ts-check
 import { supabase } from './supabase';
 import { DEFAULT_ITEM_COLOR } from '../components/ui/colors';
+import type { Tag, TagUpdate } from '../types/domain';
 
-export async function fetchTags(userId) {
+export async function fetchTags(userId: string): Promise<Tag[]> {
   const { data, error } = await supabase
     .from('user_tags')
     .select('*')
@@ -12,7 +12,7 @@ export async function fetchTags(userId) {
   return data ?? [];
 }
 
-export async function createTag(userId, name, color = DEFAULT_ITEM_COLOR) {
+export async function createTag(userId: string, name: string, color: string = DEFAULT_ITEM_COLOR): Promise<Tag> {
   const { data, error } = await supabase
     .from('user_tags')
     .insert({ user_id: userId, name, color })
@@ -22,7 +22,7 @@ export async function createTag(userId, name, color = DEFAULT_ITEM_COLOR) {
   return data;
 }
 
-export async function updateTag(id, updates, userId) {
+export async function updateTag(id: string, updates: TagUpdate, userId: string): Promise<Tag> {
   const { data, error } = await supabase
     .from('user_tags')
     .update(updates)
@@ -34,7 +34,7 @@ export async function updateTag(id, updates, userId) {
   return data;
 }
 
-export async function deleteTag(id, userId) {
+export async function deleteTag(id: string, userId: string): Promise<void> {
   const { error } = await supabase.from('user_tags').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
 }

@@ -1,14 +1,43 @@
-// @ts-check
 import { supabase } from './supabase';
 import { computeLevel } from '../store/gamificationStore';
+import type { AdminUserTotals, FeedbackEntry } from '../types/domain';
 
-export async function checkIsAdmin() {
+export interface AdminTopUser {
+  id: string;
+  username: string;
+  xp: number;
+  level: number;
+}
+
+export interface AdminRecentUser {
+  id: string;
+  username: string | null;
+  xp: number;
+  updated_at: string;
+}
+
+export interface AdminUserStats extends AdminUserTotals {
+  activeUsers: number;
+  levelCounts: Record<number, number>;
+  milestones: { 7: number; 30: number; 100: number };
+  topUsers: AdminTopUser[];
+  recentUsers: AdminRecentUser[];
+}
+
+export interface AdminFeedbackStats {
+  entries: FeedbackEntry[];
+  bugCount: number;
+  suggestionCount: number;
+  dailyCounts: { label: string; count: number }[];
+}
+
+export async function checkIsAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('is_admin');
   if (error) throw error;
   return !!data;
 }
 
-export async function getAdminUserStats() {
+export async function getAdminUserStats(): Promise<AdminUserStats> {
   // Server-side admin check + aggregate stats via SECURITY DEFINER RPC
   const { data: rpcData, error: rpcError } = await supabase.rpc('get_admin_user_stats');
   if (rpcError) throw rpcError;
@@ -28,7 +57,7 @@ export async function getAdminUserStats() {
   const activeUsers = profiles.filter((p) => (p.gamification?.xp || 0) > 0).length;
 
   // Level distribution
-  const levelCounts = {};
+  const levelCounts: Record<number, number> = {};
   profiles.forEach((p) => {
     const xp = p.gamification?.xp || 0;
     const { level } = computeLevel(xp);
@@ -81,13 +110,13 @@ export async function getAdminUserStats() {
 }
 
 
-export async function getAdminFeedbackStats() {
+export async function getAdminFeedbackStats(): Promise<AdminFeedbackStats> {
   const { data, error } = await supabase
     .from('feedback')
     .select('id, type, message, created_at, user_id, profiles(username)')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  const entries = data || [];
+  const entries: FeedbackEntry[] = data || [];
 
   const bugCount = entries.filter((e) => e.type === 'bug').length;
   const suggestionCount = entries.filter((e) => e.type === 'suggestion').length;

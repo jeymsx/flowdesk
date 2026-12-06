@@ -1,7 +1,7 @@
-// @ts-check
 import { supabase } from './supabase';
+import type { DailyState, GamificationData } from '../types/domain';
 
-export async function getGamification(userId) {
+export async function getGamification(userId: string): Promise<GamificationData> {
   const { data, error } = await supabase
     .from('profiles')
     .select('gamification')
@@ -15,7 +15,7 @@ export async function getGamification(userId) {
 
 // XP, milestones and per-day award limits are written only by the server
 // (award_xp). The client may store the daily-challenge display state, nothing else.
-export async function saveDaily(daily) {
+export async function saveDaily(daily: DailyState | null): Promise<void> {
   const { error } = await supabase.rpc('save_gamification_daily', { p_daily: daily });
   if (error) throw error;
 }
@@ -23,7 +23,7 @@ export async function saveDaily(daily) {
 // Awards XP via a server-validated RPC. The server defines the amount per reason,
 // awards each challenge once per day and each milestone once, and returns 0 for
 // a duplicate. Returns the amount awarded, or throws on failure.
-export async function awardXPRemote(reason, localDate) {
+export async function awardXPRemote(reason: string, localDate: string): Promise<number> {
   let { data, error } = await supabase.rpc('award_xp', { p_reason: reason, p_local_date: localDate });
   // PGRST202: the database still has the one-argument award_xp.
   if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('award_xp', { p_reason: reason }));

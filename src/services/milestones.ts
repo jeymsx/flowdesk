@@ -1,7 +1,7 @@
-// @ts-check
 import { supabase } from './supabase';
+import type { Milestone, MilestoneUpdate } from '../types/domain';
 
-export async function fetchMilestones(userId) {
+export async function fetchMilestones(userId: string): Promise<Milestone[]> {
   const { data, error } = await supabase
     .from('milestones')
     .select('*')
@@ -11,7 +11,7 @@ export async function fetchMilestones(userId) {
   return data || [];
 }
 
-export async function createMilestone(userId, title, date, description) {
+export async function createMilestone(userId: string, title: string, date: string, description?: string | null): Promise<Milestone> {
   const { data, error } = await supabase
     .from('milestones')
     .insert({ user_id: userId, title, date, description: description || '' })
@@ -21,7 +21,7 @@ export async function createMilestone(userId, title, date, description) {
   return data;
 }
 
-export async function updateMilestone(id, updates, userId) {
+export async function updateMilestone(id: string, updates: MilestoneUpdate, userId: string): Promise<Milestone> {
   const { data, error } = await supabase
     .from('milestones')
     .update(updates)
@@ -33,7 +33,7 @@ export async function updateMilestone(id, updates, userId) {
   return data;
 }
 
-export async function deleteMilestone(id, userId) {
+export async function deleteMilestone(id: string, userId: string): Promise<void> {
   const { error } = await supabase.from('milestones').delete().eq('id', id).eq('user_id', userId);
   if (error) throw error;
 }
