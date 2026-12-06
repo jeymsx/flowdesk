@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 
 export const BUILTIN_PRESETS = {

@@ -1,3 +1,4 @@
+// @ts-check
 import { useEffect, useId, useRef } from 'react';
 
 // Open dialogs, newest last. Only the top one reacts to Escape / traps Tab, so
@@ -16,6 +17,10 @@ export const FOCUSABLE =
  *
  * Give the panel role="dialog", aria-modal="true", tabIndex={-1} and a name.
  */
+/**
+ * @param {{ current: HTMLElement | null }} panelRef
+ * @param {{ open?: boolean, onClose?: () => void, initialFocusRef?: { current: HTMLElement | null }, trap?: boolean }} [options]
+ */
 export function useDialog(panelRef, { open = true, onClose, initialFocusRef, trap = true } = {}) {
   const id = useId();
   const onCloseRef = useRef(onClose);
@@ -29,8 +34,8 @@ export function useDialog(panelRef, { open = true, onClose, initialFocusRef, tra
 
     const target =
       initialFocusRef?.current ||
-      panel?.querySelector('[autofocus]') ||
-      panel?.querySelector(FOCUSABLE) ||
+      /** @type {HTMLElement | null | undefined} */ (panel?.querySelector('[autofocus]')) ||
+      /** @type {HTMLElement | null | undefined} */ (panel?.querySelector(FOCUSABLE)) ||
       panel;
     target?.focus({ preventScroll: true });
 
@@ -42,7 +47,7 @@ export function useDialog(panelRef, { open = true, onClose, initialFocusRef, tra
         return;
       }
       if (!trap || e.key !== 'Tab' || !panel) return;
-      const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+      const items = /** @type {HTMLElement[]} */ ([...panel.querySelectorAll(FOCUSABLE)]).filter((el) => el.offsetParent !== null);
       if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
       const first = items[0];
       const last = items[items.length - 1];

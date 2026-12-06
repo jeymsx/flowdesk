@@ -1,3 +1,4 @@
+// @ts-check
 import { useState, useEffect } from 'react';
 
 // Register at module scope so the event is captured even before React mounts

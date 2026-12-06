@@ -1,3 +1,4 @@
+// @ts-check
 import { supabase } from './supabase';
 import { DEFAULT_ITEM_COLOR } from '../components/ui/colors';
 

@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { fetchAllEvents, createEvent, updateEvent, deleteEvent, renameTagInEvents as renameTagRpc } from '../services/events';
 import { useGamificationStore } from './gamificationStore';

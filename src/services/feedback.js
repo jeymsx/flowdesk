@@ -1,3 +1,4 @@
+// @ts-check
 import { supabase } from './supabase';
 
 export async function submitFeedback(userId, type, message) {

@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { fetchLayout, saveLayout, persistSavedLayouts, persistTaskOrder } from '../services/layouts';
 import { useUIStore } from './uiStore';

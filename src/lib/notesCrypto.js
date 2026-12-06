@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Client-side AES-GCM encryption for notes.
  *
@@ -54,7 +55,7 @@ async function encryptField(key, text) {
   // Encode in chunks: spreading a large array as arguments overflows the stack.
   let binary = '';
   for (let i = 0; i < combined.length; i += 0x8000) {
-    binary += String.fromCharCode.apply(null, combined.subarray(i, i + 0x8000));
+    binary += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (combined.subarray(i, i + 0x8000))));
   }
   return 'enc:' + btoa(binary);
 }

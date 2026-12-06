@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { fetchMilestones, createMilestone, updateMilestone, deleteMilestone } from '../services/milestones';
 

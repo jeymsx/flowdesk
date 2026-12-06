@@ -1,3 +1,4 @@
+// @ts-check
 import { supabase } from './supabase';
 import { computeLevel } from '../store/gamificationStore';
 
@@ -57,7 +58,7 @@ export async function getAdminUserStats() {
 
   // Recent signups (last 7, sorted by updated_at desc)
   const recentUsers = [...profiles]
-    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
     .slice(0, 7)
     .map((p) => ({
       id: p.id,

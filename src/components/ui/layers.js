@@ -1,3 +1,4 @@
+// @ts-check
 // Stacking order, lowest to highest. tailwind.config.js reads this file, so
 // `z-modal` in a class and `LAYERS.modal` in an inline style are the same value.
 // Use a named layer; never a raw z-index.

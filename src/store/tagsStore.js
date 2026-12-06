@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { fetchTags, createTag, updateTag as updateTagService, deleteTag as deleteTagService } from '../services/tags';
 import { useEventsStore } from './eventsStore';

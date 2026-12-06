@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { getProfile, upsertProfile } from '../services/profiles';
 

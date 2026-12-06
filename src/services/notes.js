@@ -1,3 +1,4 @@
+// @ts-check
 import { supabase } from './supabase';
 import { encryptNote, decryptNote, decryptNotes } from '../lib/notesCrypto';
 

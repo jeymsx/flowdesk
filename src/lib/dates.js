@@ -1,3 +1,4 @@
+// @ts-check
 // Local-date helpers (YYYY-MM-DD in the user's timezone).
 
 export function toDateStr(d) {

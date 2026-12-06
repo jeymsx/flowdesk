@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { supabase, isSupabaseConfigured, BACKEND_UNAVAILABLE_MESSAGE } from '../services/supabase';
 import { useWidgetStore } from './widgetStore';

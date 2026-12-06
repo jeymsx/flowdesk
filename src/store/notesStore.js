@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { fetchNotes, createNote, updateNote, deleteNote } from '../services/notes';
 import { useUIStore } from './uiStore';

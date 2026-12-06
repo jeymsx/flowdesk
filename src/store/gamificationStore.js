@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import { getGamification, saveDaily, awardXPRemote } from '../services/gamification';
 import { useUIStore } from './uiStore';

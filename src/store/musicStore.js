@@ -1,3 +1,4 @@
+// @ts-check
 import { create } from 'zustand';
 import {
   fetchMusicLinks,
@@ -12,7 +13,7 @@ const MAX_SAVED_LINKS_PER_PROVIDER = 5;
 
 function loadSaved() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(LS_KEY)) ?? [];
+    const parsed = JSON.parse(localStorage.getItem(LS_KEY) ?? 'null') ?? [];
     return Array.isArray(parsed) ? parsed.map(normalizeLocalLink).filter(Boolean) : [];
   } catch {
     return [];
@@ -110,6 +111,7 @@ function mergeLinks(remoteLinks, localLinks) {
 }
 
 // Mutable ref to the live <iframe> element; used for player postMessage commands.
+/** @type {{ current: HTMLIFrameElement | null }} */
 export const musicIframeRef = { current: null };
 
 export const useMusicStore = create((set, get) => ({
@@ -163,7 +165,7 @@ export const useMusicStore = create((set, get) => ({
 
       if (next.length === 0 && localLinks.length > 0) {
         const seededRows = [];
-        for (const link of localLinks) {
+        for (const link of /** @type {any[]} */ (localLinks)) {
           const created = await createMusicLinkService(userId, link.label, link.media);
           seededRows.push(normalizeRemoteLink(created));
         }
@@ -210,6 +212,7 @@ export const useMusicStore = create((set, get) => ({
     if (providerLinks.length >= MAX_SAVED_LINKS_PER_PROVIDER) return;
 
     const trimmedLabel = label.trim() || 'Saved';
+    /** @type {any} */
     let link = { id: crypto.randomUUID(), label: trimmedLabel, media: normalizedMedia };
 
     if (get()._userId) {

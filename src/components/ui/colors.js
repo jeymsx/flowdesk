@@ -1,3 +1,4 @@
+// @ts-check
 // Data colors used from JavaScript (inline styles, chart props, user-pickable
 // palettes). These are data, not theme: they look the same in light and dark.
 // Theme colors live as CSS variables in src/index.css + tailwind.config.js.

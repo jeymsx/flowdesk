@@ -1,3 +1,4 @@
+// @ts-check
 // Motion tokens. Interface motion stays at or under 300ms; only the landing
 // page's one-off entrances use `entrance`. Reduced motion is handled globally
 // (MotionConfig reducedMotion="user" in App.jsx and the CSS rule in index.css).
