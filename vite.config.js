@@ -6,14 +6,22 @@ import { VitePWA } from 'vite-plugin-pwa';
 // cached across deploys. Matched by package path only, so a small dependency
 // shared with the entry (e.g. use-sync-external-store) is not pulled into a
 // lazy chunk, which would make the landing page preload it.
-const VENDOR_CHUNKS = [
-  ['react', /[\/]node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler|use-sync-external-store|zustand)[\/]/],
-  ['motion', /[\/]node_modules[\/](framer-motion|motion-dom|motion-utils)[\/]/],
-  ['supabase', /[\/]node_modules[\/]@supabase[\/]/],
-  ['charts', /[\/]node_modules[\/](recharts|d3-[^\/]+|victory-vendor)[\/]/],
-  ['grid', /[\/]node_modules[\/](react-grid-layout|react-resizable|react-draggable)[\/]/],
-];
-const manualChunks = (id) => VENDOR_CHUNKS.find(([, re]) => re.test(id))?.[0];
+const VENDOR_CHUNKS = {
+  react: ['react', 'react-dom', 'react-router', 'react-router-dom', 'scheduler', 'use-sync-external-store', 'zustand'],
+  motion: ['framer-motion', 'motion-dom', 'motion-utils'],
+  supabase: ['@supabase'],
+  charts: ['recharts', 'victory-vendor', 'd3-'],
+  grid: ['react-grid-layout', 'react-resizable', 'react-draggable'],
+};
+const manualChunks = (id) => {
+  const path = id.split(String.fromCharCode(92)).join('/');
+  const at = path.lastIndexOf('/node_modules/');
+  if (at === -1) return undefined;
+  const pkgPath = path.slice(at + '/node_modules/'.length);
+  return Object.keys(VENDOR_CHUNKS).find((name) =>
+    VENDOR_CHUNKS[name].some((pkg) => (pkg.endsWith('-') ? pkgPath.startsWith(pkg) : pkgPath.startsWith(pkg + '/'))),
+  );
+};
 
 export default defineConfig({
   build: {

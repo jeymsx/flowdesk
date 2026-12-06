@@ -1,15 +1,8 @@
-import { useEffect, useId, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import IconButton from './IconButton';
 import CloseIcon from './CloseIcon';
-
-// Open modals, newest last. Only the top one reacts to Escape / traps Tab,
-// so a ConfirmModal opened over another modal closes alone.
-const stack = [];
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), ' +
-  'textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 /**
  * Modal shell: portal + scrim + centered panel.
@@ -38,56 +31,9 @@ export default function Modal({
   overlayClassName = 'bg-scrim/50 backdrop-blur-sm',
   className = 'max-w-md',
 }) {
-  const id = useId();
   const panelRef = useRef(null);
-  const onCloseRef = useRef(onClose);
   const downOnOverlay = useRef(false);
-  useEffect(() => { onCloseRef.current = onClose; });
-
-  useEffect(() => {
-    if (!open) return undefined;
-    stack.push(id);
-    const opener = document.activeElement;
-    const panel = panelRef.current;
-
-    const target =
-      initialFocusRef?.current ||
-      panel?.querySelector('[autofocus]') ||
-      panel?.querySelector(FOCUSABLE) ||
-      panel;
-    target?.focus({ preventScroll: true });
-
-    const onKey = (e) => {
-      if (stack[stack.length - 1] !== id) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onCloseRef.current?.();
-        return;
-      }
-      if (e.key !== 'Tab' || !panel) return;
-      const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
-      if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      const i = stack.lastIndexOf(id);
-      if (i !== -1) stack.splice(i, 1);
-      if (opener && opener instanceof HTMLElement && document.contains(opener)) {
-        opener.focus({ preventScroll: true });
-      }
-    };
-    // initialFocusRef is a ref object; reading it once on open is intended.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, id]);
+  useDialog(panelRef, { open, onClose, initialFocusRef });
 
   if (!open) return null;
 
@@ -96,7 +42,7 @@ export default function Modal({
       className={`fixed inset-0 ${zIndex} flex items-center justify-center p-4 ${overlayClassName}`}
       onMouseDown={(e) => { downOnOverlay.current = e.target === e.currentTarget; }}
       onClick={(e) => {
-        if (closeOnOverlay && downOnOverlay.current && e.target === e.currentTarget) onCloseRef.current?.();
+        if (closeOnOverlay && downOnOverlay.current && e.target === e.currentTarget) onClose?.();
         downOnOverlay.current = false;
       }}
     >
