@@ -126,7 +126,7 @@ function MilestoneCard({ m, isNearest, onEdit, onDelete }) {
             </svg>
           </IconButton>
           {menuOpen && (
-            <div role="menu" aria-label="Milestone options" className="absolute right-0 top-7 bg-surface rounded-xl shadow-lg border border-line py-1 z-20 w-32 overflow-hidden">
+            <div role="menu" aria-label="Milestone options" className="absolute right-0 top-7 bg-surface rounded-xl shadow-lg border border-line py-1 z-sticky w-32 overflow-hidden">
               <button
                 type="button"
                 role="menuitem"
@@ -275,6 +275,7 @@ export default function MilestonesWidget() {
   const [addError, setAddError] = useState('');
   const [editingId, setEditingId] = useState(null);
   const addBtnRef = useRef(null);
+  const addTitleRef = useRef(null);
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState('');
   const [confirmId, setConfirmId] = useState(null);
@@ -376,10 +377,10 @@ export default function MilestonesWidget() {
 
       {/* Add popover */}
       {showForm && (
-        <AnchoredPopover anchorRef={addBtnRef} title="New Milestone" onClose={closeForm} estimatedHeight={320}>
+        <AnchoredPopover anchorRef={addBtnRef} title="New Milestone" onClose={closeForm} estimatedHeight={320} initialFocusRef={addTitleRef}>
           <form onSubmit={handleAdd} className="space-y-2.5">
             <Input
-              autoFocus
+              ref={addTitleRef}
               label="Milestone title"
               hideLabel
               type="text"

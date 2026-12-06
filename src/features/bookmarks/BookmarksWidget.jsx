@@ -4,11 +4,9 @@ import { useBookmarksStore } from '../../store/bookmarksStore';
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
-import { IconButton, SectionLabel, ErrorState, EmptyState, Spinner } from '../../components/ui';
+import { Button, IconButton, Input, Textarea, SectionLabel, ErrorState, EmptyState, Spinner } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
-
-// Filled buttons: offset the ring so it doesn't sit on the fill.
-const FOCUS_RING_OFFSET = `${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-surface`;
+import { useDialog } from '../../hooks/useDialog';
 const PRESS = 'transition-[color,background-color,border-color,transform] duration-150 ease-out enabled:active:scale-[0.97] motion-reduce:transform-none';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -140,7 +138,7 @@ function RowActions({ b, onStartEdit, onDelete, onToggleFavorite }) {
           aria-pressed={!!b.favorite}>
           <StarIcon filled={b.favorite} />
         </button>
-        <button type="button" onClick={(e) => onStartEdit(b, e.currentTarget)} className={`p-1 text-fg-icon hover:text-accent-500 rounded ${PRESS} ${FOCUS_RING}`} title="Edit" aria-label="Edit bookmark">
+        <button type="button" onClick={(e) => onStartEdit(b, e.currentTarget)} className={`p-1 text-fg-icon hover:text-accent-fg rounded ${PRESS} ${FOCUS_RING}`} title="Edit" aria-label="Edit bookmark">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
           </svg>
@@ -164,7 +162,7 @@ function BookmarkCard({ b, isEditing, onStartEdit, onDelete, onToggleFavorite })
             className={`text-xs font-semibold text-fg-heading hover:text-accent-fg line-clamp-2 leading-snug break-words [overflow-wrap:anywhere] rounded transition-colors block ${FOCUS_RING}`}>
             {b.title || getDomain(b.url)}
           </a>
-          <p className="text-xs text-fg-icon truncate mt-0.5">{getDomain(b.url)}</p>
+          <p className="text-xs text-fg-subtle truncate mt-0.5">{getDomain(b.url)}</p>
         </div>
       </div>
       {b.annotation && (
@@ -212,6 +210,8 @@ export default function BookmarksWidget() {
   const [addSaving, setAddSaving] = useState(false);
   const [addError, setAddError] = useState('');
   const addBtnRef = useRef(null);
+  const addPanelRef = useRef(null);
+  const addUrlRef = useRef(null);
 
   // Edit popover
   const [editId, setEditId] = useState(null);
@@ -219,6 +219,8 @@ export default function BookmarksWidget() {
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState('');
   const [editAnchorEl, setEditAnchorEl] = useState(null);
+  const editPanelRef = useRef(null);
+  const editUrlRef = useRef(null);
 
   // Delete confirm
   const [confirmId, setConfirmId] = useState(null);
@@ -273,6 +275,10 @@ export default function BookmarksWidget() {
     setShowAdd(false);
     setAddUrl(''); setAddTitle(''); setAddAnnotation(''); setAddFolder(''); setAddError('');
   };
+
+  // Both popovers sit over a click-away backdrop, so they trap focus like a modal.
+  useDialog(addPanelRef, { open: showAdd, onClose: closeAdd, initialFocusRef: addUrlRef });
+  useDialog(editPanelRef, { open: !!editId, onClose: () => setEditId(null), initialFocusRef: editUrlRef });
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -353,8 +359,6 @@ export default function BookmarksWidget() {
     onToggleFavorite: toggleFavorite,
   });
 
-  const INPUT_CLS = 'w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500';
-
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Delete confirm */}
@@ -410,12 +414,14 @@ export default function BookmarksWidget() {
       {showAdd && createPortal(
         <div className="fixed inset-0 z-popover" onClick={closeAdd}>
           <div
+            ref={addPanelRef}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="bm-add-title"
-            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
+            tabIndex={-1}
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden focus:outline-none"
             style={addPopPos}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === 'Escape') closeAdd(); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
@@ -428,40 +434,40 @@ export default function BookmarksWidget() {
                 </IconButton>
               </div>
               <form onSubmit={handleAdd} className="space-y-2.5">
-                <input
-                  autoFocus
+                <Input
+                  ref={addUrlRef}
+                  label="URL"
+                  hideLabel
                   value={addUrl}
                   onChange={(e) => { setAddUrl(e.target.value); if (addError) setAddError(''); }}
                   placeholder="https://example.com"
-                  aria-label="URL"
                   required
                   maxLength={2000}
-                  className={INPUT_CLS}
                 />
-                <input
+                <Input
+                  label="Title"
+                  hideLabel
                   value={addTitle}
                   onChange={(e) => setAddTitle(e.target.value)}
                   placeholder="Title (optional — defaults to domain)"
-                  aria-label="Title"
                   maxLength={200}
-                  className={INPUT_CLS}
                 />
-                <textarea
+                <Textarea
+                  label="Annotation"
+                  hideLabel
                   value={addAnnotation}
                   onChange={(e) => setAddAnnotation(e.target.value)}
                   placeholder="Annotation (optional)"
-                  aria-label="Annotation"
                   rows={2}
-                  className={`${INPUT_CLS} resize-none`}
                 />
                 <div>
-                  <input
+                  <Input
+                    label="Folder"
+                    hideLabel
                     value={addFolder}
                     onChange={(e) => setAddFolder(e.target.value)}
                     list="bm-folders-add"
                     placeholder="Folder (optional)"
-                    aria-label="Folder"
-                    className={INPUT_CLS}
                   />
                   <datalist id="bm-folders-add">
                     {folders.map((f) => <option key={f} value={f} />)}
@@ -470,13 +476,9 @@ export default function BookmarksWidget() {
                 {addError && (
                   <p role="alert" className="text-xs text-danger text-center">{addError}</p>
                 )}
-                <button
-                  type="submit"
-                  disabled={addSaving || !addUrl.trim()}
-                  className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
-                >
+                <Button type="submit" size="md" disabled={addSaving || !addUrl.trim()} className="w-full">
                   {addSaving ? 'Saving…' : 'Add Bookmark'}
-                </button>
+                </Button>
               </form>
             </div>
           </div>
@@ -488,12 +490,14 @@ export default function BookmarksWidget() {
       {editId && createPortal(
         <div className="fixed inset-0 z-popover" onClick={() => setEditId(null)}>
           <div
+            ref={editPanelRef}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="bm-edit-title"
-            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
+            tabIndex={-1}
+            className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden focus:outline-none"
             style={editPopPos}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === 'Escape') setEditId(null); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
@@ -506,11 +510,11 @@ export default function BookmarksWidget() {
                 </IconButton>
               </div>
               <form onSubmit={handleSaveEdit} className="space-y-2.5">
-                <input autoFocus required value={editForm.url} onChange={(e) => { handleEditChange('url', e.target.value); if (editError) setEditError(''); }} placeholder="https://example.com" aria-label="URL" maxLength={2000} className={INPUT_CLS} />
-                <input value={editForm.title} onChange={(e) => handleEditChange('title', e.target.value)} placeholder="Title (optional — defaults to domain)" aria-label="Title" maxLength={200} className={INPUT_CLS} />
-                <textarea value={editForm.annotation} onChange={(e) => handleEditChange('annotation', e.target.value)} placeholder="Annotation (optional)" aria-label="Annotation" rows={2} className={`${INPUT_CLS} resize-none`} />
+                <Input ref={editUrlRef} label="URL" hideLabel required value={editForm.url} onChange={(e) => { handleEditChange('url', e.target.value); if (editError) setEditError(''); }} placeholder="https://example.com" maxLength={2000} />
+                <Input label="Title" hideLabel value={editForm.title} onChange={(e) => handleEditChange('title', e.target.value)} placeholder="Title (optional — defaults to domain)" maxLength={200} />
+                <Textarea label="Annotation" hideLabel value={editForm.annotation} onChange={(e) => handleEditChange('annotation', e.target.value)} placeholder="Annotation (optional)" rows={2} />
                 <div>
-                  <input value={editForm.folder} onChange={(e) => handleEditChange('folder', e.target.value)} list="bm-folders-edit" placeholder="Folder (optional)" aria-label="Folder" className={INPUT_CLS} />
+                  <Input label="Folder" hideLabel value={editForm.folder} onChange={(e) => handleEditChange('folder', e.target.value)} list="bm-folders-edit" placeholder="Folder (optional)" />
                   <datalist id="bm-folders-edit">
                     {folders.map((f) => <option key={f} value={f} />)}
                   </datalist>
@@ -518,9 +522,9 @@ export default function BookmarksWidget() {
                 {editError && (
                   <p role="alert" className="text-xs text-danger text-center">{editError}</p>
                 )}
-                <button type="submit" disabled={editSaving || !editForm.url.trim()} className={`w-full py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}>
+                <Button type="submit" size="md" disabled={editSaving || !editForm.url.trim()} className="w-full">
                   {editSaving ? 'Saving…' : 'Save Changes'}
-                </button>
+                </Button>
               </form>
             </div>
           </div>

@@ -11,6 +11,7 @@ import { useTagsStore } from '../store/tagsStore';
 import { useGamificationStore, computeLevel, getLevelTitle } from '../store/gamificationStore';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialog } from '../hooks/useDialog';
 import { RELEASES, LATEST_RELEASE, COLOR_MAP, DOT_MAP } from '../data/changelog';
 import { checkUsernameAvailable, validateUsername } from '../services/profiles';
 import { useShallow } from 'zustand/react/shallow';
@@ -26,7 +27,7 @@ import FeedbackModal from '../components/FeedbackModal';
 import LeaderboardModal from '../components/LeaderboardModal';
 import HexPickerBtn from '../components/HexPickerBtn';
 import { SkeletonBlock, SkeletonLine } from '../components/Skeleton';
-import { Button, IconButton, CloseIcon, Spinner, EVENT_COLORS, ACCENT_GLOW } from '../components/ui';
+import { Button, IconButton, Input, Textarea, CloseIcon, Spinner, EVENT_COLORS, ACCENT_GLOW } from '../components/ui';
 import { DURATION, EASE_OUT } from '../components/ui/motion';
 
 
@@ -205,6 +206,9 @@ export default function Sidebar() {
   const addTaskBtnRef = useRef(null);
   const userBtnRef = useRef(null);
   const helpBtnRef = useRef(null);
+  const profilePanelRef = useRef(null);
+  const changelogPanelRef = useRef(null);
+  const signOutPanelRef = useRef(null);
 
   const ids = {
     widgets: useId(),
@@ -341,11 +345,13 @@ export default function Sidebar() {
   const closeProfile = () => { setShowProfile(false); cancelUsernameEdit(); };
   const closeUserMenu = () => { setShowUserMenu(false); setHelpOpen(false); };
 
-  // Escape closes the topmost of these surfaces. Popovers inside the quick-add
-  // form (tags, hex picker) handle Escape first and stop it.
-  useEscapeKey(showProfile, closeProfile);
-  useEscapeKey(showChangelog, () => setShowChangelog(false));
-  useEscapeKey(signOutConfirm, () => setSignOutConfirm(false));
+  // Modal panels: focus-in, Tab trap, Escape (topmost only) and focus restore.
+  useDialog(profilePanelRef, { open: showProfile, onClose: closeProfile });
+  useDialog(changelogPanelRef, { open: showChangelog, onClose: () => setShowChangelog(false) });
+  useDialog(signOutPanelRef, { open: signOutConfirm, onClose: () => setSignOutConfirm(false) });
+
+  // Escape closes these popovers. Popovers inside the quick-add form (tags,
+  // hex picker) handle Escape first and stop it.
   useEscapeKey(showQuickAdd, () => { closeQuickAdd(); addTaskBtnRef.current?.focus(); });
   useEscapeKey(showUserMenu, () => {
     if (helpOpen) { setHelpOpen(false); return; }
@@ -475,39 +481,32 @@ export default function Sidebar() {
             <div className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <h4 id={ids.quickAddTitle} className="text-sm font-semibold text-fg">New Task</h4>
-                <button
-                  type="button"
-                  onClick={closeQuickAdd}
-                  aria-label="Close"
-                  className={`p-1 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS}`}
-                >
+                <IconButton size="sm" label="Close" onClick={closeQuickAdd}>
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </IconButton>
               </div>
               <form onSubmit={handleQuickAdd} className="space-y-3">
-                <input
+                <Input
+                  label="Task title" hideLabel
                   autoFocus type="text" value={quickTitle}
-                  aria-label="Task title"
                   onChange={(e) => setQuickTitle(e.target.value)}
                   placeholder="Task title…"
-                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
                 />
-                <textarea
+                <Textarea
+                  label="Description (optional)" hideLabel
                   value={quickDesc} onChange={(e) => setQuickDesc(e.target.value)}
-                  aria-label="Description (optional)"
                   placeholder="Description (optional)…" rows={2}
-                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
                 />
                 <TagSelector selected={quickTags} onChange={setQuickTags} tags={tags} onCreateTag={(name) => addTag(user.id, name)} />
                 <div>
-                  <label htmlFor={ids.endDate} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
-                  <input
-                    id={ids.endDate}
+                  <label htmlFor={ids.endDate} className="block text-xs text-fg-subtle mb-1 font-medium">End date (optional)</label>
+                  {/* Label stays native: its colour (fg-icon) differs from Input's label. */}
+                  <Input
+                    id={ids.endDate} size="sm"
                     type="date" value={quickEndDate} min={today}
                     onChange={(e) => setQuickEndDate(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500 dark:[color-scheme:dark]"
                   />
                 </div>
                 <div className="flex gap-1.5 items-center" role="group" aria-label="Task color">
@@ -588,7 +587,7 @@ export default function Sidebar() {
                         : 'text-fg-subtle hover:text-fg-secondary'
                     }`}
                   >
-                    <span className="shrink-0 group-hover:text-accent-500 transition-colors">
+                    <span className="shrink-0 group-hover:text-accent-fg transition-colors">
                       <Icon d={WIDGET_ICONS[widget.type] || ''} size={4} />
                     </span>
                     {sidebarOpen && (
@@ -820,7 +819,7 @@ export default function Sidebar() {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                     </div>
-                    <span className="text-xs font-medium text-white/80">Sign up to unlock</span>
+                    <span className="text-xs font-medium text-white bg-scrim/60 px-2 py-0.5 rounded-full">Sign up to unlock</span>
                   </button>
                 )}
 
@@ -1049,13 +1048,15 @@ export default function Sidebar() {
             aria-hidden="true"
           />
           <motion.div
+            ref={profilePanelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={ids.profileTitle}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: 'spring', bounce: 0.15, duration: DURATION.base }}
-            className="relative w-full max-w-sm bg-surface rounded-2xl shadow-xl border border-line flex flex-col overflow-hidden"
+            className="relative w-full max-w-sm bg-surface rounded-2xl shadow-xl border border-line flex flex-col overflow-hidden focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -1170,7 +1171,7 @@ export default function Sidebar() {
                           {usernameError || (usernameStatus === 'available' ? 'Username available' : 'Letters, numbers, underscores')}
                         </p>
                         <div className="flex gap-2 shrink-0">
-                          <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-icon hover:text-fg-control rounded-lg transition-colors ${FOCUS}`}>Cancel</button>
+                          <button type="button" onClick={cancelUsernameEdit} className={`px-3 py-1.5 text-xs text-fg-subtle hover:text-fg-control rounded-lg transition-colors ${FOCUS}`}>Cancel</button>
                           <button
                             type="submit"
                             disabled={savingUsername || usernameStatus !== 'available'}
@@ -1192,11 +1193,11 @@ export default function Sidebar() {
                 {/* Member since + Tasks */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
-                    <span className="text-xs font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Member Since</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-subtle block mb-0.5">Member Since</span>
                     <span className="text-sm font-medium text-fg-secondary">{memberSince || '—'}</span>
                   </div>
                   <div className="p-3 bg-surface-hover-soft rounded-xl border border-line-soft dark:border-line-soft/50">
-                    <span className="text-xs font-bold uppercase tracking-wider text-fg-icon block mb-0.5">Tasks Today</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-subtle block mb-0.5">Tasks Today</span>
                     <span className="text-sm font-medium text-fg-secondary tabular-nums">{todayDone} / {todayTotal}</span>
                   </div>
                 </div>
@@ -1211,10 +1212,12 @@ export default function Sidebar() {
       {showChangelog && createPortal(
         <div className="fixed inset-0 z-popover flex justify-end" onClick={() => setShowChangelog(false)}>
           <div
+            ref={changelogPanelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={ids.changelogTitle}
-            className="relative h-full w-full max-w-md bg-surface shadow-2xl border-l border-line flex flex-col"
+            tabIndex={-1}
+            className="relative h-full w-full max-w-md bg-surface shadow-2xl border-l border-line flex flex-col focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600 shrink-0" aria-hidden="true" />
@@ -1308,14 +1311,16 @@ export default function Sidebar() {
         <div className="fixed inset-0 z-dialog flex items-center justify-center p-4" onClick={() => setSignOutConfirm(false)}>
           <div className="absolute inset-0 bg-scrim/40 backdrop-blur-sm" aria-hidden="true" />
           <motion.div
+            ref={signOutPanelRef}
             role="alertdialog"
             aria-modal="true"
+            tabIndex={-1}
             aria-labelledby={ids.signOutTitle}
             aria-describedby={ids.signOutDesc}
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: 'spring', bounce: 0.15, duration: DURATION.base }}
-            className="relative bg-surface rounded-2xl shadow-xl w-full max-w-xs border border-line p-6"
+            className="relative bg-surface rounded-2xl shadow-xl w-full max-w-xs border border-line p-6 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3 mb-5">
@@ -1333,7 +1338,7 @@ export default function Sidebar() {
             </div>
 
             <div className="flex gap-2">
-              <Button variant="secondary" size="md" className="flex-1" autoFocus onClick={() => setSignOutConfirm(false)}>
+              <Button variant="secondary" size="md" className="flex-1" onClick={() => setSignOutConfirm(false)}>
                 Cancel
               </Button>
               <button

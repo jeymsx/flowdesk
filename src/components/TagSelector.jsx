@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useUIStore } from '../store/uiStore';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialog } from '../hooks/useDialog';
 import { DEFAULT_ITEM_COLOR, ON_COLOR } from './ui';
 
 /**
@@ -31,6 +32,11 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
+
+  // Focus moves into the popover on open and back to the trigger on close. No
+  // Tab trap: it is a light popover. Escape stays with useEscapeKey below,
+  // because it first dismisses the new-tag input and must not reach the form.
+  useDialog(popRef, { open, onClose: () => setOpen(false), trap: false });
 
   // Escape closes only this popover (or the new-tag input), not the form it sits in.
   useEscapeKey(open, (e) => {
@@ -112,7 +118,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
               );
             })}
             {selected.length > 3 && (
-              <span className="text-xs text-fg-icon font-medium">+{selected.length - 3}</span>
+              <span className="text-xs text-fg-subtle font-medium">+{selected.length - 3}</span>
             )}
           </div>
         )}
@@ -131,9 +137,10 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
           ref={popRef}
           role="dialog"
           aria-label="Tags"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-picker bg-surface rounded-xl shadow-2xl border border-line-strong p-3"
+          className="fixed z-picker bg-surface rounded-xl shadow-2xl border border-line-strong p-3 focus:outline-none"
           style={getPos()}
         >
           {/* Tag pills */}
@@ -185,7 +192,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
               <button
                 type="button"
                 onClick={() => setShowInput(true)}
-                className="px-2.5 py-1 rounded-full text-xs font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="px-2.5 py-1 rounded-full text-xs font-semibold text-fg-subtle hover:text-accent-fg border border-dashed border-line-heavy hover:border-accent-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 + New
               </button>
@@ -195,7 +202,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
           {/* Selected summary at bottom */}
           {selected.length > 0 && (
             <div className="mt-2 pt-2 border-t border-line-subtle flex items-center justify-between">
-              <span className="text-xs text-fg-icon tabular-nums">{selected.length} selected</span>
+              <span className="text-xs text-fg-subtle tabular-nums">{selected.length} selected</span>
               <button
                 type="button"
                 onClick={() => onChange([])}

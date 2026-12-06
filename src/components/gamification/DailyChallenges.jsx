@@ -94,7 +94,7 @@ export default function DailyChallenges() {
                 {poolDef?.label ?? c.id}
                 {done && <span className="sr-only"> (completed)</span>}
               </span>
-              <span className={`text-xs font-bold shrink-0 tabular-nums ${done ? 'text-accent-fg' : 'text-fg-icon'}`}>
+              <span className={`text-xs font-bold shrink-0 tabular-nums ${done ? 'text-accent-fg' : 'text-fg-subtle'}`}>
                 +{poolDef?.xp ?? 25}
               </span>
             </li>

@@ -243,7 +243,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
           </svg>
           Notes
           {notes.length > 0 && (
-            <span className="text-xs font-semibold text-fg-icon bg-surface-subtle px-1.5 py-0.5 rounded-full">
+            <span className="text-xs font-semibold text-fg-subtle bg-surface-subtle px-1.5 py-0.5 rounded-full">
               {filteredNotes.length}{filteredNotes.length !== notes.length && `/${notes.length}`}
             </span>
           )}

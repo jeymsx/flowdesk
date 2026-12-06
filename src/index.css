@@ -88,7 +88,7 @@
   --grabber: 209 213 219;             /* gray-300 — bottom-sheet handle */
   --video: 17 24 39;                  /* gray-900 — empty video frame */
   --video-icon: 75 85 99;             /* gray-600 */
-  --video-fg: 85 91 104;              /* = fg-muted */
+  --video-fg: 156 163 175;            /* gray-400 on the dark video frame: 6.9:1 */
   --player: 3 7 18;                   /* gray-950 both — always-dark mini player */
 
   /* Lines */

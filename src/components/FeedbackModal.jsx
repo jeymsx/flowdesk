@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { submitFeedback } from '../services/feedback';
-import { Modal, ModalHeader, Button } from './ui';
+import { Modal, ModalHeader, Button, Textarea } from './ui';
 
 const TYPES = [
   { id: 'bug', emoji: '🐛', label: 'Bug Report' },
@@ -81,14 +81,16 @@ export default function FeedbackModal({ onClose }) {
               ))}
             </div>
 
-            <textarea
+            <Textarea
               ref={messageRef}
-              aria-label={type === 'bug' ? 'Describe the bug' : 'Describe your suggestion'}
+              label={type === 'bug' ? 'Describe the bug' : 'Describe your suggestion'}
+              hideLabel
+              size="lg"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={type === 'bug' ? 'Describe the bug you encountered…' : 'Share your idea or suggestion…'}
               rows={5}
-              className="w-full px-3 py-2.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent resize-none"
+              className="focus:border-transparent"
             />
 
             {error && (

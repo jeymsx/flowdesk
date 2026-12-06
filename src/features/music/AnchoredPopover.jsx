@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from '../../components/ui';
+import { useDialog } from '../../hooks/useDialog';
 
 const WIDTH = 288; // w-72
 
@@ -10,8 +11,10 @@ const WIDTH = 288; // w-72
  * Escape and the X button; focus returns to the anchor on close.
  *
  * estimatedHeight keeps the card inside the viewport near the bottom edge.
+ * initialFocusRef picks the control focused on open (use it instead of
+ * autoFocus, which would make the input, not the anchor, the restore target).
  */
-export default function AnchoredPopover({ anchorRef, title, onClose, estimatedHeight = 320, children }) {
+export default function AnchoredPopover({ anchorRef, title, onClose, estimatedHeight = 320, initialFocusRef, children }) {
   const titleId = useId();
   const [pos, setPos] = useState({ left: 100, top: 100 });
 
@@ -35,27 +38,20 @@ export default function AnchoredPopover({ anchorRef, title, onClose, estimatedHe
     };
   }, [calcPos]);
 
-  // Escape closes from anywhere inside (inputs, date pickers, buttons).
-  const onCloseRef = useRef(onClose);
-  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
-  useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, []);
-
-  // Return focus to the button that opened the popover.
-  useEffect(() => {
-    const anchor = anchorRef.current;
-    return () => { anchor?.focus?.(); };
-  }, [anchorRef]);
+  // Focus moves in on open (to initialFocusRef, else the first control),
+  // Escape closes from anywhere inside, focus returns to the anchor on close.
+  // No Tab trap: it's a small anchored card.
+  const panelRef = useRef(null);
+  useDialog(panelRef, { onClose, initialFocusRef, trap: false });
 
   return createPortal(
     <div className="fixed inset-0 z-popover" onClick={onClose}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-labelledby={titleId}
-        className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-72 overflow-hidden"
+        tabIndex={-1}
+        className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-72 overflow-hidden focus:outline-none"
         style={pos}
         onClick={(e) => e.stopPropagation()}
       >

@@ -587,9 +587,9 @@ function HeroStreakCard() {
           {/* 30d — next target */}
           <div className="flex flex-col items-center gap-0.5 shrink-0">
             <div className="w-7 h-7 rounded-full bg-surface border-2 border-dashed border-line-heavy flex items-center justify-center">
-              <span className="text-xs font-bold text-fg-icon">30</span>
+              <span className="text-xs font-bold text-fg-subtle">30</span>
             </div>
-            <span className="text-xs text-fg-icon">d</span>
+            <span className="text-xs text-fg-subtle">d</span>
           </div>
           {/* Track 30 → 100 */}
           <div className="flex-1 h-1 bg-surface-subtle rounded-full" />
@@ -662,7 +662,7 @@ function HeroXPToast() {
           </div>
           <div>
             <p className="text-xs font-bold text-fg leading-tight">+25 XP earned</p>
-            <p className="text-xs text-fg-icon leading-tight">Focus session complete</p>
+            <p className="text-xs text-fg-subtle leading-tight">Focus session complete</p>
           </div>
         </motion.div>
       )}
@@ -699,7 +699,7 @@ function FeatureCard({ f, variants }) {
           background: 'radial-gradient(220px circle at var(--x, 0px) var(--y, 0px), rgb(var(--accent-500) / 0.10), transparent 70%)',
         }}
       />
-      <div className="w-8 h-8 rounded text-fg-subtle group-hover:text-accent-500 transition-colors flex items-center justify-center shrink-0" aria-hidden="true">
+      <div className="w-8 h-8 rounded text-fg-subtle group-hover:text-accent-fg transition-colors flex items-center justify-center shrink-0" aria-hidden="true">
         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d={f.icon} />
         </svg>
@@ -818,7 +818,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <p className="text-xs font-bold text-fg leading-tight">14-day streak!</p>
-                <p className="text-xs text-fg-icon leading-tight">Keep it going</p>
+                <p className="text-xs text-fg-subtle leading-tight">Keep it going</p>
               </div>
             </motion.div>
           </motion.div>
@@ -840,7 +840,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <p className="text-xs font-bold text-fg leading-tight">+25 XP earned</p>
-                <p className="text-xs text-fg-icon leading-tight">Focus session complete</p>
+                <p className="text-xs text-fg-subtle leading-tight">Focus session complete</p>
               </div>
             </motion.div>
           </motion.div>
@@ -985,7 +985,7 @@ export default function LandingPage() {
                   <svg className="w-2.5 h-2.5 text-fg-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
-                  <span className="text-xs text-fg-icon font-mono whitespace-nowrap">go-flowdesk.vercel.app</span>
+                  <span className="text-xs text-fg-subtle font-mono whitespace-nowrap">go-flowdesk.vercel.app</span>
                 </div>
               </div>
             </div>
@@ -1151,7 +1151,7 @@ export default function LandingPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-semibold text-fg">Lv. 12 · Focused</span>
-                    <span className="text-xs text-fg-icon tabular-nums">1,240 / 1,500 XP</span>
+                    <span className="text-xs text-fg-subtle tabular-nums">1,240 / 1,500 XP</span>
                   </div>
                   <div className="h-2 bg-surface-subtle rounded-full overflow-hidden" aria-hidden="true">
                     {/* Gradient on an inner 82.7%-wide bar so scaling the wrapper keeps the same gradient as before */}
@@ -1183,7 +1183,7 @@ export default function LandingPage() {
                     className="flex items-center gap-1.5 bg-surface-muted dark:bg-surface-muted/60 rounded-lg px-2.5 py-1.5"
                   >
                     <span className="text-xs font-bold text-accent-fg">{xp}</span>
-                    <span className="text-xs text-fg-icon">{note}</span>
+                    <span className="text-xs text-fg-subtle">{note}</span>
                   </motion.div>
                 ))}
               </div>

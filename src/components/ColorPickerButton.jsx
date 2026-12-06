@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { HexColorPicker } from 'react-colorful';
 import { PICKER_PRESETS, HEX_PLACEHOLDER } from './ui';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialog } from '../hooks/useDialog';
 
 /**
  * A compact color swatch that opens a popover with preset swatches + a custom hex picker.
@@ -33,6 +34,11 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
+
+  // Focus moves into the popover on open and back to the swatch on close (no
+  // Tab trap). Escape stays with the capture-phase useEscapeKey below so it
+  // never reaches a dialog the picker sits in.
+  useDialog(popRef, { open, onClose: () => { setOpen(false); setShowCustom(false); }, trap: false });
 
   // Escape closes only this popover, not a dialog it sits in.
   useEscapeKey(open, (e) => {
@@ -107,7 +113,8 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
           ref={popRef}
           role="dialog"
           aria-label="Choose a color"
-          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
+          tabIndex={-1}
+          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48 focus:outline-none"
           style={pos}
         >
           {/* Preset palette grid */}

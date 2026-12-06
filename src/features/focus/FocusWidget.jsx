@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useIsPresent, useReducedMotion } from 'framer-motion';
 import { useFocusStore, BUILTIN_PRESETS } from '../../store/focusStore';
 import { IconButton } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
 import { DURATION, EASE_OUT, EASE_OUT_CSS } from '../../components/ui/motion';
+import { useDialog } from '../../hooks/useDialog';
 
 const RING_TRANSITION = { transition: `stroke-dashoffset 0.2s ${EASE_OUT_CSS}` };
 const PRESS = 'active:scale-[0.97]';
-
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function formatTime(s) {
   return `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
@@ -58,30 +57,20 @@ function FullscreenTimerOverlay({ onClose }) {
   const circ  = 2 * Math.PI * r;
   const label = isBreak ? 'Break' : (preset === 'custom' ? 'Custom' : BUILTIN_PRESETS[preset].label);
 
-  // Move focus into the dialog on open.
-  useEffect(() => { playRef.current?.focus(); }, []);
+  // Focus moves to Play on open, Tab is trapped, Escape closes, focus returns
+  // to the opener. Released as soon as the exit animation starts.
+  const isPresent = useIsPresent();
+  useDialog(dialogRef, { open: isPresent, onClose, initialFocusRef: playRef });
 
+  // Space toggles play/pause while the overlay is open.
   useEffect(() => {
+    if (!isPresent) return undefined;
     const handler = (e) => {
-      if (e.key === 'Escape') { onClose(); return; }
-      if (e.key === ' ') { e.preventDefault(); togglePlay(); return; }
-      if (e.key === 'Tab' && dialogRef.current) {
-        // Keep Tab inside the overlay.
-        const items = [...dialogRef.current.querySelectorAll(FOCUSABLE)];
-        if (items.length === 0) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
-          e.preventDefault(); last.focus();
-        } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
-          e.preventDefault(); first.focus();
-        }
-      }
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [onClose, togglePlay]);
+  }, [isPresent, togglePlay]);
 
   return (
     <motion.div
@@ -89,7 +78,8 @@ function FullscreenTimerOverlay({ onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Fullscreen focus timer"
-      className="fixed inset-0 z-focus flex flex-col items-center justify-center select-none overflow-hidden bg-canvas"
+      tabIndex={-1}
+      className="fixed inset-0 z-focus flex flex-col items-center justify-center select-none overflow-hidden bg-canvas focus:outline-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -200,12 +190,12 @@ function FullscreenTimerOverlay({ onClose }) {
       <div className="absolute bottom-8 flex items-center gap-3 px-4 py-1.5 rounded-full bg-surface-subtle border border-line-strong">
         <span className="flex items-center gap-1.5">
           <kbd className="text-xs font-bold text-fg-label font-mono">Space</kbd>
-          <span className="text-xs text-fg-icon">pause / play</span>
+          <span className="text-xs text-fg-subtle">pause / play</span>
         </span>
         <span className="w-px h-3 bg-line-heavy" aria-hidden="true" />
         <span className="flex items-center gap-1.5">
           <kbd className="text-xs font-bold text-fg-label font-mono">ESC</kbd>
-          <span className="text-xs text-fg-icon">exit fullscreen</span>
+          <span className="text-xs text-fg-subtle">exit fullscreen</span>
         </span>
       </div>
     </motion.div>
@@ -254,7 +244,7 @@ function DurationInput({ label, value, max, onCommit }) {
 
   return (
     <label className="flex-1">
-      <span className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">{label}</span>
+      <span className="block text-xs text-fg-subtle mb-0.5 font-medium uppercase tracking-wide">{label}</span>
       <input
         type="number" min={1} max={max} value={draft}
         onChange={(e) => setDraft(e.target.value)}

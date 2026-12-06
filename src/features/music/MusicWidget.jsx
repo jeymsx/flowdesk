@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { STATIONS } from './stations';
 import AnchoredPopover from './AnchoredPopover';
 import { FOCUS_RING } from '../../components/ui/focus';
-import { Spinner } from '../../components/ui';
+import { Button, Spinner } from '../../components/ui';
 
 function parseYouTubeUrl(url) {
   try {
@@ -148,6 +148,7 @@ export default function MusicWidget() {
 
   const slotRef = useRef(null);
   const linkBtnRef = useRef(null);
+  const urlInputRef = useRef(null);
   // Set when the popover closes, so an in-flight Save & Play stops instead of
   // saving and starting playback after the user dismissed it.
   const abortedRef = useRef(false);
@@ -429,11 +430,12 @@ export default function MusicWidget() {
           title={isYouTube ? 'Custom YouTube URL' : 'Spotify Link'}
           onClose={closePopover}
           estimatedHeight={popoverHeight}
+          initialFocusRef={urlInputRef}
         >
           <div className="space-y-2">
             <div>
               <input
-                autoFocus
+                ref={urlInputRef}
                 type="text"
                 value={customUrl}
                 onChange={(e) => setCustomUrl(e.target.value)}
@@ -476,14 +478,9 @@ export default function MusicWidget() {
             )}
 
             <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handlePlay}
-                disabled={!hasContent}
-                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
-              >
+              <Button size="md" onClick={handlePlay} disabled={!hasContent} className="flex-1">
                 Play
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={handleSaveAndPlay}

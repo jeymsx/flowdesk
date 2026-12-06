@@ -208,7 +208,7 @@ export default function StreakWidget() {
                       : 'bg-surface border-2 border-dashed border-line-heavy'
                   }`}
                 >
-                  <span className={`font-bold leading-none ${reached ? 'text-xs text-on-accent' : 'text-xs text-fg-icon'}`}>
+                  <span className={`font-bold leading-none ${reached ? 'text-xs text-on-accent' : 'text-xs text-fg-subtle'}`}>
                     {days}
                   </span>
                   <span className="sr-only">{`-day milestone: ${hint}`}</span>

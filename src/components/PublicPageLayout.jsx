@@ -10,7 +10,7 @@ const BACK_CLASS =
   'inline-flex items-center gap-2 text-sm text-accent-fg hover:underline underline-offset-2 mb-8 rounded-md ' +
   'transition-[color,transform] duration-150 ease-out active:scale-[0.97] ' + FOCUS_RING;
 
-const FOOTER_LINK = 'rounded-sm hover:text-accent-500 transition-colors ' + FOCUS_RING;
+const FOOTER_LINK = 'rounded-sm hover:text-accent-fg transition-colors ' + FOCUS_RING;
 
 function BackArrow() {
   return (

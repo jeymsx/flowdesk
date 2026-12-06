@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Modal, IconButton, CloseIcon } from './ui';
+import { FOCUS_RING_OFFSET } from './ui/focus';
 
 const PRESS =
-  'transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+  'transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] ' + FOCUS_RING_OFFSET;
 
 export default function DemoSignupPrompt({ onClose }) {
   const navigate = useNavigate();

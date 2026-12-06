@@ -164,7 +164,7 @@ export default function MobileProfileSheet() {
                     style={{ width: `${(xpInLevel / xpToNext) * 100}%`, boxShadow: `0 0 6px ${ACCENT_GLOW.strong}` }}
                   />
                 </div>
-                <p className="text-xs text-fg-icon mt-1 opacity-0 group-hover:opacity-100 transition-opacity">View weekly recap →</p>
+                <p className="text-xs text-fg-subtle mt-1 opacity-0 group-hover:opacity-100 transition-opacity">View weekly recap →</p>
               </button>
 
               {/* Streak + tasks */}

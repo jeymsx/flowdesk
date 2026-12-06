@@ -74,7 +74,7 @@ function AccordionItem({ question, answer, isOpen, onToggle }) {
         aria-controls={panelId}
         className="w-full flex items-center justify-between py-5 text-left rounded-md transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-app"
       >
-        <span className={`text-sm font-semibold transition-colors ${isOpen ? 'text-accent-fg' : 'text-fg group-hover:text-accent-500'}`}>
+        <span className={`text-sm font-semibold transition-colors ${isOpen ? 'text-accent-fg' : 'text-fg group-hover:text-accent-fg'}`}>
           {question}
         </span>
         <svg

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { HexColorPicker } from 'react-colorful';
 import { EMPTY_SWATCH_BORDER, HEX_PLACEHOLDER } from './ui';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { useDialog } from '../hooks/useDialog';
 
 /**
  * A small swatch button that opens ONLY a hex color picker (no preset grid).
@@ -32,6 +33,12 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
+
+  // Focus moves to the popover panel on open (not the picker, whose :focus
+  // style would change its look) and back to the swatch on close; no Tab trap.
+  // Escape stays with the capture-phase useEscapeKey below so it never
+  // reaches a dialog the picker sits in.
+  useDialog(popRef, { open, onClose: () => setOpen(false), trap: false, initialFocusRef: popRef });
 
   // Escape closes only this popover, not a dialog it sits in.
   useEscapeKey(open, (e) => {
@@ -101,7 +108,8 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
           role="dialog"
           aria-label="Custom color"
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
+          tabIndex={-1}
+          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48 focus:outline-none"
           style={pos}
         >
           <HexColorPicker color={hex} onChange={handleChange} style={{ width: '100%', height: 140 }} />

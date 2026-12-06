@@ -7,7 +7,9 @@ import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
 import TagSelector from '../../components/TagSelector';
 import HexPickerBtn, { isLightColor } from '../../components/HexPickerBtn';
-import { IconButton, Spinner, DEFAULT_ITEM_COLOR, ON_COLOR } from '../../components/ui';
+import { Button, IconButton, Input, Textarea, Spinner, DEFAULT_ITEM_COLOR, ON_COLOR } from '../../components/ui';
+import { LAYERS } from '../../components/ui/layers';
+import { useDialog } from '../../hooks/useDialog';
 import {
   DAY_LABELS,
   EVENT_COLORS,
@@ -58,8 +60,8 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
   const titleId = useId();
   const endDateId = useId();
 
-  // Latest onClose / confirm state for the window + document listeners, so the
-  // listeners are registered once and never steal focus on re-render.
+  // Latest onClose / confirm state for the outside-click listener, so it is
+  // registered once.
   const onCloseRef = useRef(onClose);
   const confirmOpenRef = useRef(false);
   useEffect(() => {
@@ -79,23 +81,11 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
     };
   }, [updatePos]);
 
-  // Focus the title on open; give focus back to the day cell on close.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const node = popoverRef.current;
-    inputRef.current?.focus();
-    return () => {
-      // Only if focus was in the popover (don't steal it from an outside click).
-      const active = document.activeElement;
-      const focusWasInside = !active || active === document.body || node?.contains(active);
-      if (focusWasInside && opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  // Focus the title on open, Escape closes (the delete confirm sits above it on
+  // the dialog stack), focus returns to the day cell on close.
+  useDialog(popoverRef, { onClose, initialFocusRef: inputRef, trap: false });
 
   useEffect(() => {
-    // The delete confirm handles its own Escape; don't close the popover too.
-    const onKey = (e) => { if (e.key === 'Escape' && !confirmOpenRef.current) onCloseRef.current(); };
-    window.addEventListener('keydown', onKey);
     // Dismiss on outside click (deferred so the opening click doesn't immediately close).
     // Clicks in the portaled confirm modal count as inside.
     const onOutside = (e) => {
@@ -104,7 +94,6 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
     };
     const t = setTimeout(() => document.addEventListener('mousedown', onOutside), 0);
     return () => {
-      window.removeEventListener('keydown', onKey);
       clearTimeout(t);
       document.removeEventListener('mousedown', onOutside);
     };
@@ -143,8 +132,9 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
         ref={popoverRef}
         role="dialog"
         aria-labelledby={titleId}
-        style={{ position: 'fixed', top: pos.top, left: pos.left, width: POPOVER_W, maxHeight: pos.maxHeight, zIndex: 9990 }}
-        className="bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden flex flex-col"
+        tabIndex={-1}
+        style={{ position: 'fixed', top: pos.top, left: pos.left, width: POPOVER_W, maxHeight: pos.maxHeight, zIndex: LAYERS.popover }}
+        className="bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden flex flex-col focus:outline-none"
       >
         {/* Accent bar */}
         <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600 shrink-0" />
@@ -197,22 +187,22 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
 
           {/* Add form */}
           <form onSubmit={handleSubmit} className="space-y-3">
-            <input
+            <Input
               ref={inputRef}
+              label="Event title"
+              hideLabel
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Add a new event…"
-              aria-label="Event title"
-              className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
             />
-            <textarea
+            <Textarea
+              label="Description"
+              hideLabel
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Description (optional)…"
-              aria-label="Description"
               rows={2}
-              className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
             />
             <TagSelector
               selected={addTags}
@@ -221,7 +211,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={endDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={endDateId} className="block text-xs text-fg-subtle mb-1 font-medium">End date (optional)</label>
               <input
                 id={endDateId}
                 type="date"
@@ -246,13 +236,13 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               <HexPickerBtn color={color} onChange={setColor} size="sm" presets={EVENT_COLORS} />
             </div>
             <div className="flex gap-2 pt-1">
-              <button
+              <Button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className="flex-1"
               >
                 {saving ? '…' : '+ Add'}
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={onClose}
@@ -394,45 +384,9 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
     }
   };
 
-  // Escape closes the overlay, unless the delete confirm is open (it handles
-  // its own Escape).
-  const confirmOpenRef = useRef(false);
-  useEffect(() => { confirmOpenRef.current = !!confirmEvt; });
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !confirmOpenRef.current) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  // Move focus into the dialog on open and give it back to the opener on close.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const node = panelRef.current;
-    node?.focus();
-    return () => {
-      const active = document.activeElement;
-      const focusWasInside = !active || active === document.body || node?.contains(active);
-      if (focusWasInside && opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
-
-  // Keep Tab inside the dialog.
-  const trapTab = (e) => {
-    if (e.key !== 'Tab' || !panelRef.current) return;
-    const nodes = panelRef.current.querySelectorAll(
-      'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-    );
-    if (!nodes.length) return;
-    const first = nodes[0];
-    const last = nodes[nodes.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
+  // Focus moves to the panel on open, Tab is trapped, Escape closes (the delete
+  // confirm sits above it on the dialog stack), focus returns to the opener.
+  useDialog(panelRef, { onClose, initialFocusRef: panelRef });
 
   const selectedDateStr = toDateStr(selectedDate);
 
@@ -475,7 +429,6 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
         aria-modal="true"
         aria-labelledby={headingId}
         tabIndex={-1}
-        onKeyDown={trapTab}
         className="w-full max-w-6xl h-full max-h-[92vh] flex bg-surface rounded-2xl border border-line shadow-2xl overflow-hidden focus:outline-none"
         onClick={e => e.stopPropagation()}
       >
@@ -574,7 +527,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                             </span>
                           ))}
                           {dayEvts.length > 3 && (
-                            <span className="text-xs text-fg-icon pl-1">+{dayEvts.length - 3} more</span>
+                            <span className="text-xs text-fg-subtle pl-1">+{dayEvts.length - 3} more</span>
                           )}
                         </div>
                       </button>
@@ -599,22 +552,22 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
 
           {/* Add form */}
           <form onSubmit={handleAdd} className="px-5 py-4 shrink-0 border-b border-line-subtle space-y-3">
-            <input
+            <Input
               ref={titleInputRef}
+              label="Event title"
+              hideLabel
               type="text"
               value={addTitle}
               onChange={(e) => setAddTitle(e.target.value)}
               placeholder="Add a new event…"
-              aria-label="Event title"
-              className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
             />
-            <textarea
+            <Textarea
+              label="Description"
+              hideLabel
               value={addDesc}
               onChange={(e) => setAddDesc(e.target.value)}
               placeholder="Description (optional)…"
-              aria-label="Description"
               rows={2}
-              className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
             />
             <TagSelector
               selected={addTags}
@@ -623,7 +576,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={addEndDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={addEndDateId} className="block text-xs text-fg-subtle mb-1 font-medium">End date (optional)</label>
               <input
                 id={addEndDateId}
                 type="date"
@@ -648,13 +601,13 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
               <HexPickerBtn color={addColor} onChange={setAddColor} size="sm" presets={EVENT_COLORS} />
             </div>
             <div className="flex gap-2 pt-1">
-              <button
+              <Button
                 type="submit"
                 disabled={adding || !addTitle.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className="flex-1"
               >
                 {adding ? '…' : '+ Add'}
-              </button>
+              </Button>
             </div>
           </form>
 
@@ -692,7 +645,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor={editStartId} className="block text-xs text-fg-icon mb-0.5 font-medium">Start date</label>
+                          <label htmlFor={editStartId} className="block text-xs text-fg-subtle mb-0.5 font-medium">Start date</label>
                           <input
                             id={editStartId}
                             type="date"
@@ -705,7 +658,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                           />
                         </div>
                         <div>
-                          <label htmlFor={editEndId} className="block text-xs text-fg-icon mb-0.5 font-medium">End date</label>
+                          <label htmlFor={editEndId} className="block text-xs text-fg-subtle mb-0.5 font-medium">End date</label>
                           <input
                             id={editEndId}
                             type="date"
@@ -757,7 +710,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                         {evt.description && (
                           <p className="text-xs text-fg-muted mt-0.5 break-words [overflow-wrap:anywhere]">{evt.description}</p>
                         )}
-                        <p className="text-xs text-fg-icon mt-0.5">
+                        <p className="text-xs text-fg-subtle mt-0.5">
                           {parseLocal(evt.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           {evt.end_date && evt.end_date !== evt.start_date && (
                             <> – {parseLocal(evt.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</>

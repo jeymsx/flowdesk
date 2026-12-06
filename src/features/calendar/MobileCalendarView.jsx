@@ -7,7 +7,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import BottomSheet from '../../layout/BottomSheet';
 import TagSelector from '../../components/TagSelector';
 import HexPickerBtn, { isLightColor } from '../../components/HexPickerBtn';
-import { Spinner, DEFAULT_ITEM_COLOR, ON_COLOR } from '../../components/ui';
+import { Button, IconButton, Input, Spinner, DEFAULT_ITEM_COLOR, ON_COLOR } from '../../components/ui';
 import {
   DAY_LABELS,
   EVENT_COLORS,
@@ -150,7 +150,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               onCreateTag={(name) => addTag(userId, name).catch(() => pushError("Couldn't create tag."))}
             />
             <div>
-              <label htmlFor={endDateId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
+              <label htmlFor={endDateId} className="block text-xs text-fg-subtle mb-1 font-medium">End date (optional)</label>
               <input
                 id={endDateId}
                 type="date"
@@ -175,13 +175,13 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               <HexPickerBtn color={color} onChange={setColor} presets={EVENT_COLORS} />
             </div>
             <div className="flex gap-2 pt-1">
-              <button
+              <Button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className="flex-1 active:bg-accent-600"
               >
                 {saving ? '…' : '+ Add'}
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={() => { setTitle(''); setDesc(''); setEndDate(''); setColor(EVENT_COLORS[0]); setAddTags([]); }}
@@ -201,13 +201,13 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                 <div key={evt.id} className="py-2 border-b border-line-subtle last:border-0">
                   {editingId === evt.id ? (
                     <div className="space-y-2">
-                      <input
+                      <Input
                         autoFocus
+                        label="Event title"
+                        hideLabel
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        aria-label="Event title"
-                        className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
                       <textarea
                         value={editDesc}
@@ -225,7 +225,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor={editStartId} className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">Start date</label>
+                          <label htmlFor={editStartId} className="block text-xs text-fg-subtle mb-0.5 font-medium uppercase tracking-wide">Start date</label>
                           <input
                             id={editStartId}
                             type="date"
@@ -238,7 +238,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           />
                         </div>
                         <div>
-                          <label htmlFor={editEndId} className="block text-xs text-fg-icon mb-0.5 font-medium uppercase tracking-wide">End date</label>
+                          <label htmlFor={editEndId} className="block text-xs text-fg-subtle mb-0.5 font-medium uppercase tracking-wide">End date</label>
                           <input
                             id={editEndId}
                             type="date"
@@ -292,30 +292,29 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           <p className="text-xs text-fg-subtle mt-0.5 break-words [overflow-wrap:anywhere]">{evt.description}</p>
                         )}
                         {evt.end_date && evt.end_date !== evt.start_date && (
-                          <p className="text-xs text-fg-icon mt-0.5">Until {evt.end_date}</p>
+                          <p className="text-xs text-fg-subtle mt-0.5">Until {evt.end_date}</p>
                         )}
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <button
-                          type="button"
+                        <IconButton
+                          label="Edit event"
+                          title={false}
                           onClick={() => startEdit(evt)}
-                          aria-label="Edit event"
-                          className={`p-1.5 rounded-lg hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover ${PRESS} ${FOCUS_RING}`}
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                           </svg>
-                        </button>
-                        <button
-                          type="button"
+                        </IconButton>
+                        <IconButton
+                          variant="danger"
+                          label="Delete event"
+                          title={false}
                           onClick={() => setConfirmEvt(evt)}
-                          aria-label="Delete event"
-                          className={`p-1.5 rounded-lg hover:bg-danger-soft text-fg-icon hover:text-danger ${PRESS} ${FOCUS_RING}`}
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
-                        </button>
+                        </IconButton>
                       </div>
                     </div>
                   )}

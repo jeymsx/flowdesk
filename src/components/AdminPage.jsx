@@ -9,12 +9,13 @@ import { getLevelTitle, computeLevel } from '../store/gamificationStore';
 import { Spinner, ErrorState, CHART, LEVEL_TIER_CLASSES, STREAK_MILESTONE_CLASSES, RANK_AVATAR_CLASSES } from './ui';
 import { DURATION, EASE_OUT } from './ui/motion';
 import { CONTAINER, GUTTER } from './ui/layout';
+import { FOCUS_RING } from './ui/focus';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
 } from 'recharts';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
+const FOCUS = FOCUS_RING;
 
 // Tier color for level badge
 function getLevelTier(level) {
@@ -72,7 +73,7 @@ function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-surface border border-line rounded-xl p-3 shadow-lg text-xs">
-      <p className="text-fg-icon mb-1.5">{label}</p>
+      <p className="text-fg-subtle mb-1.5">{label}</p>
       {payload.map((p) => (
         <div key={p.dataKey} className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.color }} aria-hidden="true" />
@@ -576,15 +577,15 @@ export default function AdminPage() {
         {/* Footer */}
         <footer className="mt-20 pt-8 border-t border-line text-center">
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-widest text-fg-subtle">
-            <Link to="/" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Home</Link>
+            <Link to="/" className={`hover:text-accent-fg rounded transition-colors ${FOCUS}`}>Home</Link>
             <span aria-hidden="true">•</span>
-            <Link to="/faq" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>FAQ</Link>
+            <Link to="/faq" className={`hover:text-accent-fg rounded transition-colors ${FOCUS}`}>FAQ</Link>
             <span aria-hidden="true">•</span>
-            <Link to="/changelog" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Changelog</Link>
+            <Link to="/changelog" className={`hover:text-accent-fg rounded transition-colors ${FOCUS}`}>Changelog</Link>
             <span aria-hidden="true">•</span>
-            <Link to="/terms" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Terms</Link>
+            <Link to="/terms" className={`hover:text-accent-fg rounded transition-colors ${FOCUS}`}>Terms</Link>
             <span aria-hidden="true">•</span>
-            <Link to="/privacy" className={`hover:text-accent-500 rounded transition-colors ${FOCUS}`}>Privacy</Link>
+            <Link to="/privacy" className={`hover:text-accent-fg rounded transition-colors ${FOCUS}`}>Privacy</Link>
           </nav>
           <p className="mt-6 text-xs font-medium text-fg-ghost uppercase tracking-[0.2em]">
             © 2026 FlowDesk · Built for focus

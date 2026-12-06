@@ -1,42 +1,20 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialog } from '../hooks/useDialog';
 
 // Count of currently-open sheets so that closing one doesn't unlock scroll
 // while another sheet is still open.
 let openSheetCount = 0;
 
-export default function BottomSheet({ open, onClose, title, children, maxHeight = '85vh' }) {
+// `label` names an untitled sheet for assistive tech (titled sheets use the title).
+export default function BottomSheet({ open, onClose, title, label = 'Sheet', children, maxHeight = '85vh' }) {
   const sheetRef = useRef(null);
   const titleId = useId();
 
-  // Keep a ref to onClose so the keydown handler never goes stale without
-  // re-registering the listener on every parent render.
-  const onCloseRef = useRef(onClose);
-  useEffect(() => { onCloseRef.current = onClose; });
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      // A dialog opened on top of the sheet (e.g. a ConfirmModal) handles its
-      // own Escape; only the topmost dialog should close.
-      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-      if (dialogs.length && dialogs[dialogs.length - 1] !== sheetRef.current) return;
-      onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  // Move focus into the sheet on open and back to the opener on close.
-  useEffect(() => {
-    if (!open) return;
-    const opener = document.activeElement;
-    sheetRef.current?.focus({ preventScroll: true });
-    return () => {
-      if (opener instanceof HTMLElement && document.contains(opener)) opener.focus({ preventScroll: true });
-    };
-  }, [open]);
+  // Focus-in (the sheet itself, as before), Tab trap, Escape for the topmost
+  // dialog only (a ConfirmModal opened over the sheet closes alone), and focus
+  // restore to the opener on close.
+  useDialog(sheetRef, { open, onClose, initialFocusRef: sheetRef });
 
   // Prevent body scroll when sheet is open; use a counter so that multiple
   // concurrent sheets don't prematurely re-enable scrolling when one closes.
@@ -66,6 +44,7 @@ export default function BottomSheet({ open, onClose, title, children, maxHeight 
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : label}
         tabIndex={-1}
         className="relative bg-surface rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up focus:outline-none"
         style={{ maxHeight }}

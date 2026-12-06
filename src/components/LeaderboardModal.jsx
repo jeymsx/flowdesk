@@ -123,7 +123,7 @@ export default function LeaderboardModal({ onClose }) {
                           <span className="sr-only">Rank {i + 1}</span>
                         </>
                       ) : (
-                        <span className="text-xs font-bold text-fg-icon/80 tabular-nums">#{i + 1}</span>
+                        <span className="text-xs font-bold text-fg-subtle/80 tabular-nums">#{i + 1}</span>
                       )}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -154,7 +154,7 @@ export default function LeaderboardModal({ onClose }) {
                   <button
                     type="button"
                     onClick={() => fetchEntries(false)}
-                    className="w-full py-2 text-xs font-bold text-fg-icon hover:text-accent-500 rounded-lg transition-colors uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                    className="w-full py-2 text-xs font-bold text-fg-subtle hover:text-accent-fg rounded-lg transition-colors uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                   >
                     {error ? 'Retry' : 'Load More'}
                   </button>

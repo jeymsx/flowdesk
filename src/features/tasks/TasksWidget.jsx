@@ -9,7 +9,8 @@ import ConfirmModal from '../../components/ConfirmModal';
 import TagSelector from '../../components/TagSelector';
 import ColorPickerButton from '../../components/ColorPickerButton';
 import HexPickerBtn from '../../components/HexPickerBtn';
-import { IconButton, Spinner, ErrorState, DEFAULT_ITEM_COLOR, EmptyState } from '../../components/ui';
+import { Button, IconButton, Input, Textarea, Spinner, ErrorState, DEFAULT_ITEM_COLOR, EmptyState } from '../../components/ui';
+import { useDialog } from '../../hooks/useDialog';
 import {
   EVENT_COLORS,
   FOCUS_RING,
@@ -113,6 +114,10 @@ export default function TasksWidget() {
   const [addTags, setAddTags] = useState([]);
   const [addLoading, setAddLoading] = useState(false);
   const addBtnRef = useRef(null);
+  const addPanelRef = useRef(null);
+  const addTitleRef = useRef(null);
+  const editPanelRef = useRef(null);
+  const editTitleRef = useRef(null);
 
   // Tag panel state
   const [showTagPanel, setShowTagPanel] = useState(false);
@@ -359,6 +364,10 @@ export default function TasksWidget() {
   const confirmEvt = events.find((e) => e.id === confirmId);
   const editEvt = events.find((e) => e.id === editingId);
 
+  // Anchored popovers: focus in on open, Escape closes, focus returns to the opener.
+  useDialog(editPanelRef, { open: !!(editingId && editEvt), onClose: () => setEditingId(null), initialFocusRef: editTitleRef, trap: false });
+  useDialog(addPanelRef, { open: showAdd, onClose: closeAdd, initialFocusRef: addTitleRef, trap: false });
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {confirmId && (
@@ -375,15 +384,16 @@ export default function TasksWidget() {
       {editingId && editEvt && createPortal(
         <div className="fixed inset-0 z-popover" onClick={() => setEditingId(null)}>
           <div
+            ref={editPanelRef}
             role="dialog"
             aria-labelledby={editHeadingId}
+            tabIndex={-1}
             className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-80 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={{
               left: editPopPos.left,
               top: editPopPos.top,
             }}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === 'Escape') setEditingId(null); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-5">
@@ -410,24 +420,28 @@ export default function TasksWidget() {
 
               <div className="space-y-3">
                 {/* Title */}
-                <input
-                  autoFocus
+                <Input
+                  ref={editTitleRef}
+                  label="Task title"
+                  hideLabel
+                  size="lg"
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   placeholder="Task title"
-                  aria-label="Task title"
-                  className="w-full px-3 py-2.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-shadow"
+                  className="focus:border-transparent"
                 />
 
                 {/* Description */}
-                <textarea
+                <Textarea
+                  label="Description"
+                  hideLabel
+                  size="lg"
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   placeholder="Add a description…"
-                  aria-label="Description"
                   rows={2}
-                  className="w-full px-3 py-2.5 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent resize-none transition-shadow"
+                  className="focus:border-transparent"
                 />
 
                 {/* Tags */}
@@ -484,14 +498,13 @@ export default function TasksWidget() {
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => saveEdit(editEvt)}
                     disabled={editSaving || !editTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className="flex-1"
                   >
                     {editSaving ? 'Saving…' : 'Save'}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => setEditingId(null)}
@@ -539,12 +552,13 @@ export default function TasksWidget() {
       {showAdd && createPortal(
         <div className="fixed inset-0 z-popover" onClick={closeAdd}>
           <div
+            ref={addPanelRef}
             role="dialog"
             aria-labelledby={addHeadingId}
+            tabIndex={-1}
             className="absolute bg-surface rounded-2xl shadow-2xl border border-line w-72 max-h-[calc(100vh-16px)] overflow-y-auto overflow-x-hidden"
             style={{ left: addPopPos.left, top: addPopPos.top }}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => { if (e.key === 'Escape') closeAdd(); }}
           >
             <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" />
             <div className="p-4">
@@ -557,22 +571,22 @@ export default function TasksWidget() {
                 </IconButton>
               </div>
               <form onSubmit={handleAdd} className="space-y-3">
-                <input
-                  autoFocus
+                <Input
+                  ref={addTitleRef}
+                  label="Task title"
+                  hideLabel
                   type="text"
                   value={addTitle}
                   onChange={(e) => setAddTitle(e.target.value)}
                   placeholder="Task title…"
-                  aria-label="Task title"
-                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500"
                 />
-                <textarea
+                <Textarea
+                  label="Description"
+                  hideLabel
                   value={addDesc}
                   onChange={(e) => setAddDesc(e.target.value)}
                   placeholder="Description (optional)…"
-                  aria-label="Description"
                   rows={2}
-                  className="w-full px-3 py-2 bg-surface-muted border border-line-strong rounded-xl text-sm text-fg placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-accent-500 resize-none"
                 />
                 <TagSelector
                   selected={addTags}
@@ -582,7 +596,7 @@ export default function TasksWidget() {
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={addStartId} className="block text-xs text-fg-icon mb-1 font-medium">Start date (optional)</label>
+                    <label htmlFor={addStartId} className="block text-xs text-fg-subtle mb-1 font-medium">Start date (optional)</label>
                     <input
                       id={addStartId}
                       type="date"
@@ -595,7 +609,7 @@ export default function TasksWidget() {
                     />
                   </div>
                   <div>
-                    <label htmlFor={addEndId} className="block text-xs text-fg-icon mb-1 font-medium">End date (optional)</label>
+                    <label htmlFor={addEndId} className="block text-xs text-fg-subtle mb-1 font-medium">End date (optional)</label>
                     <input
                       id={addEndId}
                       type="date"
@@ -621,13 +635,13 @@ export default function TasksWidget() {
                   <HexPickerBtn color={addColor} onChange={setAddColor} size="sm" presets={EVENT_COLORS} />
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <button
+                  <Button
                     type="submit"
                     disabled={addLoading || !addTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className="flex-1"
                   >
                     {addLoading ? '…' : '+ Add'}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={closeAdd}
@@ -965,7 +979,7 @@ export default function TasksWidget() {
                   ) : (
                     <button
                       type="button"
-                      className={`text-xs font-medium text-left text-fg-label max-w-[80px] truncate leading-none cursor-text hover:text-accent-500 dark:hover:text-fg-label rounded transition-colors ${FOCUS_RING}`}
+                      className={`text-xs font-medium text-left text-fg-label max-w-[80px] truncate leading-none cursor-text hover:text-accent-fg dark:hover:text-fg-label rounded transition-colors ${FOCUS_RING}`}
                       onClick={() => setEditingTag({ id: tag.id, name: tag.name })}
                       title="Click to rename"
                       aria-label={`Rename tag ${tag.name}`}
@@ -1013,7 +1027,7 @@ export default function TasksWidget() {
               <button
                 type="button"
                 onClick={() => setShowNewTag(true)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-fg-icon hover:text-accent-500 border border-dashed border-line-heavy hover:border-accent-400 ${PRESS} ${FOCUS_RING}`}
+                className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-fg-subtle hover:text-accent-fg border border-dashed border-line-heavy hover:border-accent-400 ${PRESS} ${FOCUS_RING}`}
               >
                 <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

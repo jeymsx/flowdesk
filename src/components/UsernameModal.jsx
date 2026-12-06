@@ -123,7 +123,7 @@ export default function UsernameModal() {
 
           <div className="space-y-1.5">
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-icon font-medium text-base select-none" aria-hidden="true">@</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-subtle font-medium text-base select-none" aria-hidden="true">@</span>
               <input
                 ref={inputRef}
                 type="text"
