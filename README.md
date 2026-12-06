@@ -52,6 +52,7 @@
 
 | Category | Technology |
 |---|---|
+| Language | TypeScript (strict) |
 | Framework | React 18 + React Router 6 |
 | Build | Vite 5 + VitePWA (Workbox) |
 | State | Zustand (9 domain stores) |
@@ -67,9 +68,12 @@
 
 ```
 src/
-├── App.jsx                   # Router root, dark mode sync, lazy route splits
-├── components/               # Shared UI (modals, landing page, gamification, admin)
-│   └── gamification/         # XP toasts, daily challenges, weekly recap, leaderboard
+├── App.tsx                   # Router root, dark mode sync, lazy route splits
+├── components/               # Shared UI (modals, pickers, public pages)
+│   ├── ui/                   # Design-system primitives and tokens (see DESIGN.md)
+│   ├── landing/              # Landing page, one file per section
+│   ├── admin/                # Admin dashboard
+│   └── gamification/         # XP toasts, daily challenges, weekly recap
 ├── features/                 # Widget modules (self-contained)
 │   ├── bookmarks/
 │   ├── calendar/
@@ -80,12 +84,13 @@ src/
 │   ├── notes/
 │   ├── streak/
 │   └── tasks/
-├── layout/                   # App shell — Sidebar, MobileNav, AppLayout, ProtectedRoute
+├── layout/                   # App shell — sidebar/, MobileNav, AppLayout, ProtectedRoute
 ├── store/                    # Zustand stores (one per domain)
 ├── services/                 # Supabase API calls (one file per domain)
-├── hooks/                    # useMediaQuery, usePWAInstall
-├── lib/                      # notesCrypto.js (AES-GCM note encryption)
-└── data/                     # changelog.js (static release history)
+├── hooks/                    # useDialog, useClickOutside, useDayKey, useProgressStats, …
+├── lib/                      # dates.ts, notesCrypto.ts (AES-GCM note encryption)
+├── types/                    # Domain and Supabase database types
+└── data/                     # changelog.ts (static release history)
 ```
 
 ---

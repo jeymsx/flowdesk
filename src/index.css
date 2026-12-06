@@ -343,7 +343,7 @@ body {
 /* Reduced motion: collapse animations and transitions to near-instant.
    Spinners keep turning (they communicate state) but slower. */
 /* Default keyboard focus for every focusable element. Components that draw
-   their own ring (FOCUS_RING in components/ui/focus.js) set outline-none,
+   their own ring (FOCUS_RING in components/ui/focus.ts) set outline-none,
    which overrides this; everything else still gets a visible indicator. */
 @layer base {
   :where(a[href], button, input, select, textarea, summary, [tabindex], [role='button'], [role='tab'], [role='switch'], [role='checkbox']):focus-visible {
