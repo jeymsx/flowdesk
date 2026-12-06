@@ -3,7 +3,7 @@ import { forwardRef } from 'react';
 const BASE =
   'inline-flex items-center justify-center shrink-0 rounded-lg ' +
   'transition-[background-color,color,transform] duration-150 ease-out ' +
-  'enabled:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed ' +
+  'enabled:active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 const VARIANTS = {

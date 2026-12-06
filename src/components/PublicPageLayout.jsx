@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FOCUS_RING_OFFSET_APP as FOCUS_RING } from './ui/focus';
+import { CONTAINER, GUTTER } from './ui/layout';
 
 // Shared shell for the static public pages (Terms, Privacy, FAQ, Changelog).
 
@@ -72,7 +73,7 @@ export function PublicFooter() {
 export default function PublicPageLayout({ children }) {
   return (
     <div className="min-h-screen bg-app text-fg-soft transition-colors">
-      <div className="max-w-3xl mx-auto px-6 py-16">
+      <div className={`${CONTAINER.prose} ${GUTTER} py-16`}>
         {children}
         <PublicFooter />
       </div>

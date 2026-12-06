@@ -4,7 +4,7 @@ import Spinner from './Spinner';
 const BASE =
   'inline-flex items-center justify-center gap-2 select-none ' +
   'transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out ' +
-  'enabled:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed ' +
+  'enabled:active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
@@ -32,7 +32,7 @@ const SIZES = {
 
 /**
  * Text button. The default (primary, lg) reproduces the app's dominant
- * `py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent
+ * `py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent
  * text-sm font-semibold rounded-xl` button. Use className for width
  * (`w-full`, `flex-1`) and one-off spacing.
  */

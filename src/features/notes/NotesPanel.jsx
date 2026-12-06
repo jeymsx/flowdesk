@@ -340,26 +340,22 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
                 type="button"
                 onClick={handleCreate}
                 disabled={creating}
-                className={`text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-[color,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-40 ${FOCUS_RING}`}
+                className={`text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-[color,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-50 ${FOCUS_RING}`}
               >
                 Create your first note
               </button>
             }
           />
         ) : filteredNotes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center py-6">
-            <svg className="w-7 h-7 text-fg-faint mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-            <p className="text-xs text-fg-subtle">No notes match your search</p>
-            <button
-              type="button"
-              onClick={() => { setSearch(''); setActiveTag(''); }}
-              className={`mt-1.5 text-xs text-accent-fg hover:underline underline-offset-2 font-medium rounded transition-[color,transform] duration-150 ease-out active:scale-[0.97] ${FOCUS_RING}`}
-            >
-              Clear filters
-            </button>
-          </div>
+          <EmptyState
+            icon={
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+            }
+            title="No notes match your search"
+            action={{ label: 'Clear filters', onClick: () => { setSearch(''); setActiveTag(''); } }}
+          />
         ) : (
           filteredNotes.map((note) => (
             <div

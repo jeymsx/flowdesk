@@ -249,7 +249,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {saving ? '…' : '+ Add'}
               </button>
@@ -651,7 +651,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
               <button
                 type="submit"
                 disabled={adding || !addTitle.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {adding ? '…' : '+ Add'}
               </button>
@@ -735,7 +735,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
                           type="button"
                           onClick={() => saveEdit(evt)}
                           disabled={editSaving || !editTitle.trim()}
-                          className={`flex-1 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-xs font-bold rounded-lg ${PRESS} ${FOCUS_RING_OFFSET}`}
+                          className={`flex-1 py-1.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-xs font-bold rounded-lg ${PRESS} ${FOCUS_RING_OFFSET}`}
                         >
                           {editSaving ? 'Saving…' : 'Save'}
                         </button>

@@ -4,7 +4,7 @@ import { useBookmarksStore } from '../../store/bookmarksStore';
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import ConfirmModal from '../../components/ConfirmModal';
-import { IconButton, SectionLabel, ErrorState } from '../../components/ui';
+import { IconButton, SectionLabel, ErrorState, EmptyState, Spinner } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
 
 // Filled buttons: offset the ring so it doesn't sit on the fill.
@@ -553,24 +553,21 @@ export default function BookmarksWidget() {
       <div className="flex-1 overflow-y-auto min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-20">
-            <p className="text-xs text-fg-icon" role="status">Loading…</p>
+            <Spinner />
           </div>
         ) : loadError && bookmarks.length === 0 ? (
           <ErrorState message="Couldn't load bookmarks" onRetry={() => load(user?.id)} />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full py-10 text-center px-4">
-            <div className="w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center mb-3" aria-hidden="true">
-              <svg className="w-5 h-5 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <EmptyState
+            className="px-4"
+            icon={
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
-            </div>
-            <p className="text-xs font-medium text-fg-muted">
-              {currentFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
-            </p>
-            {currentFolder === 'all' && (
-              <p className="text-xs text-fg-subtle mt-0.5">Click + to save your first link</p>
-            )}
-          </div>
+            }
+            title={currentFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
+            description={currentFolder === 'all' ? 'Click + to save your first link' : undefined}
+          />
         ) : view === 'list' ? (
           <div className="py-1">
             {/* Starred section */}

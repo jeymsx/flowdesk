@@ -26,7 +26,7 @@ import FeedbackModal from '../components/FeedbackModal';
 import LeaderboardModal from '../components/LeaderboardModal';
 import HexPickerBtn from '../components/HexPickerBtn';
 import { SkeletonBlock, SkeletonLine } from '../components/Skeleton';
-import { Button, IconButton, CloseIcon, EVENT_COLORS, ACCENT_GLOW } from '../components/ui';
+import { Button, IconButton, CloseIcon, Spinner, EVENT_COLORS, ACCENT_GLOW } from '../components/ui';
 import { DURATION, EASE_OUT } from '../components/ui/motion';
 
 
@@ -694,7 +694,7 @@ export default function Sidebar() {
                         placeholder="Layout name…"
                         className="flex-1 text-xs px-1.5 py-0.5 rounded border border-line-heavy bg-surface-raised text-fg placeholder-fg-placeholder outline-none focus:border-accent-400 min-w-0"
                       />
-                      <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-on-accent disabled:opacity-40 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
+                      <button type="submit" disabled={!savingName.trim()} className={`px-1.5 py-0.5 text-xs rounded bg-accent-500 text-on-accent disabled:opacity-50 hover:bg-accent-600 transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] shrink-0 ${FOCUS}`}>Save</button>
                     </form>
                   ) : (
                     <button type="button" onClick={() => setShowSaveInput(true)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-fg hover:bg-accent-500/10 transition-colors ${FOCUS}`}>
@@ -1161,7 +1161,7 @@ export default function Sidebar() {
                           }`}
                         />
                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                          {usernameStatus === 'checking' && <div role="status" aria-label="Checking availability" className="w-4 h-4 border-2 border-spinner-track border-t-spinner-head rounded-full animate-spin" />}
+                          {usernameStatus === 'checking' && <Spinner size="sm" tone="track" label="Checking availability" />}
                           {usernameStatus === 'available' && <svg className="w-4 h-4 text-valid" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>}
                         </div>
                       </div>

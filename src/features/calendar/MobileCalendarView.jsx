@@ -178,7 +178,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
               >
                 {saving ? '…' : '+ Add'}
               </button>
@@ -268,7 +268,7 @@ function DayDetailSheet({ open, onClose, selectedDate, events, onAdd, onDelete, 
                           type="button"
                           onClick={() => handleSaveEdit(evt)}
                           disabled={editSaving || !editTitle.trim()}
-                          className={`flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-bold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                          className={`flex-1 py-2 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-bold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                         >
                           {editSaving ? 'Saving…' : 'Save'}
                         </button>

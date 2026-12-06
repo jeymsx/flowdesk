@@ -9,7 +9,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import TagSelector from '../../components/TagSelector';
 import ColorPickerButton from '../../components/ColorPickerButton';
 import HexPickerBtn from '../../components/HexPickerBtn';
-import { IconButton, Spinner, ErrorState, DEFAULT_ITEM_COLOR } from '../../components/ui';
+import { IconButton, Spinner, ErrorState, DEFAULT_ITEM_COLOR, EmptyState } from '../../components/ui';
 import {
   EVENT_COLORS,
   FOCUS_RING,
@@ -488,7 +488,7 @@ export default function TasksWidget() {
                     type="button"
                     onClick={() => saveEdit(editEvt)}
                     disabled={editSaving || !editTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {editSaving ? 'Saving…' : 'Save'}
                   </button>
@@ -624,7 +624,7 @@ export default function TasksWidget() {
                   <button
                     type="submit"
                     disabled={addLoading || !addTitle.trim()}
-                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
+                    className={`flex-1 py-2.5 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent text-sm font-semibold rounded-xl ${PRESS} ${FOCUS_RING_OFFSET}`}
                   >
                     {addLoading ? '…' : '+ Add'}
                   </button>
@@ -733,18 +733,18 @@ export default function TasksWidget() {
         ) : loadError && events.length === 0 ? (
           <ErrorState message="Couldn't load tasks" onRetry={() => load(userId)} />
         ) : sorted.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center py-6">
-            <svg className="w-8 h-8 text-fg-faint mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <p className="text-xs text-fg-subtle">
-              {dateOverride
-                ? `No tasks on ${activeLabel}`
-                : filter === 'all'
-                  ? 'No tasks yet — add events in the calendar'
-                  : `No ${filter} tasks`}
-            </p>
-          </div>
+          <EmptyState
+            icon={
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            }
+            title={dateOverride
+              ? `No tasks on ${activeLabel}`
+              : filter === 'all'
+                ? 'No tasks yet — add events in the calendar'
+                : `No ${filter} tasks`}
+          />
         ) : (
           displayedTasks.map((evt) => {
             const isDraggable = !evt.completed;

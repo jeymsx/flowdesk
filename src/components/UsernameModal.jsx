@@ -4,7 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import { useProfileStore } from '../store/profileStore';
 import { useUIStore } from '../store/uiStore';
 import { validateUsername, USERNAME_MAX } from '../services/profiles';
-import { Modal, IconButton, CloseIcon } from './ui';
+import { Modal, IconButton, CloseIcon, Spinner } from './ui';
 
 const RULE_HINT = 'Letters, numbers and _ only';
 const ERRORS = {
@@ -168,14 +168,11 @@ export default function UsernameModal() {
           <button
             type="submit"
             disabled={loading || !isValid}
-            className="w-full py-3 bg-accent-500 hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed text-on-accent font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="w-full py-3 bg-accent-500 hover:bg-accent-600 disabled:opacity-50 disabled:cursor-not-allowed text-on-accent font-semibold rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             {loading ? (
               <>
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                </svg>
+                <Spinner size="sm" tone="current" label={null} />
                 Saving…
               </>
             ) : (

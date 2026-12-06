@@ -133,7 +133,7 @@ export default function WhatsNewModal({ onClose }) {
                 type="button"
                 onClick={() => setStep((current) => Math.max(current - 1, 0))}
                 disabled={isFirst}
-                className="px-3 py-2 rounded-xl text-sm font-medium border border-line-strong text-fg-control hover:bg-surface-subtle disabled:opacity-40 disabled:hover:bg-transparent transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="px-3 py-2 rounded-xl text-sm font-medium border border-line-strong text-fg-control hover:bg-surface-subtle disabled:opacity-50 disabled:hover:bg-transparent transition-[background-color,color,transform] duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 Back
               </button>

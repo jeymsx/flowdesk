@@ -6,6 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { STATIONS } from './stations';
 import AnchoredPopover from './AnchoredPopover';
 import { FOCUS_RING } from '../../components/ui/focus';
+import { Spinner } from '../../components/ui';
 
 function parseYouTubeUrl(url) {
   try {
@@ -479,7 +480,7 @@ export default function MusicWidget() {
                 type="button"
                 onClick={handlePlay}
                 disabled={!hasContent}
-                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
+                className={`flex-1 py-2 text-sm font-semibold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
               >
                 Play
               </button>
@@ -489,13 +490,10 @@ export default function MusicWidget() {
                 disabled={!hasContent || saving || atSaveLimit}
                 aria-busy={saving || undefined}
                 title={atSaveLimit ? 'Max 5 saved links for this provider' : 'Save this link and play'}
-                className={`px-3 py-2 text-sm font-medium bg-surface-subtle hover:bg-surface-strong disabled:opacity-40 text-fg-secondary rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING} flex items-center gap-1.5`}
+                className={`px-3 py-2 text-sm font-medium bg-surface-subtle hover:bg-surface-strong disabled:opacity-50 text-fg-secondary rounded-xl transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING} flex items-center gap-1.5`}
               >
                 {saving ? (
-                  <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth={3} />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
+                  <Spinner size="xs" tone="current" label="Saving" />
                 ) : (
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />

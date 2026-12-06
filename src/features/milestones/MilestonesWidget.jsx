@@ -248,7 +248,7 @@ function EditCard({ m, onSave, onCancel, saving, error }) {
           type="submit"
           disabled={saving || !title.trim() || !date}
           aria-busy={saving || undefined}
-          className={`px-3 py-1.5 text-xs font-bold bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-on-accent rounded-lg transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
+          className={`px-3 py-1.5 text-xs font-bold bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-on-accent rounded-lg transition-[background-color,transform] duration-150 ease-out enabled:active:scale-[0.97] ${FOCUS_RING}`}
         >
           {saving ? '…' : 'Save'}
         </button>

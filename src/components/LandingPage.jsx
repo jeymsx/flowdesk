@@ -7,6 +7,7 @@ import { LATEST_RELEASE } from '../data/changelog';
 import { DEMO_COLORS, BRAND } from './ui/colors';
 import LogoIcon from './LogoIcon';
 import { DURATION, EASE_OUT } from './ui/motion';
+import { CONTAINER, GUTTER } from './ui/layout';
 
 const FEATURES = [
   {
@@ -734,7 +735,7 @@ export default function LandingPage() {
 
       {/* ── Nav ── */}
       <header className="border-b border-line-subtle/50 sticky top-0 bg-canvas/80 backdrop-blur-md z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className={`${CONTAINER.page} ${GUTTER} h-16 flex items-center justify-between`}>
           <Link to="/" className={`flex items-center gap-3 group rounded-md ${FOCUS_NO_OFFSET}`}>
             <div className="w-8 h-8 bg-accent-500 rounded-md flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm">
               <LogoIcon className="w-5 h-5 text-white" strokeWidth={2.5} />
@@ -881,7 +882,7 @@ export default function LandingPage() {
 
         {/* Text content */}
         <motion.div
-          className="max-w-3xl mx-auto text-center relative z-10"
+          className={`${CONTAINER.prose} text-center relative z-10`}
           initial="hidden"
           animate="visible"
           variants={staggerContainer}
@@ -962,7 +963,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: DURATION.entrance, delay: 0.32, ease: EASE_OUT }}
-          className="mt-20 max-w-5xl w-full mx-auto relative z-10"
+          className={`mt-20 ${CONTAINER.content} relative z-10`}
         >
           {/* Ambient glow */}
           <div className="absolute -inset-x-10 -top-10 bottom-0 pointer-events-none" aria-hidden="true">
@@ -1053,7 +1054,7 @@ export default function LandingPage() {
 
       {/* ── How it works ── */}
       <section className="py-24 px-6 border-t border-line-subtle bg-canvas">
-        <div className="max-w-4xl mx-auto">
+        <div className={CONTAINER.narrow}>
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }} variants={fadeUp}
             className="mb-14 text-center"
@@ -1102,7 +1103,7 @@ export default function LandingPage() {
       {/* ── Features ── */}
       <section className="py-24 px-6 border-t border-line-subtle bg-surface-well/30 relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(circle, rgb(var(--pattern-dot)) 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-        <div className="max-w-6xl mx-auto">
+        <div className={CONTAINER.page}>
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }} variants={fadeUp}
             className="mb-16 md:text-center"
@@ -1124,7 +1125,7 @@ export default function LandingPage() {
 
       {/* ── Gamification ── */}
       <section className="py-24 px-6 border-t border-line-subtle">
-        <div className="max-w-6xl mx-auto">
+        <div className={CONTAINER.page}>
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }} variants={fadeUp}
             className="mb-12 md:text-center"
@@ -1212,7 +1213,7 @@ export default function LandingPage() {
 
       {/* ── Principles ── */}
       <section className="py-24 px-6 border-t border-line-subtle bg-surface-well/30">
-        <div className="max-w-6xl mx-auto">
+        <div className={CONTAINER.page}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             <motion.div
               initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
@@ -1245,7 +1246,7 @@ export default function LandingPage() {
 
       {/* ── CTA ── */}
       {!user && (
-        <section className="py-24 px-6 bg-accent-500 relative overflow-hidden">
+        <section className="py-24 px-6 bg-accent-700 relative overflow-hidden">
           {/* Dot grid */}
           <div
             className="absolute inset-0 pointer-events-none opacity-[0.12]"
@@ -1264,7 +1265,7 @@ export default function LandingPage() {
             className="max-w-2xl mx-auto text-center relative z-10"
           >
             <h2 className="text-4xl font-light text-white mb-4 tracking-tight">Ready to finally have a system?</h2>
-            <p className="text-white/70 font-light mb-10 text-lg">
+            <p className="text-white font-light mb-10 text-lg">
               Free. No credit card. No onboarding wizard. Just open it and start.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -1283,14 +1284,14 @@ export default function LandingPage() {
                 See it in action first
               </button>
             </div>
-            <p className="mt-6 text-xs text-white/40 font-light">Seriously, it takes about 30 seconds to set up.</p>
+            <p className="mt-6 text-xs text-white font-light">Seriously, it takes about 30 seconds to set up.</p>
           </motion.div>
         </section>
       )}
 
       {/* ── Footer ── */}
       <footer className="border-t border-line-subtle py-8 px-6 bg-canvas mt-auto">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className={`${CONTAINER.page} flex flex-col md:flex-row items-center justify-between gap-6`}>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-fg-subtle">
               <LogoIcon className="w-4 h-4" />

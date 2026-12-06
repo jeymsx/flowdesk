@@ -143,10 +143,6 @@ export default {
           ring: v('swatch-ring'), // gray-200 | gray-600
         },
         'indicator-hover': v('indicator-hover'), // gray-400 | gray-500
-        spinner: {
-          track: v('spinner-track'), // gray-300 both
-          head: v('spinner-head'), // gray-600 both
-        },
 
         'clock-hand': {
           DEFAULT: v('clock-hand'), // gray-800 | white

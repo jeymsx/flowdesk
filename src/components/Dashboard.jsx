@@ -19,6 +19,7 @@ import ErrorBoundary from './ErrorBoundary';
 import { SkeletonBlock } from './Skeleton';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
+import { BELOW_MD } from './ui/breakpoints';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 
@@ -96,7 +97,7 @@ export default function Dashboard() {
     }))
   );
   const layoutLocked = useUIStore((s) => s.layoutLocked);
-  const isMobile = useMediaQuery('(max-width: 768px)');
+  const isMobile = useMediaQuery(BELOW_MD);
 
   const visibleWidgets = useMemo(
     () => allWidgets.filter((w) => visibleWidgetIds.includes(w.id)),

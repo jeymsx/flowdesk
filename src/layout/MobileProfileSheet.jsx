@@ -302,7 +302,7 @@ export default function MobileProfileSheet() {
                 <button
                   type="submit"
                   disabled={!savingName.trim()}
-                  className="px-3 py-2 text-sm rounded-xl bg-accent-500 text-on-accent disabled:opacity-40 transition-transform duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="px-3 py-2 text-sm rounded-xl bg-accent-500 text-on-accent disabled:opacity-50 transition-transform duration-150 ease-out enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                   Save
                 </button>

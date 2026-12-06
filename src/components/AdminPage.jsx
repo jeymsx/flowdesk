@@ -8,6 +8,7 @@ import { deleteFeedback } from '../services/feedback';
 import { getLevelTitle, computeLevel } from '../store/gamificationStore';
 import { Spinner, ErrorState, CHART, LEVEL_TIER_CLASSES, STREAK_MILESTONE_CLASSES, RANK_AVATAR_CLASSES } from './ui';
 import { DURATION, EASE_OUT } from './ui/motion';
+import { CONTAINER, GUTTER } from './ui/layout';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
@@ -186,7 +187,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-app text-fg-soft transition-colors">
-      <div className="max-w-5xl mx-auto px-6 py-12">
+      <div className={`${CONTAINER.content} ${GUTTER} py-12`}>
 
         {/* Header */}
         <div className="mb-10">
@@ -215,7 +216,7 @@ export default function AdminPage() {
               type="button"
               onClick={load}
               disabled={loading}
-              className={`p-2 rounded-xl hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover transition-[background-color,color,opacity,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-40 ${FOCUS}`}
+              className={`p-2 rounded-xl hover:bg-surface-subtle text-fg-icon hover:text-fg-icon-hover transition-[background-color,color,opacity,transform] duration-150 ease-out enabled:active:scale-[0.97] disabled:opacity-50 ${FOCUS}`}
               title="Refresh"
               aria-label="Refresh"
             >
@@ -554,7 +555,7 @@ export default function AdminPage() {
                             onClick={() => handleDelete(entry.id)}
                             disabled={deletingId === entry.id}
                             aria-label="Delete feedback"
-                            className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 p-1.5 rounded-lg hover:bg-danger-soft text-fg-faint hover:text-danger transition-[opacity,background-color,color] duration-150 ease-out disabled:opacity-40 shrink-0 ${FOCUS}`}
+                            className={`opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 p-1.5 rounded-lg hover:bg-danger-soft text-fg-faint hover:text-danger transition-[opacity,background-color,color] duration-150 ease-out disabled:opacity-50 shrink-0 ${FOCUS}`}
                           >
                             <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

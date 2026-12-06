@@ -15,6 +15,7 @@ import { useAuthStore } from '../store/authStore';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { LATEST_RELEASE } from '../data/changelog';
 import { Modal, Button } from '../components/ui';
+import { BELOW_MD } from '../components/ui/breakpoints';
 
 export default function AppLayout({ children }) {
   const { sidebarOpen, setSidebarOpen, mobileTab, leaveGuardPending, setLeaveGuardPending } = useUIStore(
@@ -26,7 +27,7 @@ export default function AppLayout({ children }) {
       setLeaveGuardPending: s.setLeaveGuardPending,
     }))
   );
-  const isMobile = useMediaQuery('(max-width: 768px)');
+  const isMobile = useMediaQuery(BELOW_MD);
   const navigate = useNavigate();
   const userId = useAuthStore((s) => s.user?.id);
 
