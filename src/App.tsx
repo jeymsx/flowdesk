@@ -52,7 +52,7 @@ const Signup         = lazy(() => import('./components/Signup'));
 const TermsPage      = lazy(() => import('./components/TermsPage'));
 const PrivacyPage    = lazy(() => import('./components/PrivacyPage'));
 const ChangelogPage  = lazy(() => import('./components/ChangelogPage'));
-const AdminPage      = lazy(() => import('./components/AdminPage'));
+const AdminPage      = lazy(() => import('./components/admin'));
 const NotFoundPage   = lazy(() => import('./components/NotFoundPage'));
 const FAQPage        = lazy(() => import('./components/FAQPage'));
 // The dashboard (widgets, grid layout, stores) loads only on /app and /demo,
