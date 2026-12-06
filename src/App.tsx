@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
@@ -66,7 +66,7 @@ function ScrollToTop() {
   return null;
 }
 
-function applyDarkMode(darkMode) {
+function applyDarkMode(darkMode: boolean) {
   document.documentElement.classList.toggle('dark', darkMode);
   const themeColor = darkMode ? APP_BG.dark : APP_BG.light;
   document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
@@ -85,7 +85,7 @@ function DarkModeSync() {
 // Renders AdminPage for admins, NotFoundPage for everyone else.
 // /admin is indistinguishable from any unknown URL to non-admins.
 function AdminGate() {
-  const [status, setStatus] = useState(null); // null=loading, true=admin, false=not
+  const [status, setStatus] = useState<boolean | null>(null); // null=loading, true=admin, false=not
   useEffect(() => {
     checkIsAdmin().then(setStatus).catch(() => setStatus(false));
   }, []);
@@ -96,7 +96,7 @@ function AdminGate() {
 
 // Root error boundary that clears its fallback when the route changes, so one
 // broken page does not take over every other route.
-function RoutedBoundary({ children }) {
+function RoutedBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }

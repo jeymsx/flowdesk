@@ -7,7 +7,11 @@ import './index.css';
 // Register service worker with auto-update
 registerSW({ immediate: true });
 
-createRoot(document.getElementById('root')).render(
+// createRoot throws on a missing container too; this just says so in the type.
+const rootEl = document.getElementById('root');
+if (!rootEl) throw new Error('#root element missing from index.html');
+
+createRoot(rootEl).render(
   <StrictMode>
     <App />
   </StrictMode>
