@@ -22,3 +22,7 @@ supabase-functions.sql
 
 # Local reference assets
 public/sidebar-icons.svg
+
+# Playwright
+test-results/
+playwright-report/
