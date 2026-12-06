@@ -126,8 +126,8 @@ begin
 end;
 $$;
 
-revoke execute on function public.award_xp(text, date) from anon;
-revoke execute on function public.save_gamification_daily(jsonb) from anon;
+revoke execute on function public.award_xp(text, date) from public, anon;
+revoke execute on function public.save_gamification_daily(jsonb) from public, anon;
 grant execute on function public.award_xp(text, date) to authenticated;
 grant execute on function public.save_gamification_daily(jsonb) to authenticated;
 
