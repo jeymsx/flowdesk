@@ -107,7 +107,7 @@ export default function ColorPickerButton({ color, onChange, size = 'md', preset
           ref={popRef}
           role="dialog"
           aria-label="Choose a color"
-          className="fixed z-[10000] bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
+          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
           style={pos}
         >
           {/* Preset palette grid */}

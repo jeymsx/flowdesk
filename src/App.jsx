@@ -16,6 +16,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import UsernameModal from './components/UsernameModal';
 import LoadingScreen from './components/LoadingScreen';
 import { APP_BG, TOAST } from './components/ui/colors';
+import { LAYERS } from './components/ui/layers';
 
 // Always mounted so screen readers pick up toasts added later (a live region
 // that appears together with its content is often not announced).
@@ -27,7 +28,7 @@ function ErrorToastManager() {
       aria-live="assertive"
       style={{
         position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)',
-        zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+        zIndex: LAYERS.toast, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
         pointerEvents: 'none',
       }}
     >

@@ -15,7 +15,7 @@ const FOCUSABLE =
  * Modal shell: portal + scrim + centered panel.
  *
  * Reproduces the app's dominant modal:
- *   overlay: fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm
+ *   overlay: fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm
  *   panel:   bg-surface rounded-2xl shadow-2xl border border-line w-full max-w-md overflow-hidden
  *
  * Behaviour: role="dialog", aria-modal, Escape closes (topmost only), click on
@@ -34,7 +34,7 @@ export default function Modal({
   describedBy,
   initialFocusRef,
   closeOnOverlay = true,
-  zIndex = 'z-[9995]',
+  zIndex = 'z-modal',
   overlayClassName = 'bg-scrim/50 backdrop-blur-sm',
   className = 'max-w-md',
 }) {

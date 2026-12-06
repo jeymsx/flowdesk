@@ -53,7 +53,7 @@ export default function BottomSheet({ open, onClose, title, children, maxHeight 
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9900] flex flex-col justify-end">
+    <div className="fixed inset-0 z-sheet flex flex-col justify-end">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-scrim/50 backdrop-blur-sm"

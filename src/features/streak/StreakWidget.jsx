@@ -213,7 +213,7 @@ export default function StreakWidget() {
                   </span>
                   <span className="sr-only">{`-day milestone: ${hint}`}</span>
                 </div>
-                <span aria-hidden="true" className={`text-xs ${reached ? 'text-streak-milestone-fg' : 'text-fg-dim'}`}>
+                <span aria-hidden="true" className={`text-xs ${reached ? 'text-streak-milestone-fg' : 'text-fg-subtle'}`}>
                   {reached ? '🏅' : 'd'}
                 </span>
               </div>
@@ -271,7 +271,7 @@ export default function StreakWidget() {
           />
         </div>
         {todayTotal === 0 && (
-          <p className="text-xs text-fg-dim mt-1">No tasks scheduled today</p>
+          <p className="text-xs text-fg-subtle mt-1">No tasks scheduled today</p>
         )}
       </div>
 

@@ -4,9 +4,9 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useFocusStore, BUILTIN_PRESETS } from '../../store/focusStore';
 import { IconButton } from '../../components/ui';
 import { FOCUS_RING } from '../../components/ui/focus';
+import { DURATION, EASE_OUT, EASE_OUT_CSS } from '../../components/ui/motion';
 
-const EASE_OUT = [0.23, 1, 0.32, 1];
-const RING_TRANSITION = { transition: 'stroke-dashoffset 0.25s cubic-bezier(0.23, 1, 0.32, 1)' };
+const RING_TRANSITION = { transition: `stroke-dashoffset 0.2s ${EASE_OUT_CSS}` };
 const PRESS = 'active:scale-[0.97]';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -89,11 +89,11 @@ function FullscreenTimerOverlay({ onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Fullscreen focus timer"
-      className="fixed inset-0 z-[9998] flex flex-col items-center justify-center select-none overflow-hidden bg-canvas"
+      className="fixed inset-0 z-focus flex flex-col items-center justify-center select-none overflow-hidden bg-canvas"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2, ease: EASE_OUT }}
+      transition={{ duration: DURATION.base, ease: EASE_OUT }}
     >
       {/* Close button */}
       <button
@@ -152,7 +152,7 @@ function FullscreenTimerOverlay({ onClose }) {
             initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
           >
             {flashText(flash)}
           </motion.p>
@@ -279,7 +279,7 @@ function PresetTab({ active, onClick, label, sub }) {
       }`}
     >
       <span className="text-xs font-semibold leading-tight">{label}</span>
-      <span className={`text-xs leading-tight mt-0.5 ${active ? 'text-accent-fg' : 'text-fg-dim'}`}>{sub}</span>
+      <span className={`text-xs leading-tight mt-0.5 ${active ? 'text-accent-fg' : 'text-fg-subtle'}`}>{sub}</span>
     </button>
   );
 }

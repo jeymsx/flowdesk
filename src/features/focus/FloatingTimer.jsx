@@ -4,8 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { useFocusStore, BUILTIN_PRESETS } from '../../store/focusStore';
 import { useUIStore } from '../../store/uiStore';
 import { FOCUS_RING } from '../../components/ui/focus';
+import { LAYERS } from '../../components/ui/layers';
+import { EASE_OUT_CSS } from '../../components/ui/motion';
 
-const RING_TRANSITION = { transition: 'stroke-dashoffset 0.25s cubic-bezier(0.23, 1, 0.32, 1)' };
+const RING_TRANSITION = { transition: `stroke-dashoffset 0.2s ${EASE_OUT_CSS}` };
 const MINI_W = 224;
 const MINI_H = 210;
 
@@ -180,7 +182,7 @@ function DraggableMiniTimer({ onClose }) {
     <div
       ref={elRef}
       style={{
-        position: 'fixed', left: 0, top: 0, zIndex: 9999, width: MINI_W, height: MINI_H,
+        position: 'fixed', left: 0, top: 0, zIndex: LAYERS.dialog, width: MINI_W, height: MINI_H,
         transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
       }}
       className="rounded-2xl shadow-2xl border border-line-strong overflow-hidden cursor-grab active:cursor-grabbing touch-none"

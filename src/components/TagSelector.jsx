@@ -133,7 +133,7 @@ export default function TagSelector({ selected = [], onChange, tags = [], onCrea
           aria-label="Tags"
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-[10000] bg-surface rounded-xl shadow-2xl border border-line-strong p-3"
+          className="fixed z-picker bg-surface rounded-xl shadow-2xl border border-line-strong p-3"
           style={getPos()}
         >
           {/* Tag pills */}

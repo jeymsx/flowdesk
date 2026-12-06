@@ -7,12 +7,12 @@ import { checkIsAdmin, getAdminUserStats, getAdminFeedbackStats } from '../servi
 import { deleteFeedback } from '../services/feedback';
 import { getLevelTitle, computeLevel } from '../store/gamificationStore';
 import { Spinner, ErrorState, CHART, LEVEL_TIER_CLASSES, STREAK_MILESTONE_CLASSES, RANK_AVATAR_CLASSES } from './ui';
+import { DURATION, EASE_OUT } from './ui/motion';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, CartesianGrid,
 } from 'recharts';
 
-const EASE_OUT = [0.23, 1, 0.32, 1];
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 
 // Tier color for level badge
@@ -40,7 +40,7 @@ function StatCard({ label, value, sub, icon, bar, index }) {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: EASE_OUT, delay: index * 0.03 }}
+      transition={{ duration: DURATION.base, ease: EASE_OUT, delay: index * 0.03 }}
       className="bg-surface rounded-2xl border border-line p-5"
     >
       <div className="flex items-center justify-between mb-3">
@@ -59,7 +59,7 @@ function StatCard({ label, value, sub, icon, bar, index }) {
             className="h-full rounded-full bg-accent-500"
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(bar * 100, 100)}%` }}
-            transition={{ duration: 0.25, ease: EASE_OUT, delay: index * 0.03 }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT, delay: index * 0.03 }}
           />
         </div>
       )}
@@ -261,7 +261,7 @@ export default function AdminPage() {
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
           >
 
             {/* ── Overview ── */}
@@ -530,7 +530,7 @@ export default function AdminPage() {
                         key={entry.id}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: EASE_OUT, delay: Math.min(idx, 8) * 0.03 }}
+                        transition={{ duration: DURATION.base, ease: EASE_OUT, delay: Math.min(idx, 8) * 0.03 }}
                         className="group bg-surface rounded-2xl border border-line p-5"
                       >
                         <div className="flex items-start justify-between gap-4 mb-3">

@@ -51,7 +51,7 @@ export default function AnchoredPopover({ anchorRef, title, onClose, estimatedHe
   }, [anchorRef]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[9990]" onClick={onClose}>
+    <div className="fixed inset-0 z-popover" onClick={onClose}>
       <div
         role="dialog"
         aria-labelledby={titleId}

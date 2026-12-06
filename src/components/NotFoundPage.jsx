@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { DURATION, EASE_OUT } from './ui/motion';
 
-const EASE_OUT = [0.23, 1, 0.32, 1];
 
 // Floating widget cards in the background
 const FLOATERS = [
@@ -32,7 +32,7 @@ export default function NotFoundPage() {
             className={`absolute ${x} ${y}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay, ease: EASE_OUT }}
+            transition={{ duration: DURATION.slow, delay, ease: EASE_OUT }}
           >
             <motion.div
               animate={{ y: [0, -6, 0] }}
@@ -54,14 +54,14 @@ export default function NotFoundPage() {
         className="relative flex flex-col items-center"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
+        transition={{ duration: DURATION.slow, ease: EASE_OUT }}
       >
         {/* 404 number */}
         <motion.p
           className="text-9xl sm:text-10xl font-black leading-none select-none tabular-nums text-transparent bg-clip-text bg-gradient-to-b from-accent-400 to-accent-600"
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.1 }}
+          transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: 0.1 }}
         >
           404
         </motion.p>

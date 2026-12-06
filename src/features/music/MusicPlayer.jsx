@@ -4,6 +4,8 @@ import { useMusicStore, musicIframeRef } from '../../store/musicStore';
 import { useUIStore } from '../../store/uiStore';
 import { STATIONS } from './stations';
 import { MINI_PLAYER } from '../../components/ui/colors';
+import { LAYERS } from '../../components/ui/layers';
+import { EASE_OUT_CSS } from '../../components/ui/motion';
 
 function buildSrc(media, autoplay) {
   if (media.provider === 'spotify') {
@@ -60,7 +62,6 @@ const MINI_W = 288;
 const MINI_VH = 162;
 const MINI_BAR = 44;
 const MINI_H = MINI_VH + MINI_BAR;
-const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // ease-out
 const DUR = '0.25s';
 const MINI_SHADOW = MINI_PLAYER.shadow;
 
@@ -191,17 +192,17 @@ export default function MusicPlayer() {
         top: cTop,
         width: cWidth,
         height: cHeight,
-        zIndex: isOverlay ? 10 : 9985,
+        zIndex: isOverlay ? LAYERS.raised : LAYERS.player,
         borderRadius: isOverlay ? '0.75rem' : '1rem',
         overflow: 'hidden',
         boxShadow: isOverlay ? 'none' : MINI_SHADOW,
         transition: isOverlay
           ? 'border-radius 0.25s, box-shadow 0.3s'
           : [
-              `left ${DUR} ${EASE}`,
-              `top ${DUR} ${EASE}`,
-              `width ${DUR} ${EASE}`,
-              `height ${DUR} ${EASE}`,
+              `left ${DUR} ${EASE_OUT_CSS}`,
+              `top ${DUR} ${EASE_OUT_CSS}`,
+              `width ${DUR} ${EASE_OUT_CSS}`,
+              `height ${DUR} ${EASE_OUT_CSS}`,
               'border-radius 0.25s',
               'box-shadow 0.3s',
             ].join(', '),
@@ -214,7 +215,7 @@ export default function MusicPlayer() {
           width: '100%',
           height: videoH,
           overflow: 'hidden',
-          transition: isOverlay ? 'none' : `height ${DUR} ${EASE}`,
+          transition: isOverlay ? 'none' : `height ${DUR} ${EASE_OUT_CSS}`,
         }}
       >
         <iframe
@@ -233,7 +234,7 @@ export default function MusicPlayer() {
         style={{
           height: barH,
           overflow: 'hidden',
-          transition: isOverlay ? 'none' : `height ${DUR} ${EASE}`,
+          transition: isOverlay ? 'none' : `height ${DUR} ${EASE_OUT_CSS}`,
           backdropFilter: 'blur(20px)',
           display: 'flex',
           alignItems: 'center',
@@ -243,7 +244,7 @@ export default function MusicPlayer() {
       >
         <span
           aria-hidden="true"
-          className="w-1.5 h-1.5 rounded-full shrink-0 bg-accent-500 shadow-[0_0_8px_rgb(var(--accent-500)/0.5)]"
+          className="w-1.5 h-1.5 rounded-full shrink-0 bg-accent-500 shadow-glow"
         />
 
         <span

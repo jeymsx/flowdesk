@@ -408,7 +408,7 @@ export default function BookmarksWidget() {
 
       {/* Add popover */}
       {showAdd && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={closeAdd}>
+        <div className="fixed inset-0 z-popover" onClick={closeAdd}>
           <div
             role="dialog"
             aria-labelledby="bm-add-title"
@@ -486,7 +486,7 @@ export default function BookmarksWidget() {
 
       {/* Edit popover */}
       {editId && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={() => setEditId(null)}>
+        <div className="fixed inset-0 z-popover" onClick={() => setEditId(null)}>
           <div
             role="dialog"
             aria-labelledby="bm-edit-title"
@@ -568,7 +568,7 @@ export default function BookmarksWidget() {
               {currentFolder !== 'all' ? 'No bookmarks in this folder' : 'No bookmarks yet'}
             </p>
             {currentFolder === 'all' && (
-              <p className="text-xs text-fg-dim mt-0.5">Click + to save your first link</p>
+              <p className="text-xs text-fg-subtle mt-0.5">Click + to save your first link</p>
             )}
           </div>
         ) : view === 'list' ? (

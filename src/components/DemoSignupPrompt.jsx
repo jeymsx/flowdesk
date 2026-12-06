@@ -16,7 +16,7 @@ export default function DemoSignupPrompt({ onClose }) {
   };
 
   return (
-    <Modal onClose={onClose} labelledBy={titleId} zIndex="z-[9999]" className="max-w-sm">
+    <Modal onClose={onClose} labelledBy={titleId} zIndex="z-dialog" className="max-w-sm">
       {/* Accent bar */}
       <div className="h-1 w-full bg-gradient-to-r from-accent-400 to-accent-600" aria-hidden="true" />
 

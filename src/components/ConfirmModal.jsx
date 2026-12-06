@@ -10,7 +10,7 @@ export default function ConfirmModal({ title, message, confirmLabel = 'Delete', 
       onClose={onCancel}
       labelledBy={titleId}
       describedBy={message ? messageId : undefined}
-      zIndex="z-[9999]"
+      zIndex="z-dialog"
       overlayClassName="bg-scrim/40 backdrop-blur-sm"
       className="max-w-xs p-6"
     >

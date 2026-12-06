@@ -27,8 +27,8 @@ import LeaderboardModal from '../components/LeaderboardModal';
 import HexPickerBtn from '../components/HexPickerBtn';
 import { SkeletonBlock, SkeletonLine } from '../components/Skeleton';
 import { Button, IconButton, CloseIcon, EVENT_COLORS, ACCENT_GLOW } from '../components/ui';
+import { DURATION, EASE_OUT } from '../components/ui/motion';
 
-const EASE_OUT = [0.23, 1, 0.32, 1];
 
 // Keyboard focus ring for rows/buttons inside the sidebar and its popovers.
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
@@ -456,7 +456,7 @@ export default function Sidebar() {
 
       {/* ── Quick-Add Popover ── */}
       {!isDemo && showQuickAdd && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={closeQuickAdd}>
+        <div className="fixed inset-0 z-popover" onClick={closeQuickAdd}>
           <div
             role="dialog"
             aria-labelledby={ids.quickAddTitle}
@@ -583,7 +583,7 @@ export default function Sidebar() {
                     }}
                     title={!sidebarOpen ? (demoLocked ? `${widget.label} (sign up to unlock)` : `${widget.label} (${visible ? 'visible' : 'hidden'})`) : undefined}
                     className={`group w-full flex items-center gap-2 px-2.5 py-1 rounded-md transition-colors text-xs font-medium hover:bg-surface-muted ${FOCUS} ${
-                      demoLocked ? 'text-fg-dim opacity-60'
+                      demoLocked ? 'text-fg-subtle opacity-60'
                         : visible ? 'text-fg-label hover:text-fg dark:hover:text-fg-label'
                         : 'text-fg-subtle hover:text-fg-secondary'
                     }`}
@@ -901,7 +901,7 @@ export default function Sidebar() {
 
       {/* ── User menu popover (portal) ── */}
       {!isDemo && showUserMenu && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={closeUserMenu}>
+        <div className="fixed inset-0 z-popover" onClick={closeUserMenu}>
           <div
             role="dialog"
             aria-label="Account menu"
@@ -1006,7 +1006,7 @@ export default function Sidebar() {
             <div
               role="group"
               aria-label="Help"
-              className="fixed z-[9992] bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden py-1.5 px-1.5"
+              className="fixed z-menu bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden py-1.5 px-1.5"
               style={{ width: 220, top: rect.top, left: rect.right + 8 }}
             >
               <MenuRow
@@ -1040,11 +1040,11 @@ export default function Sidebar() {
 
       {/* ── Profile modal (portal) ── */}
       {showProfile && createPortal(
-        <div className="fixed inset-0 z-[9991] flex items-center justify-center p-4" onClick={closeProfile}>
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4" onClick={closeProfile}>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
             className="absolute inset-0 bg-overlay/50 backdrop-blur-sm"
             aria-hidden="true"
           />
@@ -1054,7 +1054,7 @@ export default function Sidebar() {
             aria-labelledby={ids.profileTitle}
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', bounce: 0.15, duration: 0.25 }}
+            transition={{ type: 'spring', bounce: 0.15, duration: DURATION.base }}
             className="relative w-full max-w-sm bg-surface rounded-2xl shadow-xl border border-line flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1104,7 +1104,7 @@ export default function Sidebar() {
                     className="h-full rounded-full bg-gradient-to-r from-accent-400 to-accent-500"
                     initial={{ width: 0 }}
                     animate={{ width: `${(xpInLevel / xpToNext) * 100}%` }}
-                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                    transition={{ duration: DURATION.base, ease: 'easeOut' }}
                     style={{ boxShadow: `0 0 6px ${ACCENT_GLOW.soft}` }}
                   />
                 </div>
@@ -1143,7 +1143,7 @@ export default function Sidebar() {
                       onSubmit={handleUsernameSubmit}
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.15, ease: EASE_OUT }}
+                      transition={{ duration: DURATION.fast, ease: EASE_OUT }}
                       className="space-y-2"
                     >
                       <div className="relative">
@@ -1209,7 +1209,7 @@ export default function Sidebar() {
 
       {/* ── Changelog right-side drawer (portal) ── */}
       {showChangelog && createPortal(
-        <div className="fixed inset-0 z-[9990] flex justify-end" onClick={() => setShowChangelog(false)}>
+        <div className="fixed inset-0 z-popover flex justify-end" onClick={() => setShowChangelog(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -1305,7 +1305,7 @@ export default function Sidebar() {
       )}
       {/* ── Sign out confirmation modal ── */}
       {signOutConfirm && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" onClick={() => setSignOutConfirm(false)}>
+        <div className="fixed inset-0 z-dialog flex items-center justify-center p-4" onClick={() => setSignOutConfirm(false)}>
           <div className="absolute inset-0 bg-scrim/40 backdrop-blur-sm" aria-hidden="true" />
           <motion.div
             role="alertdialog"
@@ -1314,7 +1314,7 @@ export default function Sidebar() {
             aria-describedby={ids.signOutDesc}
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', bounce: 0.15, duration: 0.25 }}
+            transition={{ type: 'spring', bounce: 0.15, duration: DURATION.base }}
             className="relative bg-surface rounded-2xl shadow-xl w-full max-w-xs border border-line p-6"
             onClick={(e) => e.stopPropagation()}
           >

@@ -96,7 +96,7 @@ export default function FeedbackModal({ onClose }) {
             )}
 
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-fg-dim">Submitted directly to the developer</p>
+              <p className="text-xs text-fg-subtle">Submitted directly to the developer</p>
               <Button type="submit" disabled={loading || !message.trim()}>
                 {loading ? 'Sending…' : 'Send'}
               </Button>

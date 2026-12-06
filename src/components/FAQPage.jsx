@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PublicPageLayout, { BackButton } from './PublicPageLayout';
+import { DURATION, EASE_OUT } from './ui/motion';
 
 const FAQ_DATA = [
   {
@@ -61,7 +62,6 @@ const FAQ_DATA = [
   }
 ];
 
-const ACCORDION_EASE = [0.23, 1, 0.32, 1];
 
 function AccordionItem({ question, answer, isOpen, onToggle }) {
   const panelId = useId();
@@ -97,7 +97,7 @@ function AccordionItem({ question, answer, isOpen, onToggle }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: ACCORDION_EASE }}
+            transition={{ duration: DURATION.base, ease: EASE_OUT }}
             className="overflow-hidden"
           >
             <div className="pb-6 text-sm leading-relaxed text-fg-body">

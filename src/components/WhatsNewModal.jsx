@@ -37,7 +37,7 @@ export default function WhatsNewModal({ onClose }) {
   }, [sections.length]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-dialog flex items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-scrim/45 backdrop-blur-sm" aria-hidden="true" />
       <div
         ref={panelRef}
@@ -45,7 +45,7 @@ export default function WhatsNewModal({ onClose }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-md rounded-[28px] border border-line bg-surface shadow-2xl overflow-hidden focus:outline-none"
+        className="relative w-full max-w-md rounded-4xl border border-line bg-surface shadow-2xl overflow-hidden focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-1.5 bg-gradient-to-r from-accent-500 via-announce-mid to-announce-end" aria-hidden="true" />

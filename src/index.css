@@ -42,7 +42,6 @@
   --fg-secondary: 55 65 81;    /* gray-700 */
   --fg-muted: 85 91 104;       /* secondary text: 6.6:1 on white */
   --fg-subtle: 100 106 120;    /* meta text: 5.4:1 on white, 4.9:1 on surface-subtle */
-  --fg-dim: 100 106 120;       /* = fg-subtle (was gray-400, 2.5:1) */
   --fg-faint: 107 114 128;     /* gray-500 — quietest text allowed: 4.8:1 on white */
   --fg-placeholder: 107 114 128; /* gray-500 — placeholders count as text */
   --fg-icon: 120 126 140;        /* idle icons: 4.0:1 on white (3:1 needed) */
@@ -65,12 +64,10 @@
   --success-hover: 5 150 105;   /* emerald-600 */
   --success-fg: 16 185 129;     /* emerald-500 */
   --success-soft: 240 253 244 / 1;  /* green-50 */
-  --success-line: 220 252 231 / 1;  /* green-100 */
 
   --info: 59 130 246;           /* blue-500 */
   --info-fg: 37 99 235;         /* blue-600 */
   --info-soft: 239 246 255 / 1;     /* blue-50 */
-  --info-line: 219 234 254 / 1;     /* blue-100 */
 
   /* ── Extended tokens (palette cleanup pass). Plain RGB channels, so keep
      any opacity modifier in the class (bg-surface-raised/80). ─────────── */
@@ -200,7 +197,6 @@ html.dark {
   --fg-secondary: 209 213 219;   /* gray-300 */
   --fg-muted: 156 163 175;       /* gray-400: 6.9:1 on gray-900 */
   --fg-subtle: 139 147 160;      /* 5.4:1 on gray-900, 4.6:1 on gray-800 */
-  --fg-dim: 139 147 160;         /* = fg-subtle */
   --fg-faint: 128 136 150;       /* 4.7:1 on gray-900 */
   --fg-placeholder: 128 136 150;
   --fg-icon-hover: 255 255 255;  /* white */
@@ -216,11 +212,9 @@ html.dark {
 
   --success-fg: 52 211 153;      /* emerald-400 */
   --success-soft: 34 197 94 / 0.1;       /* green-500/10 */
-  --success-line: 34 197 94 / 0.2;       /* green-500/20 */
 
   --info-fg: 96 165 250;         /* blue-400 */
   --info-soft: 59 130 246 / 0.1;         /* blue-500/10 */
-  --info-line: 59 130 246 / 0.2;         /* blue-500/20 */
 
   /* Extended tokens (only those whose dark value differs) */
   --surface-raised: 31 41 55;         /* gray-800 */

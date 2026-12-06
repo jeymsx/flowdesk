@@ -208,7 +208,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               onKeyDown={handleTagKeyDown}
               placeholder={draftTags.length === 0 ? 'Add tags (Enter to confirm)' : ''}
               aria-label="Add tag"
-              className="flex-1 min-w-[80px] bg-transparent text-xs text-fg-body placeholder-fg-dim focus:outline-none"
+              className="flex-1 min-w-[80px] bg-transparent text-xs text-fg-body placeholder-fg-subtle focus:outline-none"
             />
           </div>
         </div>
@@ -378,7 +378,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
             >
               <div className="flex items-start justify-between gap-1">
                 <p className="text-sm font-medium text-fg truncate leading-tight">
-                  {note.title || <span className="text-fg-dim font-normal">Untitled</span>}
+                  {note.title || <span className="text-fg-subtle font-normal">Untitled</span>}
                 </p>
                 <button
                   type="button"
@@ -399,7 +399,7 @@ export default function NotesPanel({ mode = 'widget', supportsPiP = false, onPop
               )}
 
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-xs text-fg-dim shrink-0">
+                <span className="text-xs text-fg-subtle shrink-0">
                   {formatRelative(note.updated_at)}
                 </span>
                 {(note.tags || []).map((tag) => (

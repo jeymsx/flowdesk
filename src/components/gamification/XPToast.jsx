@@ -39,7 +39,7 @@ export default function XPToastManager() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 right-6 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))] z-[9999] flex flex-col gap-2 pointer-events-none"
+      className="fixed bottom-6 right-6 max-md:bottom-[calc(88px+env(safe-area-inset-bottom))] z-dialog flex flex-col gap-2 pointer-events-none"
     >
       {toasts.map((t) => (
         <Toast key={t.id} {...t} />

@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+import { LAYERS } from './src/components/ui/layers.js';
 
 // Theme-aware color backed by a CSS variable in src/index.css (RGB channels).
 // Opacity modifiers work: bg-surface/80, border-line/50, etc.
@@ -16,6 +17,10 @@ export default {
       // 2xl 24 · 3xl 30 · 4xl 36 · 5xl 48 · 6xl 60 · 7xl 72 · 8xl 96 · 9xl 128)
       // plus one display size. 12px (text-xs) is the floor; arbitrary
       // text-[Npx] sizes are blocked by ESLint (eslint.config.js).
+      zIndex: Object.fromEntries(Object.entries(LAYERS).map(([k, v]) => [k, String(v)])),
+      borderRadius: {
+        '4xl': '1.75rem', // large dialogs (What's New)
+      },
       fontSize: {
         '10xl': ['10rem', { lineHeight: '1' }],
       },
@@ -66,7 +71,6 @@ export default {
           secondary: v('fg-secondary'), // text-gray-700 dark:text-gray-300
           muted: v('fg-muted'), // text-gray-500 dark:text-gray-400
           subtle: v('fg-subtle'), // text-gray-400 dark:text-gray-500
-          dim: v('fg-dim'), // text-gray-400 dark:text-gray-600
           faint: v('fg-faint'), // text-gray-300 dark:text-gray-600
           placeholder: v('fg-placeholder'), // placeholder-gray-400
           icon: v('fg-icon'), // text-gray-400 (no dark variant)
@@ -107,13 +111,11 @@ export default {
           hover: v('success-hover'), // hover:bg-emerald-600
           fg: v('success-fg'), // text-emerald-500 dark:text-emerald-400
           soft: fixed('success-soft'), // bg-green-50 dark:bg-green-500/10
-          line: fixed('success-line'), // border-green-100 dark:border-green-500/20
         },
         info: {
           DEFAULT: v('info'), // blue-500
           fg: v('info-fg'), // text-blue-600 dark:text-blue-400
           soft: fixed('info-soft'), // bg-blue-50 dark:bg-blue-500/10
-          line: fixed('info-line'), // border-blue-100 dark:border-blue-500/20
         },
 
         // ── Extended tokens (palette cleanup pass). All plain RGB, so opacity
@@ -221,6 +223,7 @@ export default {
         // Landing app-preview frame (was an arbitrary shadow-[...] pair).
         showcase: '0 32px 80px -12px rgba(0,0,0,0.13), 0 0 0 1px rgba(0,0,0,0.04)',
         'showcase-dark': '0 32px 80px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)',
+        glow: '0 0 8px rgb(var(--accent-500) / 0.5)', // live/playing indicator
       },
       transitionTimingFunction: {
         // Emil Kowalski curves. `ease-out` for enter/exit and hover/press,

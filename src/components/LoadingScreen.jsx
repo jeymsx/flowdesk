@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LogoIcon from './LogoIcon';
+import { DURATION } from './ui/motion';
 
 const PHRASES = [
   'Brewing productivity… ☕',
@@ -89,7 +90,7 @@ export default function LoadingScreen() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: 'easeOut' }}
+            transition={{ duration: DURATION.base, ease: 'easeOut' }}
           >
             {PHRASES[phraseIdx]}
           </motion.p>

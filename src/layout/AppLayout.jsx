@@ -80,7 +80,7 @@ export default function AppLayout({ children }) {
       closeOnOverlay={false}
       labelledBy={leaveTitleId}
       describedBy={leaveDescId}
-      zIndex="z-[9999]"
+      zIndex="z-dialog"
       className="max-w-[20rem] p-6"
     >
       <div className="flex items-start gap-3 mb-4">
@@ -108,7 +108,7 @@ export default function AppLayout({ children }) {
   );
 
   const offlineBanner = isOffline && (
-    <div role="status" className="fixed top-0 inset-x-0 z-[9989] flex items-center justify-center gap-2 py-2 px-4 bg-offline-bg border-b border-warning-line pointer-events-none">
+    <div role="status" className="fixed top-0 inset-x-0 z-banner flex items-center justify-center gap-2 py-2 px-4 bg-offline-bg border-b border-warning-line pointer-events-none">
       <svg className="w-3.5 h-3.5 text-warning-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M3 3l18 18M10.584 10.587a2 2 0 002.828 2.83" />
       </svg>

@@ -49,7 +49,7 @@ export default function WeeklyRecapModal({ onClose }) {
     : 0;
 
   return (
-    <Modal onClose={onClose} labelledBy={titleId} zIndex="z-[9990]" className="max-w-sm !border-0">
+    <Modal onClose={onClose} labelledBy={titleId} zIndex="z-popover" className="max-w-sm !border-0">
         {/* Accent bar */}
         <div className="h-1 w-full bg-gradient-to-r from-accent-400 via-reward to-accent-600" aria-hidden="true" />
 

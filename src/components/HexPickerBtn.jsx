@@ -101,7 +101,7 @@ export default function HexPickerBtn({ color, onChange, size = 'md', presets = [
           role="dialog"
           aria-label="Custom color"
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-[10000] bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
+          className="fixed z-picker bg-surface rounded-2xl shadow-2xl border border-line-strong p-3 w-48"
           style={pos}
         >
           <HexColorPicker color={hex} onChange={handleChange} style={{ width: '100%', height: 140 }} />

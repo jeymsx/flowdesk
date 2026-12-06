@@ -91,7 +91,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed left-0 right-0 z-[9800] flex justify-center"
+      className="fixed left-0 right-0 z-nav flex justify-center"
       style={{ bottom: 'calc(10px + env(safe-area-inset-bottom))' }}
     >
       <div className="bg-surface/95 backdrop-blur-xl rounded-full shadow-xl border border-line-strong/70 dark:border-line-strong/50 px-1 py-1.5">

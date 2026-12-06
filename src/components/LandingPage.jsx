@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LATEST_RELEASE } from '../data/changelog';
 import { DEMO_COLORS, BRAND } from './ui/colors';
 import LogoIcon from './LogoIcon';
+import { DURATION, EASE_OUT } from './ui/motion';
 
 const FEATURES = [
   {
@@ -90,14 +91,13 @@ const PRINCIPLES = [
 
 // ── Animation variants ──────────────────────────────────────────────────────
 
-const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const FOCUS_NO_OFFSET = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
 const FOCUS = `${FOCUS_NO_OFFSET} focus-visible:ring-offset-2 focus-visible:ring-offset-canvas`;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } },
+  visible: { opacity: 1, y: 0, transition: { duration: DURATION.slow, ease: EASE_OUT } },
 };
 
 const staggerContainer = {
@@ -109,7 +109,7 @@ const widgetEnter = {
   hidden: { opacity: 0, y: 18, scale: 0.97 },
   visible: (i) => ({
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.3, delay: i * 0.07 + 0.38, ease: EASE_OUT },
+    transition: { duration: DURATION.slow, delay: i * 0.07 + 0.38, ease: EASE_OUT },
   }),
 };
 
@@ -218,7 +218,7 @@ function HeroFocusCard() {
             }`}
           >
             <span className="text-xs font-semibold leading-tight">{label}</span>
-            <span className={`text-xs leading-tight mt-0.5 ${activeKey === key ? 'text-accent-fg' : 'text-fg-dim'}`}>{sub}</span>
+            <span className={`text-xs leading-tight mt-0.5 ${activeKey === key ? 'text-accent-fg' : 'text-fg-subtle'}`}>{sub}</span>
           </button>
         ))}
       </div>
@@ -349,7 +349,7 @@ function HeroTasksCard() {
             className="h-full w-full bg-accent-500 rounded-full origin-left"
             initial={false}
             animate={{ scaleX: done / tasks.length }}
-            transition={{ duration: 0.3, ease: EASE_OUT }}
+            transition={{ duration: DURATION.slow, ease: EASE_OUT }}
           />
         </div>
       </div>
@@ -385,7 +385,7 @@ function HeroTasksCard() {
                   task.done ? 'border-accent-500 bg-accent-500' : 'border-line-heavy'
                 }`}
                 animate={task.done ? { scale: [1, 1.3, 1] } : {}}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: DURATION.base }}
               >
                 {task.done && (
                   <svg className="w-2.5 h-2.5 text-on-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
@@ -403,7 +403,7 @@ function HeroTasksCard() {
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <p className={`text-xs font-medium leading-tight transition-colors duration-200 ease-out ${
-                  task.done ? 'line-through text-fg-dim' : 'text-fg'
+                  task.done ? 'line-through text-fg-subtle' : 'text-fg'
                 }`}>
                   {task.text}
                 </p>
@@ -432,7 +432,7 @@ function HeroTasksCard() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
             </svg>
             <span className="text-xs font-semibold text-fg-subtle">Tags</span>
-            <span className="text-xs text-fg-dim">(2)</span>
+            <span className="text-xs text-fg-subtle">(2)</span>
           </div>
           <svg className="w-3 h-3 text-fg-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -580,7 +580,7 @@ function HeroStreakCard() {
               className="h-full w-full bg-accent-400 rounded-full origin-left"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: milestoneProgress }}
-              transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.6 }}
+              transition={{ duration: DURATION.entrance, ease: EASE_OUT, delay: 0.6 }}
             />
           </div>
           {/* 30d — next target */}
@@ -804,7 +804,7 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0, x: -24, y: 8 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.3, ease: EASE_OUT }}
+            transition={{ delay: 0.9, duration: DURATION.slow, ease: EASE_OUT }}
             className="absolute top-12 left-6 lg:left-16 xl:left-24 hidden lg:block"
           >
             <motion.div
@@ -826,7 +826,7 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0, x: 24, y: 8 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 1.2, duration: 0.3, ease: EASE_OUT }}
+            transition={{ delay: 1.2, duration: DURATION.slow, ease: EASE_OUT }}
             className="absolute top-10 right-6 lg:right-16 xl:right-24 hidden lg:block"
           >
             <motion.div
@@ -848,7 +848,7 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0, x: -20, y: 8 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 1.5, duration: 0.3, ease: EASE_OUT }}
+            transition={{ delay: 1.5, duration: DURATION.slow, ease: EASE_OUT }}
             className="absolute top-32 left-4 lg:left-12 xl:left-20 hidden lg:block"
           >
             <motion.div
@@ -865,7 +865,7 @@ export default function LandingPage() {
           <motion.div
             initial={{ opacity: 0, x: 20, y: 8 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 1.8, duration: 0.3, ease: EASE_OUT }}
+            transition={{ delay: 1.8, duration: DURATION.slow, ease: EASE_OUT }}
             className="absolute top-28 right-4 lg:right-12 xl:right-20 hidden lg:block"
           >
             <motion.div
@@ -902,7 +902,7 @@ export default function LandingPage() {
               className="text-accent-600 dark:text-accent-400 font-medium"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.85, duration: 0.3, ease: EASE_OUT }}
+              transition={{ delay: 0.85, duration: DURATION.slow, ease: EASE_OUT }}
             >
               Start getting things done.
             </motion.span>
@@ -961,7 +961,7 @@ export default function LandingPage() {
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.32, ease: EASE_OUT }}
+          transition={{ duration: DURATION.entrance, delay: 0.32, ease: EASE_OUT }}
           className="mt-20 max-w-5xl w-full mx-auto relative z-10"
         >
           {/* Ambient glow */}
@@ -1159,7 +1159,7 @@ export default function LandingPage() {
                       initial={{ scaleX: 0 }}
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.2 }}
+                      transition={{ duration: DURATION.entrance, ease: EASE_OUT, delay: 0.2 }}
                     >
                       <div className="h-full w-[82.7%] bg-gradient-to-r from-accent-400 to-accent-500 rounded-full" />
                     </motion.div>
@@ -1178,7 +1178,7 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 4, scale: 0.85 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true }}
-                    transition={{ delay, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                    transition={{ delay, duration: DURATION.slow, ease: EASE_OUT }}
                     className="flex items-center gap-1.5 bg-surface-muted dark:bg-surface-muted/60 rounded-lg px-2.5 py-1.5"
                   >
                     <span className="text-xs font-bold text-accent-fg">{xp}</span>
@@ -1260,7 +1260,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.3, ease: EASE_OUT }}
+            transition={{ duration: DURATION.slow, ease: EASE_OUT }}
             className="max-w-2xl mx-auto text-center relative z-10"
           >
             <h2 className="text-4xl font-light text-white mb-4 tracking-tight">Ready to finally have a system?</h2>

@@ -373,7 +373,7 @@ export default function TasksWidget() {
 
       {/* Edit task popover (portal, anchored to edit button) */}
       {editingId && editEvt && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={() => setEditingId(null)}>
+        <div className="fixed inset-0 z-popover" onClick={() => setEditingId(null)}>
           <div
             role="dialog"
             aria-labelledby={editHeadingId}
@@ -537,7 +537,7 @@ export default function TasksWidget() {
 
       {/* Add task popover */}
       {showAdd && createPortal(
-        <div className="fixed inset-0 z-[9990]" onClick={closeAdd}>
+        <div className="fixed inset-0 z-popover" onClick={closeAdd}>
           <div
             role="dialog"
             aria-labelledby={addHeadingId}
@@ -821,7 +821,7 @@ export default function TasksWidget() {
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${
                       evt.completed
-                        ? 'line-through text-fg-dim'
+                        ? 'line-through text-fg-subtle'
                         : 'text-fg'
                     }`}>
                       {evt.title}
@@ -830,7 +830,7 @@ export default function TasksWidget() {
                       <p className="text-xs text-fg-subtle mt-0.5 truncate">{evt.description}</p>
                     )}
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <p className={`text-xs ${evt.completed ? 'text-fg-dim' : 'text-fg-subtle'}`}>
+                      <p className={`text-xs ${evt.completed ? 'text-fg-subtle' : 'text-fg-subtle'}`}>
                         {formatDateRange(evt)}
                       </p>
                       {isOverdue(evt) && (
@@ -916,7 +916,7 @@ export default function TasksWidget() {
             </svg>
             <span className="text-xs font-semibold text-fg-subtle">Tags</span>
             {tags.length > 0 && (
-              <span className="text-xs text-fg-dim">({tags.length})</span>
+              <span className="text-xs text-fg-subtle">({tags.length})</span>
             )}
           </div>
           <svg

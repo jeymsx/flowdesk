@@ -137,7 +137,7 @@ export default function LeaderboardModal({ onClose }) {
                       <span className={`text-xs font-black tabular-nums ${isMe ? 'text-accent-fg' : 'text-fg-secondary'}`}>
                         {entry.xp.toLocaleString()}
                       </span>
-                      <span className="text-xs font-bold text-fg-dim block leading-none">XP</span>
+                      <span className="text-xs font-bold text-fg-subtle block leading-none">XP</span>
                     </div>
                   </li>
                 );

@@ -175,7 +175,7 @@ function DayPopover({ date, anchorEl, dayEvents, onClose, onAdd, onDelete }) {
               {dayEvents.map((evt) => (
                 <div key={evt.id} className="flex items-center gap-2 group">
                   <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: evt.color || DEFAULT_ITEM_COLOR }} aria-hidden="true" />
-                  <p className={`flex-1 text-xs truncate ${evt.completed ? 'line-through text-fg-dim' : 'text-fg-secondary'}`}>
+                  <p className={`flex-1 text-xs truncate ${evt.completed ? 'line-through text-fg-subtle' : 'text-fg-secondary'}`}>
                     {evt.title}
                   </p>
                   <button
@@ -299,7 +299,7 @@ function CalendarGrid({ weeks, events, onDayClick }) {
                     ? 'bg-accent-500 text-on-accent font-bold'
                     : current
                       ? 'text-fg-soft'
-                      : 'text-fg-dim'
+                      : 'text-fg-subtle'
                 }`}>
                   {date.getDate()}
                 </span>
@@ -468,7 +468,7 @@ function FullscreenCalendar({ year, month, weeks, events, allEvents, loading, mo
           onCancel={() => setConfirmEvt(null)}
         />
       )}
-    <div className="fixed inset-0 z-[9980] bg-app flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-fullscreen bg-app flex items-center justify-center p-4" onClick={onClose}>
       <div
         ref={panelRef}
         role="dialog"
@@ -937,7 +937,7 @@ export default function CalendarWidget() {
         {/* Day labels */}
         <div className="grid grid-cols-7 px-2 shrink-0 border-b border-line-subtle py-1.5" aria-hidden="true">
           {DAY_LABELS.map((d) => (
-            <div key={d} className="text-center text-xs font-bold text-fg-dim uppercase tracking-wide">
+            <div key={d} className="text-center text-xs font-bold text-fg-subtle uppercase tracking-wide">
               {d}
             </div>
           ))}
