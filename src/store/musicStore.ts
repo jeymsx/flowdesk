@@ -1,4 +1,3 @@
-// @ts-check
 import { create } from 'zustand';
 import {
   fetchMusicLinks,
@@ -6,15 +5,18 @@ import {
   deleteMusicLink as deleteMusicLinkService,
 } from '../services/musicLinks';
 import { useUIStore } from './uiStore';
+import type { MusicLinkRow, MusicMedia, MusicMediaInput, MusicProvider, SavedMusicLink } from '../types/domain';
 
 const LS_KEY = 'fd_music_saved';
-const DEFAULT_PROVIDER = 'youtube';
+const DEFAULT_PROVIDER: MusicProvider = 'youtube';
 const MAX_SAVED_LINKS_PER_PROVIDER = 5;
 
-function loadSaved() {
+function loadSaved(): SavedMusicLink[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(LS_KEY) ?? 'null') ?? [];
-    return Array.isArray(parsed) ? parsed.map(normalizeLocalLink).filter(Boolean) : [];
+    return Array.isArray(parsed)
+      ? parsed.map(normalizeLocalLink).filter((link): link is SavedMusicLink => link !== null)
+      : [];
   } catch {
     return [];
   }
@@ -23,7 +25,7 @@ function loadSaved() {
 // localStorage only ever holds guest (signed-out) links. A signed-in
 // account's links live in the DB and are never written here, so they can't
 // leak to the next person who uses this browser.
-function persistSaved(links) {
+function persistSaved(links: SavedMusicLink[]) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(links)); } catch {}
 }
 
@@ -31,14 +33,14 @@ function clearGuestLinks() {
   try { localStorage.removeItem(LS_KEY); } catch {}
 }
 
-function pushError(message) {
+function pushError(message: string) {
   useUIStore.getState().pushError(message);
 }
 
-function normalizeMedia(media) {
+function normalizeMedia(media: MusicMediaInput | null | undefined): MusicMedia | null {
   if (!media || typeof media !== 'object') return null;
 
-  const provider = media.provider || (media.spotifyId || media.spotifyType ? 'spotify' : 'youtube');
+  const provider: MusicProvider = media.provider || (media.spotifyId || media.spotifyType ? 'spotify' : 'youtube');
   return {
     provider,
     videoId: media.videoId || null,
@@ -49,8 +51,10 @@ function normalizeMedia(media) {
   };
 }
 
-function normalizeLocalLink(link) {
-  if (!link || typeof link !== 'object') return null;
+// Guest links come from localStorage, so their shape is not trusted.
+function normalizeLocalLink(value: unknown): SavedMusicLink | null {
+  if (!value || typeof value !== 'object') return null;
+  const link = value as { id?: string; label?: string; media?: MusicMediaInput };
   const media = normalizeMedia(link.media);
   if (!media) return null;
   return {
@@ -60,7 +64,8 @@ function normalizeLocalLink(link) {
   };
 }
 
-function normalizeRemoteLink(row) {
+// Rows whose media can't be normalised come back with media null and are dropped.
+function normalizeRemoteLink(row: MusicLinkRow): { id: string; label: string; media: MusicMedia | null } {
   return {
     id: row.id,
     label: row.label,
@@ -74,7 +79,7 @@ function normalizeRemoteLink(row) {
   };
 }
 
-function createLinkKey(link) {
+function createLinkKey(link: SavedMusicLink): string {
   return [
     link.media?.provider || DEFAULT_PROVIDER,
     link.label?.trim().toLowerCase() || '',
@@ -85,8 +90,8 @@ function createLinkKey(link) {
   ].join('|');
 }
 
-function dedupeLinks(links) {
-  const seen = new Set();
+function dedupeLinks(links: SavedMusicLink[]): SavedMusicLink[] {
+  const seen = new Set<string>();
   return links.filter((link) => {
     const key = createLinkKey(link);
     if (seen.has(key)) return false;
@@ -95,8 +100,8 @@ function dedupeLinks(links) {
   });
 }
 
-function limitLinksPerProvider(links) {
-  const counts = new Map();
+function limitLinksPerProvider(links: SavedMusicLink[]): SavedMusicLink[] {
+  const counts = new Map<MusicProvider, number>();
   return links.filter((link) => {
     const provider = link.media?.provider || DEFAULT_PROVIDER;
     const count = counts.get(provider) || 0;
@@ -106,15 +111,40 @@ function limitLinksPerProvider(links) {
   });
 }
 
-function mergeLinks(remoteLinks, localLinks) {
+function mergeLinks(remoteLinks: SavedMusicLink[], localLinks: SavedMusicLink[]): SavedMusicLink[] {
   return limitLinksPerProvider(dedupeLinks([...remoteLinks, ...localLinks]));
 }
 
-// Mutable ref to the live <iframe> element; used for player postMessage commands.
-/** @type {{ current: HTMLIFrameElement | null }} */
-export const musicIframeRef = { current: null };
+function hasMedia(link: { id: string; label: string; media: MusicMedia | null }): link is SavedMusicLink {
+  return link.media !== null;
+}
 
-export const useMusicStore = create((set, get) => ({
+// Mutable ref to the live <iframe> element; used for player postMessage commands.
+export const musicIframeRef: { current: HTMLIFrameElement | null } = { current: null };
+
+interface MusicState {
+  provider: MusicProvider;
+  media: MusicMedia | null;
+  autoplay: boolean;
+  savedLinks: SavedMusicLink[];
+  loadingSavedLinks: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  /** Where the widget wants the (portalled) player iframe to sit. */
+  iframeSlot: HTMLElement | null;
+  reset: () => void;
+  setProvider: (provider: MusicProvider) => void;
+  loadSavedLinks: (userId: string | null | undefined) => Promise<void>;
+  setMedia: (media: MusicMediaInput, autoplay?: boolean) => void;
+  clearMedia: () => void;
+  setIframeSlot: (el: HTMLElement | null) => void;
+  saveLink: (label: string, media: MusicMediaInput) => Promise<void>;
+  removeLink: (id: string) => Promise<void>;
+  nextTrack: () => void;
+  prevTrack: () => void;
+}
+
+export const useMusicStore = create<MusicState>()((set, get) => ({
   provider: DEFAULT_PROVIDER,
   media: null,
   autoplay: false,
@@ -161,13 +191,14 @@ export const useMusicStore = create((set, get) => ({
 
     try {
       const remoteRows = await fetchMusicLinks(userId);
-      let next = remoteRows.map(normalizeRemoteLink).filter((link) => link.media);
+      let next = remoteRows.map(normalizeRemoteLink).filter(hasMedia);
 
       if (next.length === 0 && localLinks.length > 0) {
-        const seededRows = [];
-        for (const link of /** @type {any[]} */ (localLinks)) {
+        const seededRows: SavedMusicLink[] = [];
+        for (const link of localLinks) {
           const created = await createMusicLinkService(userId, link.label, link.media);
-          seededRows.push(normalizeRemoteLink(created));
+          const seeded = normalizeRemoteLink(created);
+          if (hasMedia(seeded)) seededRows.push(seeded);
         }
         next = seededRows;
         clearGuestLinks();
@@ -178,10 +209,11 @@ export const useMusicStore = create((set, get) => ({
         );
 
         if (missingLocal.length > 0) {
-          const createdRows = [];
+          const createdRows: SavedMusicLink[] = [];
           for (const link of missingLocal) {
             const created = await createMusicLinkService(userId, link.label, link.media);
-            createdRows.push(normalizeRemoteLink(created));
+            const added = normalizeRemoteLink(created);
+            if (hasMedia(added)) createdRows.push(added);
           }
           next = mergeLinks(next, createdRows);
         }
@@ -212,13 +244,14 @@ export const useMusicStore = create((set, get) => ({
     if (providerLinks.length >= MAX_SAVED_LINKS_PER_PROVIDER) return;
 
     const trimmedLabel = label.trim() || 'Saved';
-    /** @type {any} */
-    let link = { id: crypto.randomUUID(), label: trimmedLabel, media: normalizedMedia };
+    let link: SavedMusicLink = { id: crypto.randomUUID(), label: trimmedLabel, media: normalizedMedia };
 
-    if (get()._userId) {
+    const userId = get()._userId;
+    if (userId) {
       try {
-        const created = await createMusicLinkService(get()._userId, trimmedLabel, normalizedMedia);
-        link = normalizeRemoteLink(created);
+        const created = await createMusicLinkService(userId, trimmedLabel, normalizedMedia);
+        const saved = normalizeRemoteLink(created);
+        if (hasMedia(saved)) link = saved;
       } catch {
         // Keep it for this session so it still plays, but tell the user it
         // didn't reach their account.
@@ -232,9 +265,10 @@ export const useMusicStore = create((set, get) => ({
   },
 
   removeLink: async (id) => {
-    if (get()._userId) {
+    const userId = get()._userId;
+    if (userId) {
       try {
-        await deleteMusicLinkService(id, get()._userId);
+        await deleteMusicLinkService(id, userId);
       } catch {
         // The row still exists, so keep it in the list rather than have it
         // reappear on the next load.

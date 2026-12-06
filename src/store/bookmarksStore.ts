@@ -1,4 +1,3 @@
-// @ts-check
 import { create } from 'zustand';
 import {
   fetchBookmarks,
@@ -7,8 +6,24 @@ import {
   deleteBookmark as deleteBookmarkService,
 } from '../services/bookmarks';
 import { useUIStore } from './uiStore';
+import { requireUser } from './requireUser';
+import type { Bookmark, BookmarkFields, BookmarkUpdate } from '../types/domain';
 
-export const useBookmarksStore = create((set, get) => ({
+interface BookmarksState {
+  bookmarks: Bookmark[];
+  loading: boolean;
+  loadError: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  reset: () => void;
+  load: (userId: string | null | undefined) => Promise<void>;
+  addBookmark: (userId: string, fields: BookmarkFields) => Promise<void>;
+  updateBookmark: (id: string, updates: BookmarkUpdate) => Promise<void>;
+  deleteBookmark: (id: string) => Promise<void>;
+  toggleFavorite: (id: string, current: boolean) => Promise<void>;
+}
+
+export const useBookmarksStore = create<BookmarksState>()((set, get) => ({
   bookmarks: [],
   loading: false,
   loadError: false, // last load() failed; widgets show a retry
@@ -41,12 +56,12 @@ export const useBookmarksStore = create((set, get) => ({
   },
 
   updateBookmark: async (id, updates) => {
-    const data = await updateBookmarkService(id, updates, get()._userId);
+    const data = await updateBookmarkService(id, updates, requireUser(get()._userId));
     set((s) => ({ bookmarks: s.bookmarks.map((b) => (b.id === id ? data : b)) }));
   },
 
   deleteBookmark: async (id) => {
-    await deleteBookmarkService(id, get()._userId);
+    await deleteBookmarkService(id, requireUser(get()._userId));
     set((s) => ({ bookmarks: s.bookmarks.filter((b) => b.id !== id) }));
   },
 
@@ -56,7 +71,7 @@ export const useBookmarksStore = create((set, get) => ({
       bookmarks: s.bookmarks.map((b) => (b.id === id ? { ...b, favorite: !current } : b)),
     }));
     try {
-      await updateBookmarkService(id, { favorite: !current }, get()._userId);
+      await updateBookmarkService(id, { favorite: !current }, requireUser(get()._userId));
     } catch {
       useUIStore.getState().pushError("Couldn't update bookmark");
       // Rollback

@@ -1,4 +1,3 @@
-// @ts-check
 import { create } from 'zustand';
 
 export const BUILTIN_PRESETS = {
@@ -7,14 +6,48 @@ export const BUILTIN_PRESETS = {
   short:    { work: 15 * 60, break: 3 * 60,  label: 'Quick',     sub: '15 / 3 min'  },
 };
 
-function calcWork(preset, customWork) {
+export type BuiltinPreset = keyof typeof BUILTIN_PRESETS;
+export type FocusPreset = BuiltinPreset | 'custom';
+export type FocusFlash = 'focus' | 'break' | null;
+export type FocusTickEvent = 'focus_complete' | 'break_complete' | null;
+
+function calcWork(preset: FocusPreset, customWork: number): number {
   return preset === 'custom' ? customWork * 60 : BUILTIN_PRESETS[preset].work;
 }
-function calcBreak(preset, customBreak) {
+function calcBreak(preset: FocusPreset, customBreak: number): number {
   return preset === 'custom' ? customBreak * 60 : BUILTIN_PRESETS[preset].break;
 }
 
-const INITIAL_STATE = {
+interface FocusTimerState {
+  preset: FocusPreset;
+  customWork: number; // minutes
+  customBreak: number; // minutes
+  isBreak: boolean;
+  running: boolean;
+  sessions: number;
+  timeLeft: number; // seconds
+  autoContinue: boolean;
+  flash: FocusFlash;
+  isPopped: boolean;
+  _startedAt: number | null; // wall-clock ms when current phase started
+  _startedTimeLeft: number; // timeLeft when the phase was (re)started
+}
+
+interface FocusState extends FocusTimerState {
+  setPreset: (key: FocusPreset) => void;
+  setCustomWork: (v: number) => void;
+  setCustomBreak: (v: number) => void;
+  togglePlay: () => void;
+  reset: () => void;
+  resetAll: () => void;
+  skip: () => void;
+  setAutoContinue: (v: boolean) => void;
+  setPopped: (v: boolean) => void;
+  clearFlash: () => void;
+  tick: () => FocusTickEvent;
+}
+
+const INITIAL_STATE: FocusTimerState = {
   preset: 'pomodoro',
   customWork: 25,
   customBreak: 5,
@@ -23,13 +56,13 @@ const INITIAL_STATE = {
   sessions: 0,
   timeLeft: 25 * 60,
   autoContinue: false,
-  flash: null,      // 'focus' | 'break' | null
+  flash: null,
   isPopped: false,
-  _startedAt: null,       // wall-clock ms when current phase started
-  _startedTimeLeft: 0,    // timeLeft when the phase was (re)started
+  _startedAt: null,
+  _startedTimeLeft: 0,
 };
 
-export const useFocusStore = create((set, get) => ({
+export const useFocusStore = create<FocusState>()((set, get) => ({
   ...INITIAL_STATE,
 
   setPreset: (key) => {

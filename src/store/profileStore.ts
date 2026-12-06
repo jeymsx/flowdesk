@@ -1,8 +1,18 @@
-// @ts-check
 import { create } from 'zustand';
 import { getProfile, upsertProfile } from '../services/profiles';
+import type { Profile } from '../types/domain';
 
-export const useProfileStore = create((set, get) => ({
+interface ProfileState {
+  /** undefined = not loaded yet, null = loaded but no row */
+  profile: Profile | null | undefined;
+  loading: boolean;
+  _userId: string | null;
+  reset: () => void;
+  fetchProfile: (userId: string) => Promise<void>;
+  updateUsername: (userId: string, username: string) => Promise<Profile>;
+}
+
+export const useProfileStore = create<ProfileState>()((set, get) => ({
   profile: undefined, // undefined = not loaded yet, null = loaded but no row
   loading: false,
   _userId: null,

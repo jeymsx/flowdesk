@@ -1,8 +1,22 @@
-// @ts-check
 import { create } from 'zustand';
 import { fetchMilestones, createMilestone, updateMilestone, deleteMilestone } from '../services/milestones';
+import { requireUser } from './requireUser';
+import type { Milestone, MilestoneUpdate } from '../types/domain';
 
-export const useMilestonesStore = create((set, get) => ({
+interface MilestonesState {
+  milestones: Milestone[];
+  loading: boolean;
+  error: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  reset: () => void;
+  load: (userId: string | null | undefined) => Promise<void>;
+  addMilestone: (userId: string, title: string, date: string, description?: string | null) => Promise<Milestone>;
+  editMilestone: (id: string, updates: MilestoneUpdate) => Promise<Milestone>;
+  removeMilestone: (id: string) => Promise<void>;
+}
+
+export const useMilestonesStore = create<MilestonesState>()((set, get) => ({
   milestones: [],
   loading: false,
   error: false,     // true when the last load() failed (widget shows a retry)
@@ -36,7 +50,7 @@ export const useMilestonesStore = create((set, get) => ({
   },
 
   editMilestone: async (id, updates) => {
-    const updated = await updateMilestone(id, updates, get()._userId);
+    const updated = await updateMilestone(id, updates, requireUser(get()._userId));
     set((s) => ({
       milestones: s.milestones
         .map((m) => (m.id === id ? updated : m))
@@ -46,7 +60,7 @@ export const useMilestonesStore = create((set, get) => ({
   },
 
   removeMilestone: async (id) => {
-    await deleteMilestone(id, get()._userId);
+    await deleteMilestone(id, requireUser(get()._userId));
     set((s) => ({ milestones: s.milestones.filter((m) => m.id !== id) }));
   },
 }));

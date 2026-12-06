@@ -1,10 +1,34 @@
-// @ts-check
 import { create } from 'zustand';
 import { fetchAllEvents, createEvent, updateEvent, deleteEvent, renameTagInEvents as renameTagRpc } from '../services/events';
 import { useGamificationStore } from './gamificationStore';
 import { useUIStore } from './uiStore';
+import { requireUser } from './requireUser';
+import type { CalendarEvent, CalendarEventUpdate } from '../types/domain';
 
-export const useEventsStore = create((set, get) => ({
+interface EventsState {
+  events: CalendarEvent[];
+  loading: boolean;
+  loadError: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  reset: () => void;
+  load: (userId: string | null | undefined) => Promise<void>;
+  addEvent: (
+    userId: string,
+    title: string,
+    startDate: string,
+    endDate?: string | null,
+    color?: string,
+    description?: string | null,
+    tags?: string[],
+  ) => Promise<CalendarEvent>;
+  updateEvent: (id: string, updates: CalendarEventUpdate) => Promise<CalendarEvent>;
+  deleteEvent: (id: string) => Promise<void>;
+  renameTagInEvents: (oldName: string, newName: string) => Promise<void>;
+  toggleComplete: (id: string, current: boolean) => Promise<void>;
+}
+
+export const useEventsStore = create<EventsState>()((set, get) => ({
   events: [],
   loading: false,
   loadError: false, // last load() failed; widgets show a retry
@@ -40,7 +64,7 @@ export const useEventsStore = create((set, get) => ({
   },
 
   updateEvent: async (id, updates) => {
-    const evt = await updateEvent(id, updates, get()._userId);
+    const evt = await updateEvent(id, updates, requireUser(get()._userId));
     set((s) => ({
       events: s.events
         .map((e) => (e.id === id ? evt : e))
@@ -50,20 +74,20 @@ export const useEventsStore = create((set, get) => ({
   },
 
   deleteEvent: async (id) => {
-    await deleteEvent(id, get()._userId);
+    await deleteEvent(id, requireUser(get()._userId));
     set((s) => ({ events: s.events.filter((e) => e.id !== id) }));
   },
 
   // Rename a tag name across all events (optimistic + DB, rolls back on any failure)
   renameTagInEvents: async (oldName, newName) => {
     const originalEvents = get().events;
-    const userId = get()._userId;
+    const userId = requireUser(get()._userId);
     // Optimistic update
     let changed = false;
     const newEvents = originalEvents.map((e) => {
       if (!e.tags?.includes(oldName)) return e;
       changed = true;
-      return { ...e, tags: e.tags.map((t) => (t === oldName ? newName : t)) };
+      return { ...e, tags: (e.tags ?? []).map((t) => (t === oldName ? newName : t)) };
     });
     if (!changed) return;
     set({ events: newEvents });
@@ -88,9 +112,9 @@ export const useEventsStore = create((set, get) => ({
       ),
     }));
     try {
-      const updates = { completed: next };
+      const updates: CalendarEventUpdate = { completed: next };
       if (shouldAwardXP) updates.xp_awarded = true;
-      await updateEvent(id, updates, get()._userId);
+      await updateEvent(id, updates, requireUser(get()._userId));
     } catch {
       useUIStore.getState().pushError("Couldn't update task");
       // Roll back both completed state and xp_awarded flag

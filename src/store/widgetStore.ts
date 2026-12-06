@@ -1,9 +1,12 @@
-// @ts-check
 import { create } from 'zustand';
 import { fetchLayout, saveLayout, persistSavedLayouts, persistTaskOrder } from '../services/layouts';
 import { useUIStore } from './uiStore';
+import type { Layout, Layouts } from 'react-grid-layout';
+import type { SavedLayout, WidgetDef } from '../types/domain';
 
-const ALL_WIDGETS = [
+type Breakpoint = 'lg' | 'md' | 'sm' | 'xs';
+
+const ALL_WIDGETS: WidgetDef[] = [
   { id: 'calendar-1', type: 'calendar', label: 'Calendar' },
   { id: 'notes-1', type: 'notes', label: 'Notes' },
   { id: 'focus-1', type: 'focus', label: 'Focus Timer' },
@@ -17,7 +20,7 @@ const ALL_WIDGETS = [
 
 const DEFAULT_VISIBLE = ['calendar-1', 'notes-1', 'focus-1', 'music-1', 'tasks-1', 'clock-1', 'streak-1', 'milestones-1', 'bookmarks-1'];
 
-const DEFAULT_LAYOUTS = {
+const DEFAULT_LAYOUTS: Record<Breakpoint, Layout[]> = {
   lg: [
     { i: 'calendar-1', x: 0, y: 0, w: 6, h: 8, minW: 3, minH: 6 },
     { i: 'notes-1', x: 6, y: 0, w: 3, h: 5, minW: 3, minH: 3 },
@@ -65,12 +68,14 @@ const DEFAULT_LAYOUTS = {
 };
 
 // Per-breakpoint grid columns and default new-widget sizes
-const BP_COLS = { lg: 12, md: 10, sm: 6, xs: 4 };
-const BP_NEW_W = { lg: 3, md: 4, sm: 6, xs: 4 };
+// Keyed by any breakpoint name a saved layout may contain; unknown ones fall back.
+const BP_COLS: Partial<Record<string, number>> = { lg: 12, md: 10, sm: 6, xs: 4 };
+const BP_NEW_W: Partial<Record<string, number>> = { lg: 3, md: 4, sm: 6, xs: 4 };
+const DEFAULT_BY_BP: Partial<Record<string, Layout[]>> = DEFAULT_LAYOUTS;
 const NEW_H = 5;
 
 // Find the first (x, y) where a w×h item fits without overlapping existing items
-function findAvailableSpot(items, w, h, cols) {
+function findAvailableSpot(items: Layout[], w: number, h: number, cols: number): { x: number; y: number } {
   if (items.length === 0) return { x: 0, y: 0 };
   const maxY = items.reduce((m, item) => Math.max(m, item.y + item.h), 0);
   for (let y = 0; y <= maxY; y++) {
@@ -88,15 +93,43 @@ function findAvailableSpot(items, w, h, cols) {
   return { x: 0, y: maxY };
 }
 
-let saveTimeout = null;
+interface WidgetState {
+  allWidgets: WidgetDef[];
+  visibleWidgetIds: string[];
+  layouts: Layouts;
+  savedLayouts: SavedLayout[];
+  activeSavedLayoutId: string | null;
+  taskOrder: string[];
+  initialized: boolean;
+  _userId: string | null;
+  _loadFailed: boolean;
+  loadLayout: (userId: string) => Promise<void>;
+  reset: () => void;
+  onLayoutChange: (currentLayout: Layout[], allLayouts: Layouts) => void;
+  onDragResizeStop: () => void;
+  toggleWidget: (id: string) => void;
+  resetLayout: () => void;
+  setDemoLayout: () => void;
+  setWidgetHeight: (id: string, h: number) => void;
+  saveCurrentLayout: (name: string) => void;
+  applySavedLayout: (id: string) => void;
+  renameSavedLayout: (id: string, name: string) => void;
+  deleteSavedLayout: (id: string) => void;
+  setTaskOrder: (order: string[]) => void;
+  flushLayout: () => Promise<void>;
+}
+
+type Get = () => WidgetState;
+
+let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 // Explicit saved-layout actions (save / rename / delete) report failures.
 // Background autosaves stay quiet; the offline banner covers the common case.
 const notifySaveFailed = () => useUIStore.getState().pushError('Could not save layout');
 let _saveInFlight = false;
 let _saveQueued = false;
-let taskOrderTimeout = null;
+let taskOrderTimeout: ReturnType<typeof setTimeout> | undefined;
 
-async function executeSave(get) {
+async function executeSave(get: Get): Promise<void> {
   if (_saveInFlight) {
     // Another save is running — mark that the latest state still needs saving.
     // When the in-flight save finishes, it will pick up the newest state.
@@ -122,14 +155,14 @@ async function executeSave(get) {
 
 // While the saved layout failed to load, the store holds defaults. Never
 // persist them, or the user's real layout would be overwritten.
-function persistLayout(get) {
+function persistLayout(get: Get) {
   const userId = get()._userId;
   if (!userId || get()._loadFailed) return;
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(() => executeSave(get), 800);
 }
 
-export const useWidgetStore = create((set, get) => ({
+export const useWidgetStore = create<WidgetState>()((set, get) => ({
   allWidgets: ALL_WIDGETS,
   visibleWidgetIds: DEFAULT_VISIBLE,
   layouts: DEFAULT_LAYOUTS,
@@ -186,7 +219,7 @@ export const useWidgetStore = create((set, get) => ({
   onLayoutChange: (_currentLayout, allLayouts) => {
     const { layouts: currentLayouts, visibleWidgetIds } = get();
     // Preserve layout entries for hidden widgets so toggling back on restores their position
-    const merged = {};
+    const merged: Layouts = {};
     const allBps = new Set([...Object.keys(currentLayouts), ...Object.keys(allLayouts)]);
     for (const bp of allBps) {
       const incoming = allLayouts[bp] || [];
@@ -215,11 +248,11 @@ export const useWidgetStore = create((set, get) => ({
       set({ visibleWidgetIds: next });
       // Find the default spec for this widget (size/minW/minH constraints)
       const defaultSpec = DEFAULT_LAYOUTS.lg?.find((item) => item.i === id);
-      const newLayouts = {};
+      const newLayouts: Layouts = {};
       for (const [bp, items] of Object.entries(layouts)) {
         const cols = BP_COLS[bp] ?? 12;
-        const w = defaultSpec ? (DEFAULT_LAYOUTS[bp]?.find((item) => item.i === id)?.w ?? BP_NEW_W[bp] ?? 3) : (BP_NEW_W[bp] ?? 3);
-        const h = defaultSpec ? (DEFAULT_LAYOUTS[bp]?.find((item) => item.i === id)?.h ?? NEW_H) : NEW_H;
+        const w = defaultSpec ? (DEFAULT_BY_BP[bp]?.find((item) => item.i === id)?.w ?? BP_NEW_W[bp] ?? 3) : (BP_NEW_W[bp] ?? 3);
+        const h = defaultSpec ? (DEFAULT_BY_BP[bp]?.find((item) => item.i === id)?.h ?? NEW_H) : NEW_H;
         const minW = defaultSpec?.minW ?? 3;
         const minH = defaultSpec?.minH ?? 4;
         const existingIdx = items.findIndex((item) => item.i === id);
@@ -250,7 +283,7 @@ export const useWidgetStore = create((set, get) => ({
 
   setWidgetHeight: (id, h) => {
     const { layouts } = get();
-    const newLayouts = {};
+    const newLayouts: Layouts = {};
     for (const [bp, items] of Object.entries(layouts)) {
       newLayouts[bp] = items.map((item) =>
         item.i === id ? { ...item, h: Math.max(h, item.minH ?? 1) } : item
@@ -262,7 +295,7 @@ export const useWidgetStore = create((set, get) => ({
 
   saveCurrentLayout: (name) => {
     const { layouts, visibleWidgetIds, savedLayouts, _userId, _loadFailed } = get();
-    const entry = {
+    const entry: SavedLayout = {
       id: crypto.randomUUID(),
       name,
       layout_data: layouts,

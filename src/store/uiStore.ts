@@ -1,7 +1,49 @@
-// @ts-check
 import { create } from 'zustand';
 
-const getInitialDarkMode = () => {
+export type MobileTab = 'home' | 'calendar' | 'widgets' | 'profile';
+
+export interface ErrorToast {
+  id: number;
+  message: string;
+}
+
+interface UIState {
+  sidebarOpen: boolean;
+  darkMode: boolean;
+  layoutLocked: boolean;
+  showUsernameModal: boolean;
+  mobileTab: MobileTab;
+  showMobileWidgets: boolean;
+  showMobileProfile: boolean;
+
+  toggleSidebar: () => void;
+  setSidebarOpen: (open: boolean) => void;
+  setMobileTab: (tab: MobileTab) => void;
+  setShowMobileWidgets: (v: boolean) => void;
+  setShowMobileProfile: (v: boolean) => void;
+  toggleDarkMode: () => void;
+  toggleLayoutLocked: () => void;
+  setShowUsernameModal: (v: boolean) => void;
+
+  focusRunning: boolean;
+  setFocusRunning: (v: boolean) => void;
+
+  musicActive: boolean;
+  setMusicActive: (v: boolean) => void;
+
+  /** Route the user tried to leave to while a focus session runs (confirm first). */
+  leaveGuardPending: string | null;
+  setLeaveGuardPending: (dest: string | null) => void;
+
+  isDemo: boolean;
+  enterDemo: () => void;
+  exitDemo: () => void;
+
+  errorToasts: ErrorToast[];
+  pushError: (message: string) => void;
+}
+
+const getInitialDarkMode = (): boolean => {
   try {
     const stored = localStorage.getItem('flowdesk-dark-mode');
     if (stored !== null) return JSON.parse(stored);
@@ -9,7 +51,7 @@ const getInitialDarkMode = () => {
   return false;
 };
 
-const getInitialLocked = () => {
+const getInitialLocked = (): boolean => {
   try {
     const stored = localStorage.getItem('flowdesk-layout-locked');
     if (stored !== null) return JSON.parse(stored);
@@ -17,7 +59,7 @@ const getInitialLocked = () => {
   return false;
 };
 
-export const useUIStore = create((set) => ({
+export const useUIStore = create<UIState>()((set) => ({
   sidebarOpen: true,
   darkMode: getInitialDarkMode(),
   layoutLocked: getInitialLocked(),

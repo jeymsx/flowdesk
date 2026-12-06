@@ -1,7 +1,7 @@
-// @ts-check
-import { create } from 'zustand';
+import { create, type StoreApi } from 'zustand';
 import { getGamification, saveDaily, awardXPRemote } from '../services/gamification';
 import { useUIStore } from './uiStore';
+import type { DailyState } from '../types/domain';
 
 // ── Level system ───────────────────────────────────────────────────────────────
 // Incremental: XP to advance level N → N+1 = 50 × (N + 1)
@@ -9,7 +9,13 @@ import { useUIStore } from './uiStore';
 // Cumulative XP to reach level N: 25 × (N − 1) × (N + 2)
 // Closed-form inverse: level = floor((−1 + √(9 + 4·xp/25)) / 2)
 
-export function computeLevel(xp) {
+export interface LevelInfo {
+  level: number;
+  xpInLevel: number;
+  xpToNext: number;
+}
+
+export function computeLevel(xp: number): LevelInfo {
   const level = Math.max(1, Math.floor((-1 + Math.sqrt(9 + (4 * xp) / 25)) / 2));
   const xpForThisLevel = 25 * (level - 1) * (level + 2);
   const xpToNext = 50 * (level + 1);
@@ -17,7 +23,7 @@ export function computeLevel(xp) {
   return { level, xpInLevel, xpToNext };
 }
 
-export function getLevelTitle(level) {
+export function getLevelTitle(level: number): string {
   if (level >= 50) return 'Legend';
   if (level >= 30) return 'Flow Master';
   if (level >= 20) return 'Deep Worker';
@@ -28,9 +34,21 @@ export function getLevelTitle(level) {
 }
 
 // ── Daily challenge pool ───────────────────────────────────────────────────────
-// s = { tasksDoneToday, tasksTotalToday, focusSessionsToday, streak }
+export interface ChallengeStats {
+  tasksDoneToday: number;
+  tasksTotalToday: number;
+  focusSessionsToday: number;
+  streak: number;
+}
 
-export const CHALLENGE_POOL = [
+export interface Challenge {
+  id: string;
+  label: string;
+  xp: number;
+  check: (s: ChallengeStats) => boolean;
+}
+
+export const CHALLENGE_POOL: Challenge[] = [
   { id: 'tasks_1', label: 'Complete 1 task today', xp: 15, check: (s) => s.tasksDoneToday >= 1 },
   { id: 'tasks_2', label: 'Complete 2 tasks today', xp: 20, check: (s) => s.tasksDoneToday >= 2 },
   { id: 'tasks_3', label: 'Complete 3 tasks today', xp: 25, check: (s) => s.tasksDoneToday >= 3 },
@@ -44,13 +62,13 @@ export const CHALLENGE_POOL = [
 // Use UTC timestamps so DST offsets never creep into the arithmetic.
 // new Date(y, m-1, d) creates LOCAL midnight, which shifts by ±1h across a
 // DST boundary and makes Math.floor round to the wrong day number.
-function getDayOfYear(y, m, d) {
+function getDayOfYear(y: number, m: number, d: number): number {
   const start = Date.UTC(y, 0, 1);
   const current = Date.UTC(y, m - 1, d);
   return Math.floor((current - start) / 86400000) + 1;
 }
 
-export function getDailyChallengesForDate(dateStr) {
+export function getDailyChallengesForDate(dateStr: string): Challenge[] {
   const [y, m, d] = dateStr.split('-').map(Number);
   const seed = getDayOfYear(y, m, d) * 31 + y;
   const sorted = [...CHALLENGE_POOL].sort((a, b) => {
@@ -72,26 +90,55 @@ export const STREAK_MILESTONES = [
 // Local date string so daily resets happen at the user's local midnight.
 // getDayOfYear uses Date.UTC() arithmetic to stay DST-safe even though the
 // date string itself is derived from local time.
-function todayStr() {
+function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function buildDaily(date) {
+function buildDaily(date: string): DailyState {
   return { date, challenges: getDailyChallengesForDate(date).map((c) => ({ id: c.id, done: false })) };
 }
 
 // Display labels for RPC reasons shown in the XP toast. The RPC reason itself
 // is sent unchanged.
-const REASON_LABELS = { focus_session: 'Focus session' };
+const REASON_LABELS: Record<string, string> = { focus_session: 'Focus session' };
 
 // Only the daily-challenge display state is saved from the client; XP and
 // milestones are written by the server in award_xp. Saving waits for a
 // successful load so a failed read never overwrites the stored state.
-const canSave = (get) => get().loaded && !get()._loadFailed;
+export interface XPToast {
+  id: string;
+  amount: number;
+  reason: string;
+}
 
-let saveTimeout = null;
-function debouncedSave(get) {
+interface GamificationState {
+  xp: number;
+  daily: DailyState | null;
+  streakMilestonesClaimed: number[];
+  focusSessionsToday: number; // in-memory only
+  xpToasts: XPToast[];
+  _userId: string | null;
+  _loadFailed: boolean;
+  loaded: boolean;
+  load: (userId: string) => Promise<void>;
+  reset: () => void;
+  ensureToday: () => void;
+  flushGamification: () => Promise<void>;
+  awardXP: (reason: string) => Promise<void>;
+  dismissToast: (id: string) => void;
+  completeChallenge: (challengeId: string) => Promise<void>;
+  claimStreakMilestone: (days: number) => Promise<void>;
+  addFocusSession: () => void;
+}
+
+type Get = () => GamificationState;
+type Set = StoreApi<GamificationState>['setState'];
+
+const canSave = (get: Get) => get().loaded && !get()._loadFailed;
+
+let saveTimeout: ReturnType<typeof setTimeout> | undefined;
+function debouncedSave(get: Get) {
   if (!canSave(get)) return;
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(() => {
@@ -101,7 +148,7 @@ function debouncedSave(get) {
 }
 
 // Adds a server-confirmed award to local state. A duplicate (0) shows no toast.
-function applyAward(set, amount, reason) {
+function applyAward(set: Set, amount: number, reason: string) {
   if (!amount) return;
   set((s) => ({
     xp: s.xp + amount,
@@ -110,7 +157,7 @@ function applyAward(set, amount, reason) {
 }
 
 // ── Store ──────────────────────────────────────────────────────────────────────
-export const useGamificationStore = create((set, get) => ({
+export const useGamificationStore = create<GamificationState>()((set, get) => ({
   xp: 0,
   daily: null,               // { date, challenges: [{id, done}] }
   streakMilestonesClaimed: [],
@@ -189,7 +236,7 @@ export const useGamificationStore = create((set, get) => ({
     const newChallenges = daily.challenges.map((c) =>
       c.id === challengeId ? { ...c, done: true } : c
     );
-    set((s) => ({ daily: { ...s.daily, challenges: newChallenges } }));
+    set((s) => ({ daily: s.daily && { ...s.daily, challenges: newChallenges } }));
     if (_userId) debouncedSave(get);
 
     // Award XP via server-validated RPC

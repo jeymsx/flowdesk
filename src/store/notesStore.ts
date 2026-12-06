@@ -1,10 +1,40 @@
-// @ts-check
-import { create } from 'zustand';
+import { create, type StoreApi } from 'zustand';
 import { fetchNotes, createNote, updateNote, deleteNote } from '../services/notes';
 import { useUIStore } from './uiStore';
+import type { DecryptedNote } from '../types/domain';
 
-let saveTimer = null;
-let savedTimer = null;
+interface NotesState {
+  notes: DecryptedNote[];
+  loading: boolean;
+  loadError: boolean;
+  activeNoteId: string | null;
+  draftTitle: string;
+  draftContent: string;
+  draftTags: string[];
+  isSaving: boolean;
+  savedRecently: boolean;
+  saveError: boolean;
+  creating: boolean;
+  isNotesPopped: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  reset: () => void;
+  loadNotes: (userId: string | null | undefined) => Promise<void>;
+  openNote: (note: DecryptedNote | null | undefined) => void;
+  createAndOpenNote: () => Promise<DecryptedNote | null>;
+  /** Resolves false when the save failed and the note stayed open. */
+  closeActiveNote: () => Promise<boolean>;
+  updateDraft: (updates: { title?: string; content?: string; tags?: string[] }) => void;
+  saveActiveNote: () => Promise<boolean>;
+  deleteNote: (id: string) => Promise<void>;
+  setNotesPopped: (value: boolean) => void;
+}
+
+type Get = () => NotesState;
+type Set = StoreApi<NotesState>['setState'];
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let savedTimer: ReturnType<typeof setTimeout> | null = null;
 // True while saves keep failing, so a run of failed autosaves toasts once.
 let saveFailing = false;
 
@@ -19,7 +49,7 @@ function clearTimers() {
   }
 }
 
-function notesEqual(note, draftTitle, draftContent, draftTags) {
+function notesEqual(note: DecryptedNote | undefined, draftTitle: string, draftContent: string, draftTags: string[]): boolean {
   if (!note) return true;
   return (
     (note.title || '') === draftTitle &&
@@ -30,7 +60,7 @@ function notesEqual(note, draftTitle, draftContent, draftTags) {
 
 // Returns true when the note is saved (or there was nothing to save), false
 // when the save failed. A failure sets saveError so the editor can show it.
-async function performSave(set, get, errorMessage = "Couldn't save note") {
+async function performSave(set: Set, get: Get, errorMessage = "Couldn't save note"): Promise<boolean> {
   const { activeNoteId, draftTitle, draftContent, draftTags, _userId, notes } = get();
   if (!activeNoteId || !_userId) return true;
 
@@ -63,16 +93,16 @@ async function performSave(set, get, errorMessage = "Couldn't save note") {
 }
 
 // Shared by createAndOpenNote so a double-click can't insert two notes.
-let createInFlight = null;
+let createInFlight: Promise<DecryptedNote | null> | null = null;
 
-function scheduleSave(set, get) {
+function scheduleSave(set: Set, get: Get) {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     performSave(set, get);
   }, 1000);
 }
 
-export const useNotesStore = create((set, get) => ({
+export const useNotesStore = create<NotesState>()((set, get) => ({
   notes: [],
   loading: false,
   loadError: false,
@@ -169,7 +199,7 @@ export const useNotesStore = create((set, get) => ({
   },
 
   closeActiveNote: async () => {
-    clearTimeout(saveTimer);
+    if (saveTimer) clearTimeout(saveTimer);
     saveTimer = null;
     saveFailing = false; // always tell the user why closing didn't happen
     const saved = await performSave(set, get, "Couldn't save note — check your connection");
@@ -199,7 +229,7 @@ export const useNotesStore = create((set, get) => ({
   },
 
   saveActiveNote: async () => {
-    clearTimeout(saveTimer);
+    if (saveTimer) clearTimeout(saveTimer);
     saveTimer = null;
     return performSave(set, get);
   },

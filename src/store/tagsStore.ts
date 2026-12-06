@@ -1,11 +1,26 @@
-// @ts-check
 import { create } from 'zustand';
 import { fetchTags, createTag, updateTag as updateTagService, deleteTag as deleteTagService } from '../services/tags';
 import { useEventsStore } from './eventsStore';
 import { useUIStore } from './uiStore';
 import { DEFAULT_ITEM_COLOR } from '../components/ui/colors';
+import { requireUser } from './requireUser';
+import type { Tag } from '../types/domain';
 
-export const useTagsStore = create((set, get) => ({
+interface TagsState {
+  tags: Tag[];
+  loading: boolean;
+  _userId: string | null;
+  _loaded: boolean;
+  reset: () => void;
+  load: (userId: string) => Promise<void>;
+  addTag: (userId: string, name: string, color?: string) => Promise<Tag | undefined>;
+  updateTagColor: (id: string, color: string) => Promise<void>;
+  /** Resolves false when another tag already has the name. */
+  renameTag: (id: string, oldName: string, newName: string) => Promise<boolean>;
+  removeTag: (id: string) => Promise<void>;
+}
+
+export const useTagsStore = create<TagsState>()((set, get) => ({
   tags: [],
   loading: false,
   _userId: null,
@@ -39,10 +54,10 @@ export const useTagsStore = create((set, get) => ({
   },
 
   updateTagColor: async (id, color) => {
-    const previous = get().tags.find((t) => t.id === id)?.color;
+    const previous = get().tags.find((t) => t.id === id)?.color ?? DEFAULT_ITEM_COLOR;
     set((s) => ({ tags: s.tags.map((t) => (t.id === id ? { ...t, color } : t)) }));
     try {
-      await updateTagService(id, { color }, get()._userId);
+      await updateTagService(id, { color }, requireUser(get()._userId));
     } catch (err) {
       // Roll back the optimistic color so the UI never shows an unsaved value.
       set((s) => ({ tags: s.tags.map((t) => (t.id === id ? { ...t, color: previous } : t)) }));
@@ -57,14 +72,14 @@ export const useTagsStore = create((set, get) => ({
     if (get().tags.some((t) => t.id !== id && t.name.toLowerCase() === trimmed.toLowerCase())) return false;
     // Persist the tag row first. If this fails nothing local has changed yet,
     // so there's nothing to roll back — cleaner than an optimistic-then-revert dance.
-    await updateTagService(id, { name: trimmed }, get()._userId);
+    await updateTagService(id, { name: trimmed }, requireUser(get()._userId));
     set((s) => ({ tags: s.tags.map((t) => (t.id === id ? { ...t, name: trimmed } : t)) }));
     await useEventsStore.getState().renameTagInEvents(oldName, trimmed);
     return true;
   },
 
   removeTag: async (id) => {
-    await deleteTagService(id, get()._userId);
+    await deleteTagService(id, requireUser(get()._userId));
     set((s) => ({ tags: s.tags.filter((t) => t.id !== id) }));
   },
 }));

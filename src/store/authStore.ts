@@ -1,5 +1,5 @@
-// @ts-check
 import { create } from 'zustand';
+import type { AuthResponse, Session, Subscription, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured, BACKEND_UNAVAILABLE_MESSAGE } from '../services/supabase';
 import { useWidgetStore } from './widgetStore';
 import { useEventsStore } from './eventsStore';
@@ -12,7 +12,21 @@ import { useFocusStore } from './focusStore';
 import { useMusicStore } from './musicStore';
 import { useNotesStore } from './notesStore';
 
-export const useAuthStore = create((set, get) => ({
+interface AuthState {
+  user: User | null;
+  session: Session | null;
+  loading: boolean;
+  _authSubscription: Subscription | null;
+  _initializing: boolean;
+  initialize: () => Promise<void>;
+  cleanup: () => void;
+  signUp: (email: string, password: string) => Promise<AuthResponse['data']>;
+  signIn: (email: string, password: string) => Promise<{ user: User; session: Session }>;
+  signInWithGoogle: () => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
   user: null,
   session: null,
   loading: true,
@@ -22,7 +36,7 @@ export const useAuthStore = create((set, get) => ({
   initialize: async () => {
     if (get()._authSubscription || get()._initializing) return;
     set({ _initializing: true });
-    let session = null;
+    let session: Session | null = null;
     try {
       ({ data: { session } } = await supabase.auth.getSession());
     } catch {
