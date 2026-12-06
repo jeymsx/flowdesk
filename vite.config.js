@@ -2,7 +2,27 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Long-lived vendor chunks: they change rarely, so returning visitors keep them
+// cached across deploys. Matched by package path only, so a small dependency
+// shared with the entry (e.g. use-sync-external-store) is not pulled into a
+// lazy chunk, which would make the landing page preload it.
+const VENDOR_CHUNKS = [
+  ['react', /[\/]node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler|use-sync-external-store|zustand)[\/]/],
+  ['motion', /[\/]node_modules[\/](framer-motion|motion-dom|motion-utils)[\/]/],
+  ['supabase', /[\/]node_modules[\/]@supabase[\/]/],
+  ['charts', /[\/]node_modules[\/](recharts|d3-[^\/]+|victory-vendor)[\/]/],
+  ['grid', /[\/]node_modules[\/](react-grid-layout|react-resizable|react-draggable)[\/]/],
+];
+const manualChunks = (id) => VENDOR_CHUNKS.find(([, re]) => re.test(id))?.[0];
+
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks,
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({

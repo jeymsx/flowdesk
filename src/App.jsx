@@ -3,17 +3,10 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
 import { useUIStore } from './store/uiStore';
-import { useWidgetStore } from './store/widgetStore';
-import { useProfileStore } from './store/profileStore';
-import { useGamificationStore } from './store/gamificationStore';
 import XPToastManager from './components/gamification/XPToast';
 import MusicPlayer from './features/music/MusicPlayer';
 import { checkIsAdmin } from './services/admin';
-import AppLayout from './layout/AppLayout';
-import ProtectedRoute from './layout/ProtectedRoute';
-import Dashboard from './components/Dashboard';
 import ErrorBoundary from './components/ErrorBoundary';
-import UsernameModal from './components/UsernameModal';
 import LoadingScreen from './components/LoadingScreen';
 import { APP_BG, TOAST } from './components/ui/colors';
 import { LAYERS } from './components/ui/layers';
@@ -62,6 +55,10 @@ const ChangelogPage  = lazy(() => import('./components/ChangelogPage'));
 const AdminPage      = lazy(() => import('./components/AdminPage'));
 const NotFoundPage   = lazy(() => import('./components/NotFoundPage'));
 const FAQPage        = lazy(() => import('./components/FAQPage'));
+// The dashboard (widgets, grid layout, stores) loads only on /app and /demo,
+// so the landing page doesn't download it.
+const AppShell       = lazy(() => import('./Workspace').then((m) => ({ default: m.AppShell })));
+const DemoShell      = lazy(() => import('./Workspace').then((m) => ({ default: m.DemoShell })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -83,63 +80,6 @@ function DarkModeSync() {
   const darkMode = useUIStore((s) => s.darkMode);
   useEffect(() => { applyDarkMode(darkMode); }, [darkMode]);
   return null;
-}
-
-function DemoShell() {
-  const enterDemo = useUIStore((s) => s.enterDemo);
-  const exitDemo = useUIStore((s) => s.exitDemo);
-  const setDemoLayout = useWidgetStore((s) => s.setDemoLayout);
-
-  useEffect(() => {
-    enterDemo();
-    setDemoLayout();
-    return () => exitDemo();
-  }, [enterDemo, exitDemo, setDemoLayout]);
-
-  return (
-    <AppLayout>
-      <Dashboard />
-    </AppLayout>
-  );
-}
-
-function AppShell() {
-  const user = useAuthStore((s) => s.user);
-  const fetchProfile = useProfileStore((s) => s.fetchProfile);
-  const profile = useProfileStore((s) => s.profile);
-  const showUsernameModal = useUIStore((s) => s.showUsernameModal);
-  const setShowUsernameModal = useUIStore((s) => s.setShowUsernameModal);
-  const loadGamification = useGamificationStore((s) => s.load);
-  const resetGamification = useGamificationStore((s) => s.reset);
-
-  useEffect(() => {
-    if (user) {
-      fetchProfile(user.id);
-      loadGamification(user.id);
-    } else {
-      resetGamification();
-    }
-  }, [user, fetchProfile, loadGamification, resetGamification]);
-
-  // Show modal when profile is loaded and username is missing
-  useEffect(() => {
-    if (profile !== undefined && profile !== null && !profile.username) {
-      setShowUsernameModal(true);
-    }
-    if (profile === null) {
-      // no row at all — first time user
-      setShowUsernameModal(true);
-    }
-  }, [profile, setShowUsernameModal]);
-
-  return (
-    <ProtectedRoute>
-      <AppLayout>
-        <Dashboard />
-      </AppLayout>
-      {showUsernameModal && <UsernameModal />}
-    </ProtectedRoute>
-  );
 }
 
 // Renders AdminPage for admins, NotFoundPage for everyone else.
@@ -183,8 +123,8 @@ export default function App() {
             <Route path="/" element={<Suspense fallback={<LoadingScreen />}><LandingPage /></Suspense>} />
             <Route path="/login" element={<Suspense fallback={<LoadingScreen />}><Login /></Suspense>} />
             <Route path="/signup" element={<Suspense fallback={<LoadingScreen />}><Signup /></Suspense>} />
-            <Route path="/app" element={<AppShell />} />
-            <Route path="/demo" element={<DemoShell />} />
+            <Route path="/app" element={<Suspense fallback={<LoadingScreen />}><AppShell /></Suspense>} />
+            <Route path="/demo" element={<Suspense fallback={<LoadingScreen />}><DemoShell /></Suspense>} />
             <Route path="/terms" element={<Suspense fallback={<LoadingScreen />}><TermsPage /></Suspense>} />
             <Route path="/privacy" element={<Suspense fallback={<LoadingScreen />}><PrivacyPage /></Suspense>} />
             <Route path="/changelog" element={<Suspense fallback={<LoadingScreen />}><ChangelogPage /></Suspense>} />
