@@ -7,22 +7,23 @@ export async function getGamification(userId) {
     .eq('id', userId)
     .single();
   // PGRST116 = no profile row yet (new user). Anything else is a real failure
-  // and must not be mistaken for "0 XP", or the next save would wipe the data.
+  // and must not be mistaken for "0 XP".
   if (error && error.code !== 'PGRST116') throw error;
   return data?.gamification || {};
 }
 
-export async function saveGamification(userId, gamification) {
-  const { error } = await supabase
-    .from('profiles')
-    .upsert({ id: userId, gamification, updated_at: new Date().toISOString() });
+// XP, milestones and per-day award limits are written only by the server
+// (award_xp). The client may store the daily-challenge display state, nothing else.
+export async function saveDaily(daily) {
+  const { error } = await supabase.rpc('save_gamification_daily', { p_daily: daily });
   if (error) throw error;
 }
 
-// Awards XP via server-validated RPC — the server defines valid amounts per reason.
-// Returns the amount awarded, or throws on failure.
-export async function awardXPRemote(reason) {
-  const { data, error } = await supabase.rpc('award_xp', { p_reason: reason });
+// Awards XP via a server-validated RPC. The server defines the amount per reason,
+// awards each challenge once per day and each milestone once, and returns 0 for
+// a duplicate. Returns the amount awarded, or throws on failure.
+export async function awardXPRemote(reason, localDate) {
+  const { data, error } = await supabase.rpc('award_xp', { p_reason: reason, p_local_date: localDate });
   if (error) throw error;
-  return data; // amount awarded
+  return data ?? 0;
 }

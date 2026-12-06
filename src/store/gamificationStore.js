@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getGamification, saveGamification, awardXPRemote } from '../services/gamification';
+import { getGamification, saveDaily, awardXPRemote } from '../services/gamification';
 import { useUIStore } from './uiStore';
 
 // ── Level system ───────────────────────────────────────────────────────────────
@@ -84,19 +84,28 @@ function buildDaily(date) {
 // is sent unchanged.
 const REASON_LABELS = { focus_session: 'Focus session' };
 
-// Saving is only safe once the stored data was actually read: after a failed
-// load the store holds xp: 0, and saving that would wipe the user's XP.
+// Only the daily-challenge display state is saved from the client; XP and
+// milestones are written by the server in award_xp. Saving waits for a
+// successful load so a failed read never overwrites the stored state.
 const canSave = (get) => get().loaded && !get()._loadFailed;
 
 let saveTimeout = null;
-function debouncedSave(userId, get) {
+function debouncedSave(get) {
   if (!canSave(get)) return;
   clearTimeout(saveTimeout);
   saveTimeout = setTimeout(() => {
     if (!canSave(get)) return;
-    const { xp, daily, streakMilestonesClaimed } = get();
-    saveGamification(userId, { xp, daily, streakMilestonesClaimed }).catch(() => {});
+    saveDaily(get().daily).catch(() => {});
   }, 1000);
+}
+
+// Adds a server-confirmed award to local state. A duplicate (0) shows no toast.
+function applyAward(set, amount, reason) {
+  if (!amount) return;
+  set((s) => ({
+    xp: s.xp + amount,
+    xpToasts: [...s.xpToasts, { id: crypto.randomUUID(), amount, reason }],
+  }));
 }
 
 // ── Store ──────────────────────────────────────────────────────────────────────
@@ -150,19 +159,15 @@ export const useGamificationStore = create((set, get) => ({
     const userId = get()._userId;
     if (!userId || !canSave(get)) return Promise.resolve();
     clearTimeout(saveTimeout);
-    const { xp, daily, streakMilestonesClaimed } = get();
-    return saveGamification(userId, { xp, daily, streakMilestonesClaimed }).catch(() => {});
+    return saveDaily(get().daily).catch(() => {});
   },
 
   awardXP: async (reason) => {
     const { _userId } = get();
     if (!_userId) return;
     try {
-      const amount = await awardXPRemote(reason);
-      set((s) => ({
-        xp: s.xp + amount,
-        xpToasts: [...s.xpToasts, { id: crypto.randomUUID(), amount, reason: REASON_LABELS[reason] ?? reason }],
-      }));
+      const amount = await awardXPRemote(reason, todayStr());
+      applyAward(set, amount, REASON_LABELS[reason] ?? reason);
     } catch {
       // Server rejected the XP award — no local update
     }
@@ -184,47 +189,32 @@ export const useGamificationStore = create((set, get) => ({
       c.id === challengeId ? { ...c, done: true } : c
     );
     set((s) => ({ daily: { ...s.daily, challenges: newChallenges } }));
-    if (_userId) debouncedSave(_userId, get);
+    if (_userId) debouncedSave(get);
 
     // Award XP via server-validated RPC
     const rpcReason = challengeId === 'streak_alive'
       ? 'challenge_streak'
       : `challenge_${challengeId}`;
     try {
-      const amount = await awardXPRemote(rpcReason);
-      set((s) => ({
-        xp: s.xp + amount,
-        xpToasts: [
-          ...s.xpToasts,
-          { id: crypto.randomUUID(), amount, reason: 'Daily challenge!' },
-        ],
-      }));
+      const amount = await awardXPRemote(rpcReason, daily.date);
+      applyAward(set, amount, 'Daily challenge!');
     } catch {
       // XP award failed — challenge still marked done locally
     }
   },
 
   claimStreakMilestone: async (days) => {
-    const { _userId, streakMilestonesClaimed } = get();
+    const { streakMilestonesClaimed } = get();
     if (streakMilestonesClaimed.includes(days)) return;
     const milestone = STREAK_MILESTONES.find((m) => m.days === days);
     const label = milestone?.label ?? `${days}-day streak!`;
 
-    // Mark claimed optimistically
-    const newClaimed = [...streakMilestonesClaimed, days];
-    set({ streakMilestonesClaimed: newClaimed });
-    if (_userId) debouncedSave(_userId, get);
+    // Mark claimed optimistically; the server records the claim in award_xp.
+    set({ streakMilestonesClaimed: [...streakMilestonesClaimed, days] });
 
-    // Award XP via server-validated RPC
     try {
-      const amount = await awardXPRemote(`milestone_${days}`);
-      set((s) => ({
-        xp: s.xp + amount,
-        xpToasts: [
-          ...s.xpToasts,
-          { id: crypto.randomUUID(), amount, reason: label },
-        ],
-      }));
+      const amount = await awardXPRemote(`milestone_${days}`, todayStr());
+      applyAward(set, amount, label);
     } catch {
       // XP award failed — milestone still claimed locally
     }
